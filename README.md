@@ -21,6 +21,19 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 - **Nothing here is verified beyond its shape.** Signatures, expiry times, issuers and audiences are for the code that uses
   the types.
 
+Constants say what they mean and when not to use them, and some types answer questions about their values:
+
+```scala
+ResponseType.CodeIdToken.defaultMode                      // Some(fragment)
+ResponseType.CodeIdToken.requiredGrantTypes               // authorization_code and implicit
+ClientAuthenticationMethod.PrivateKeyJwt.usesClientSecret // false
+JwsAlgorithm.HS256.usesSharedSecret                       // true
+OidcScope.claims(Scope(OidcScope.Email))                  // email and email_verified
+granted.includes(required)                                // for two scopes
+```
+
+For a value without a constant, these answers are `false`, `None` or empty, never a guess.
+
 [docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
 
 ## What is covered
@@ -40,7 +53,7 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 | RFC 8414, RFC 9728 | `AuthorizationServerMetadata`, `ProtectedResourceMetadata` |
 | RFC 8628 | `DeviceAuthorizationResponse` and its codes |
 | RFC 8693 | `TokenTypeId`, `SecurityToken`, `Actor` |
-| RFC 8707, RFC 9396 | `ResourceUri`, `AuthorizationDetail` |
+| RFC 8707, RFC 9396 | `ResourceUri`, `AuthorizationDetail`, `AuthorizationDetailFields` |
 | RFC 9068 | `AccessTokenClaims` |
 | RFC 9101, RFC 9126 | `RequestObject`, `RequestUri`, `PushedAuthorizationResponse` |
 | RFC 9449 | `DpopProof`, `DpopProofClaims`, `DpopNonce` |
@@ -52,7 +65,7 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 
 | Specification | Types |
 |---|---|
-| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `Prompt`, `Display`, `OidcScope`, `OidcErrorCode` |
+| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `ClaimsRequest`, `Prompt`, `Display`, `OidcScope`, `OidcErrorCode` |
 | Discovery, Dynamic Client Registration | `OpenIdProviderMetadata`, `OpenIdClientMetadata` |
 | Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
 | Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |

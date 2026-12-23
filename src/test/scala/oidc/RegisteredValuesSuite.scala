@@ -40,7 +40,8 @@ class RegisteredValuesSuite extends FunSuite {
     "invalid_nonce",
     "invalid_encryption_parameters",
     "credential_request_denied",
-    "invalid_transaction_id"
+    "invalid_transaction_id",
+    "invalid_transaction_data"
   )
   registered("ParameterName", ParameterName)(RegisteredValues.ParameterNames)(
     "token",

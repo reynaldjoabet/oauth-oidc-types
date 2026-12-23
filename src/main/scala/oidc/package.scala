@@ -15,12 +15,23 @@ type Prompt = Prompt.T
 object Prompt extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  // `none`: do not show anything
+  /** `none`: show no page. If one is needed, the answer is an error, usually `login_required`. Cannot be combined with
+    * another value.
+    */
   val NoInteraction: Prompt = Prompt("none")
-  val Login: Prompt         = Prompt("login")
-  val Consent: Prompt       = Prompt("consent")
+
+  /** Ask the user to sign in again, even if they already are. */
+  val Login: Prompt = Prompt("login")
+
+  /** Ask the user for consent before anything is returned. */
+  val Consent: Prompt = Prompt("consent")
+
+  /** Let the user choose one of their accounts. */
   val SelectAccount: Prompt = Prompt("select_account")
+
   // Initiating User Registration via OpenID Connect 1.0
+
+  /** Show the page to create an account instead of the login page. Better not combined with another value. */
   val CreateAccount: Prompt = Prompt("create")
 }
 
@@ -29,10 +40,17 @@ type Display = Display.T
 object Display extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  val Page: Display  = Display("page")
+  /** A full page. The default. */
+  val Page: Display = Display("page")
+
+  /** A popup window. */
   val Popup: Display = Display("popup")
+
+  /** A device with a touch screen. */
   val Touch: Display = Display("touch")
-  val Wap: Display   = Display("wap")
+
+  /** An old mobile phone (a "feature phone"). */
+  val Wap: Display = Display("wap")
 }
 
 /** A `login_hint`: who is probably signing in. It is only a hint, and can be anything. */
@@ -55,8 +73,13 @@ type TokenDeliveryMode = TokenDeliveryMode.T
 object TokenDeliveryMode extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
+  /** The client asks the token endpoint again and again. */
   val Poll: TokenDeliveryMode = TokenDeliveryMode("poll")
+
+  /** The server tells the client when to ask the token endpoint. */
   val Ping: TokenDeliveryMode = TokenDeliveryMode("ping")
+
+  /** The server sends the tokens to the client. */
   val Push: TokenDeliveryMode = TokenDeliveryMode("push")
 }
 
@@ -90,9 +113,10 @@ type SubjectType = SubjectType.T
 object SubjectType extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  // Every client gets the same `sub` for a user
+  /** Every client gets the same `sub` for a user. */
   val Public: SubjectType = SubjectType("public")
-  // Each client gets another one
+
+  /** Each client gets another `sub` for the same user, so that clients cannot compare what a user does. */
   val Pairwise: SubjectType = SubjectType("pairwise")
 }
 
@@ -101,7 +125,11 @@ type ApplicationType = ApplicationType.T
 object ApplicationType extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  val Web: ApplicationType    = ApplicationType("web")
+  /** Runs on a server. The default. With the implicit grant, its redirect URIs must be https and not `localhost`. */
+  val Web: ApplicationType = ApplicationType("web")
+
+  /** Runs on the user's device. Its redirect URIs have a scheme of its own, or are http URLs of the device itself.
+    */
   val Native: ApplicationType = ApplicationType("native")
 }
 
@@ -110,8 +138,13 @@ type ClaimType = ClaimType.T
 object ClaimType extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  val Normal: ClaimType      = ClaimType("normal")
-  val Aggregated: ClaimType  = ClaimType("aggregated")
+  /** The provider itself states the claim. Every provider supports these. */
+  val Normal: ClaimType = ClaimType("normal")
+
+  /** Another party states the claim, and the provider passes its signed JWT on. */
+  val Aggregated: ClaimType = ClaimType("aggregated")
+
+  /** Another party states the claim, and the provider says where to fetch it. */
   val Distributed: ClaimType = ClaimType("distributed")
 }
 

@@ -11,6 +11,23 @@ import oauth.JsonCodecs.given
 
 /** The claims about a person (section 5.1), from an ID token or the UserInfo endpoint. Claims in a chosen language,
   * such as `family_name#ja`, are skipped.
+  *
+  * @param preferredUsername
+  *   not unique, so do not recognise a user by it
+  * @param profile
+  *   a page about the person
+  * @param picture
+  *   an image file, not a page
+  * @param website
+  *   the person's own page, or one of their organisation
+  * @param email
+  *   not unique either
+  * @param emailVerified
+  *   whether the provider made sure that the address belongs to the person
+  * @param phoneNumberVerified
+  *   the same for the phone number
+  * @param updatedAt
+  *   when any of these claims last changed
   */
 final case class StandardClaims(
     name: Option[FullName] = None,

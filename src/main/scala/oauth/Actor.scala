@@ -8,6 +8,9 @@ import io.github.iltotore.iron.jsoniter.given
 
 /** An `act` or `may_act` (sections 4.1 and 4.4): who acts for the subject of a token, and in `act` who acted before
   * them. Only the outermost one counts for access decisions.
+  *
+  * @param act
+  *   who acted before this one
   */
 final case class Actor(
     sub: Option[Subject] = None,

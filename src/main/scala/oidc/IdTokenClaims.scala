@@ -11,6 +11,24 @@ import oauth.JsonCodecs.given
 
 /** The claims of an ID token (sections 2 and 3.3.2.11). Claims about the person are read separately, as
   * [[StandardClaims]].
+  *
+  * @param aud
+  *   contains the client id
+  * @param authTime
+  *   when the user signed in. Required if the request had a `max_age`
+  * @param nonce
+  *   the one of the request. Required if it had one, and the client compares them
+  * @param acr
+  *   how sure the sign-in was. `0` means less than level 1 of ISO/IEC 29115: not enough for anything that is worth
+  *   money
+  * @param azp
+  *   the client that the token was issued to. Only some extensions use it
+  * @param atHash
+  *   binds the access token to this ID token
+  * @param cHash
+  *   binds the code to this ID token
+  * @param sid
+  *   the session, for logout
   */
 final case class IdTokenClaims(
     iss: Issuer,
@@ -19,7 +37,6 @@ final case class IdTokenClaims(
     exp: Instant,
     iat: Instant,
     authTime: Option[Instant] = None,
-    // Required if the request had one, and must be the same
     nonce: Option[Nonce] = None,
     acr: Option[Acr] = None,
     amr: Option[List[Amr]] = None,

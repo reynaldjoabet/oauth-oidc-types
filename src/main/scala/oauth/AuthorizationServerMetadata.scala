@@ -8,6 +8,43 @@ import io.github.iltotore.iron.jsoniter.given
   * with the members other OAuth specifications add. Those of OpenID Connect are in `oidc.OpenIdProviderMetadata`.
   *
   * The client must check that `issuer` is the one it asked for (section 3.3).
+  *
+  * @param issuer
+  *   must be the one that the client asked for
+  * @param authorizationEndpoint
+  *   required if a grant type uses it
+  * @param tokenEndpoint
+  *   required unless `implicit` is the only grant type
+  * @param jwksUri
+  *   the public keys that the server signs with
+  * @param scopesSupported
+  *   the server may support others that it does not list
+  * @param responseModesSupported
+  *   when it is missing: `query` and `fragment`
+  * @param grantTypesSupported
+  *   when it is missing: `authorization_code` and `implicit`
+  * @param tokenEndpointAuthMethodsSupported
+  *   when it is missing: `client_secret_basic`
+  * @param tokenEndpointAuthSigningAlgValuesSupported
+  *   required with `private_key_jwt` or `client_secret_jwt`. Never `none`
+  * @param opPolicyUri
+  *   how clients may use the data of the server, for the person who registers one
+  * @param opTosUri
+  *   the terms of service, for the same person
+  * @param revocationEndpointAuthMethodsSupported
+  *   when it is missing: `client_secret_basic`
+  * @param introspectionEndpointAuthMethodsSupported
+  *   has no default. It can also name an access token type
+  * @param codeChallengeMethodsSupported
+  *   when it is missing, the server does not support PKCE
+  * @param mtlsEndpointAliases
+  *   other URLs of the endpoints, by their names here, for clients that use mutual TLS
+  * @param requirePushedAuthorizationRequests
+  *   when it is missing: false
+  * @param authorizationResponseIssParameterSupported
+  *   whether authorization responses have an `iss`. When it is missing: false
+  * @param preAuthorizedGrantAnonymousAccessSupported
+  *   when it is missing: false
   */
 final case class AuthorizationServerMetadata(
     // RFC 8414 section 2
@@ -18,11 +55,8 @@ final case class AuthorizationServerMetadata(
     jwksUri: Option[HttpsUrl] = None,
     registrationEndpoint: Option[HttpsUrl] = None,
     scopesSupported: Option[List[ScopeToken]] = None,
-    // When it is missing: query and fragment
     responseModesSupported: Option[List[ResponseMode]] = None,
-    // When it is missing: authorization_code and implicit
     grantTypesSupported: Option[List[GrantType]] = None,
-    // When it is missing: client_secret_basic
     tokenEndpointAuthMethodsSupported: Option[List[ClientAuthenticationMethod]] = None,
     tokenEndpointAuthSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
     serviceDocumentation: Option[WebUrl] = None,
@@ -35,7 +69,6 @@ final case class AuthorizationServerMetadata(
     introspectionEndpoint: Option[HttpsUrl] = None,
     introspectionEndpointAuthMethodsSupported: Option[List[ClientAuthenticationMethod]] = None,
     introspectionEndpointAuthSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
-    // When it is missing, the server does not support PKCE
     codeChallengeMethodsSupported: Option[List[CodeChallengeMethod]] = None,
     signedMetadata: Option[SignedJwt] = None,
     // RFC 8628 section 4

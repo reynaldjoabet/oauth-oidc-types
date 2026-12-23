@@ -7,6 +7,21 @@ import java.time.Instant
 import JsonCodecs.given
 
 /** The claims of an access token that is a JWT (RFC 9068 section 2.2). Its `typ` header is [[JwtType.AccessToken]].
+  *
+  * @param aud
+  *   the APIs that the token is for. Each checks that it is one of them
+  * @param sub
+  *   the user, or the client if no user is involved
+  * @param jti
+  *   names this token
+  * @param authTime
+  *   when the user signed in. With `acr` and `amr`, it stays the same in tokens that are refreshed or exchanged
+  * @param cnf
+  *   the key the token is bound to. The API checks that the sender has it
+  * @param act
+  *   who acts for the subject
+  * @param authorizationDetails
+  *   what the token allows in detail
   */
 final case class AccessTokenClaims(
     iss: Issuer,

@@ -142,4 +142,40 @@ class OAuthDocumentsSuite extends TypeSuite {
     val json  = "{\"act\":" * depth + "{}" + "}" * depth
     assert(JsonDocument.read[Actor](json).isRight)
   }
+
+  test("the common members of an authorization detail, with the example of RFC 9396") {
+    val json =
+      """{"type":"customer_information","locations":["https://example.com/customers"],"actions":["read","write"],
+        |"datatypes":["contacts","photos"]}""".stripMargin.replace("\n", "")
+    val fields = AuthorizationDetailFields(
+      locations = Some(List("https://example.com/customers")),
+      actions = Some(List("read", "write")),
+      datatypes = Some(List("contacts", "photos"))
+    )
+    val built = AuthorizationDetail(AuthorizationDetailType("customer_information"), fields)
+    assertEquals(JsonDocument.write(built), json)
+    assertEquals(JsonDocument.read[AuthorizationDetail](json), Right(built))
+    assertEquals(built.fields, Right(fields))
+  }
+
+  test("an authorization detail can use the names of the common members in its own way") {
+    val own = JsonDocument.read[AuthorizationDetail]("""{"type":"t","actions":"read","amount":1}""")
+    assert(own.exists(_.fields.isLeft), own)
+    assertEquals(own.map(JsonDocument.write), Right("""{"type":"t","actions":"read","amount":1}"""))
+    val none = JsonDocument.read[AuthorizationDetail]("""{"type":"t","amount":1}""")
+    assertEquals(none.flatMap(_.fields), Right(AuthorizationDetailFields()))
+  }
+
+  test("response_modes of a client (FAPI 2.0 Message Signing section 5.3.3)") {
+    keepsEverything[ClientMetadata]("""{"response_modes":["jwt","form_post.jwt"]}""")
+  }
+
+  test("JsonValue keeps any JSON value, and nothing else") {
+    assertEquals(JsonValue("a\"b").json, "\"a\\\"b\"")
+    assertEquals(JsonValue(-1L).json, "-1")
+    assertEquals(JsonValue(true).json, "true")
+    List("\"a\"", "1.0", "false", "null", "[1,{}]", "{\"a\":1}")
+      .foreach(json => assertEquals(JsonValue.either(s" $json ").map(_.json), Right(json)))
+    List("", "a", "[1", "1 2").foreach(json => assert(JsonValue.either(json).isLeft, json))
+  }
 }

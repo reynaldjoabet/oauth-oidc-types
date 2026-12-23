@@ -7,6 +7,11 @@ final case class Scope private (tokens: Set[ScopeToken]) derives CanEqual {
 
   /** The tokens separated by spaces, as OAuth sends them. Sorted, so the same scope always gives the same text. */
   def render: String = tokens.toList.sorted[String].mkString(" ")
+
+  def contains(token: ScopeToken): Boolean = tokens.contains(token)
+
+  /** Whether this scope has every token of the other one, for example of the scope that an API needs. */
+  def includes(other: Scope): Boolean = other.tokens.subsetOf(tokens)
 }
 
 object Scope {

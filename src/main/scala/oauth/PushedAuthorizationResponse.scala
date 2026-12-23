@@ -6,7 +6,13 @@ import io.github.iltotore.iron.jsoniter.given
 
 // RFC 9126, OAuth 2.0 Pushed Authorization Requests.
 
-/** The answer to a pushed authorization request (section 2.2). */
+/** The answer to a pushed authorization request (section 2.2).
+  *
+  * @param requestUri
+  *   stands for the request. For one use
+  * @param expiresIn
+  *   how long it works
+  */
 final case class PushedAuthorizationResponse(
     requestUri: RequestUri,
     expiresIn: Seconds

@@ -49,47 +49,131 @@ object ErrorCode extends RefinedSubtype[String, UnquotedAsciiWithSpaces] {
   given CanEqual[T, T] = CanEqual.derived
 
   // Authorization and token endpoints: RFC 6749 sections 4.1.2.1 and 5.2
-  val InvalidRequest: ErrorCode     = ErrorCode("invalid_request")
+
+  /** A parameter is missing, wrong or sent twice, or the request is malformed in another way. Status 400. */
+  val InvalidRequest: ErrorCode = ErrorCode("invalid_request")
+
+  /** The client is known, but may not use this grant type or response type. */
   val UnauthorizedClient: ErrorCode = ErrorCode("unauthorized_client")
-  val InvalidScope: ErrorCode       = ErrorCode("invalid_scope")
+
+  /** The scope is unknown, malformed, or more than the user granted. */
+  val InvalidScope: ErrorCode = ErrorCode("invalid_scope")
+
   // Authorization endpoint: RFC 6749 section 4.1.2.1. A device login can be denied as well (RFC 8628 section 3.5)
-  val AccessDenied: ErrorCode            = ErrorCode("access_denied")
+
+  /** The user or the server said no. */
+  val AccessDenied: ErrorCode = ErrorCode("access_denied")
+
+  /** The server does not offer this `response_type`. */
   val UnsupportedResponseType: ErrorCode = ErrorCode("unsupported_response_type")
-  val ServerError: ErrorCode             = ErrorCode("server_error")
-  val TemporarilyUnavailable: ErrorCode  = ErrorCode("temporarily_unavailable")
+
+  /** Something unexpected went wrong. It replaces status 500, which a redirect cannot carry. */
+  val ServerError: ErrorCode = ErrorCode("server_error")
+
+  /** The server is overloaded or being maintained. It replaces status 503, which a redirect cannot carry. */
+  val TemporarilyUnavailable: ErrorCode = ErrorCode("temporarily_unavailable")
+
   // Token endpoint: RFC 6749 section 5.2
-  val InvalidClient: ErrorCode        = ErrorCode("invalid_client")
-  val InvalidGrant: ErrorCode         = ErrorCode("invalid_grant")
+
+  /** The client is unknown or did not prove who it is. Status 401 is allowed, and required with `WWW-Authenticate` if
+    * the client used the `Authorization` header.
+    */
+  val InvalidClient: ErrorCode = ErrorCode("invalid_client")
+
+  /** The code, refresh token or other grant is wrong, expired, revoked, or was issued to another client or for another
+    * redirect URI.
+    */
+  val InvalidGrant: ErrorCode = ErrorCode("invalid_grant")
+
+  /** The server does not offer this `grant_type`. */
   val UnsupportedGrantType: ErrorCode = ErrorCode("unsupported_grant_type")
+
   // Protected resources: RFC 6750 section 3.1
-  val InvalidToken: ErrorCode      = ErrorCode("invalid_token")
+
+  /** The access token is expired, revoked, malformed or otherwise not valid. Status 401. The client may get a new one
+    * and try again.
+    */
+  val InvalidToken: ErrorCode = ErrorCode("invalid_token")
+
+  /** The access token is valid, but its scope is not enough. Status 403. */
   val InsufficientScope: ErrorCode = ErrorCode("insufficient_scope")
+
   // Revocation: RFC 7009 section 2.2.1
+
+  /** The server cannot revoke tokens of this type. */
   val UnsupportedTokenType: ErrorCode = ErrorCode("unsupported_token_type")
+
   // Client registration: RFC 7591 section 3.2.2
-  val InvalidRedirectUri: ErrorCode          = ErrorCode("invalid_redirect_uri")
-  val InvalidClientMetadata: ErrorCode       = ErrorCode("invalid_client_metadata")
-  val InvalidSoftwareStatement: ErrorCode    = ErrorCode("invalid_software_statement")
+
+  /** One of the `redirect_uris` is not accepted. */
+  val InvalidRedirectUri: ErrorCode = ErrorCode("invalid_redirect_uri")
+
+  /** Another member of the metadata is not accepted. */
+  val InvalidClientMetadata: ErrorCode = ErrorCode("invalid_client_metadata")
+
+  /** The software statement is not valid. */
+  val InvalidSoftwareStatement: ErrorCode = ErrorCode("invalid_software_statement")
+
+  /** The software statement is valid, but this server does not approve it. */
   val UnapprovedSoftwareStatement: ErrorCode = ErrorCode("unapproved_software_statement")
+
   // Device login: RFC 8628 section 3.5
+
+  /** The user has not finished yet. The client waits for the interval and asks again. */
   val AuthorizationPending: ErrorCode = ErrorCode("authorization_pending")
-  val SlowDown: ErrorCode             = ErrorCode("slow_down")
-  val ExpiredToken: ErrorCode         = ErrorCode("expired_token")
+
+  /** Like [[AuthorizationPending]], but from now on the client waits 5 seconds longer each time. */
+  val SlowDown: ErrorCode = ErrorCode("slow_down")
+
+  /** The device code has expired, or with CIBA the `auth_req_id`. The client has to start again. */
+  val ExpiredToken: ErrorCode = ErrorCode("expired_token")
+
   // RFC 8707 section 2
+
+  /** The `resource` is missing, unknown or malformed. */
   val InvalidTarget: ErrorCode = ErrorCode("invalid_target")
+
   // RFC 9396 section 5
+
+  /** An entry of `authorization_details` has an unknown type, or fields that are missing, unknown or wrong for its
+    * type.
+    */
   val InvalidAuthorizationDetails: ErrorCode = ErrorCode("invalid_authorization_details")
+
   // RFC 9449 sections 5 and 8
+
+  /** The DPoP proof is not valid. */
   val InvalidDpopProof: ErrorCode = ErrorCode("invalid_dpop_proof")
-  val UseDpopNonce: ErrorCode     = ErrorCode("use_dpop_nonce")
+
+  /** The proof needs the nonce from the `DPoP-Nonce` header of this answer. The client makes a new proof with it and
+    * tries again.
+    */
+  val UseDpopNonce: ErrorCode = ErrorCode("use_dpop_nonce")
+
   // RFC 9470 section 3
+
+  /** The token is valid, but the user has to sign in more recently or with a stronger method. `acr_values` and
+    * `max_age` of the challenge say which.
+    */
   val InsufficientUserAuthentication: ErrorCode = ErrorCode("insufficient_user_authentication")
+
   // RFC 9200 section 5.8.3
-  val UnsupportedPopKey: ErrorCode       = ErrorCode("unsupported_pop_key")
+
+  /** The API cannot use the key that the client sent. */
+  val UnsupportedPopKey: ErrorCode = ErrorCode("unsupported_pop_key")
+
+  /** The client and the API have no [[AceProfile]] in common. */
   val IncompatibleAceProfiles: ErrorCode = ErrorCode("incompatible_ace_profiles")
+
   // User-Managed Access (UMA) 2.0 Grant section 3.3.6
-  val NeedInfo: ErrorCode         = ErrorCode("need_info")
-  val RequestDenied: ErrorCode    = ErrorCode("request_denied")
+
+  /** The server needs more claims, or has to see the user. The answer has a new permission ticket. Status 403. */
+  val NeedInfo: ErrorCode = ErrorCode("need_info")
+
+  /** The client may not have these permissions. Status 403. */
+  val RequestDenied: ErrorCode = ErrorCode("request_denied")
+
+  /** The owner of the resource has to decide first. The client asks again later with the new ticket. Status 403. */
   val RequestSubmitted: ErrorCode = ErrorCode("request_submitted")
 }
 
@@ -121,24 +205,61 @@ object GrantType extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 6749
+
+  /** The user signs in at the server, and the client exchanges the code it gets for tokens. The usual choice when there
+    * is a user.
+    */
   val AuthorizationCode: GrantType = GrantType("authorization_code")
-  val RefreshToken: GrantType      = GrantType("refresh_token")
+
+  /** A new access token without the user, for a [[RefreshToken]] from an earlier response. */
+  val RefreshToken: GrantType = GrantType("refresh_token")
+
+  /** A token for the client itself, without a user. */
   val ClientCredentials: GrantType = GrantType("client_credentials")
-  val Password: GrantType          = GrantType("password")
-  val Implicit: GrantType          = GrantType("implicit")
+
+  /** The client sends the user's password. RFC 9700 section 2.4 forbids it. */
+  val Password: GrantType = GrantType("password")
+
+  /** The authorization endpoint returns the tokens. It appears only in metadata and is never sent to the token
+    * endpoint. RFC 9700 section 2.1.2 advises against it.
+    */
+  val Implicit: GrantType = GrantType("implicit")
+
   // RFC 7523 section 2.1
+
+  /** A signed JWT is exchanged for an access token. */
   val JwtBearer: GrantType = GrantType("urn:ietf:params:oauth:grant-type:jwt-bearer")
+
   // RFC 7522 section 2.1
+
+  /** A SAML 2.0 assertion is exchanged for an access token. */
   val Saml2Bearer: GrantType = GrantType("urn:ietf:params:oauth:grant-type:saml2-bearer")
+
   // RFC 8628 section 3.4
+
+  /** The user signs in on another device, for a client without a browser or keyboard. The client keeps asking with its
+    * [[DeviceCode]].
+    */
   val DeviceCode: GrantType = GrantType("urn:ietf:params:oauth:grant-type:device_code")
+
   // RFC 8693 section 2.1
+
+  /** One token is exchanged for another, for example to call the next API on behalf of the user. */
   val TokenExchange: GrantType = GrantType("urn:ietf:params:oauth:grant-type:token-exchange")
+
   // OpenID Connect CIBA section 4
+
+  /** The client starts the login, and the user confirms it on another device. */
   val Ciba: GrantType = GrantType("urn:openid:params:grant-type:ciba")
+
   // User-Managed Access (UMA) 2.0 Grant section 3.3.1
+
+  /** A permission ticket is exchanged for a token to a resource that someone else owns. */
   val UmaTicket: GrantType = GrantType("urn:ietf:params:oauth:grant-type:uma-ticket")
+
   // OpenID for Verifiable Credential Issuance section 4.1.1
+
+  /** The user was already checked before the wallet asks for the credential. */
   val PreAuthorizedCode: GrantType = GrantType("urn:ietf:params:oauth:grant-type:pre-authorized_code")
 }
 
@@ -150,12 +271,23 @@ object TokenType extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 6750
+
+  /** Whoever has the token can use it. */
   val Bearer: TokenType = TokenType("Bearer")
+
   // RFC 9449
+
+  /** The token works only with a [[DpopProof]] made with the key it is bound to. */
   val DPoP: TokenType = TokenType("DPoP")
-  // RFC 8693 section 2.2.1: the issued token is not an access token
+
+  // RFC 8693 section 2.2.1
+
+  /** The issued token is not an access token, so this says nothing about how to use it. */
   val NotApplicable: TokenType = TokenType("N_A")
+
   // RFC 9200 section 8.6
+
+  /** The token works only for the holder of the key in its [[Confirmation]]. */
   val PoP: TokenType = TokenType("PoP")
 
   extension (tokenType: TokenType) {
@@ -187,7 +319,11 @@ object Acr extends RefinedSubtype[String, DescribedAs[Match["\\S+"], "Should not
   given CanEqual[T, T] = CanEqual.derived
 
   // OpenID Connect Extended Authentication Profile (EAP) ACR Values section 2
-  val PhishingResistant: Acr                  = Acr("phr")
+
+  /** The user signed in with a method that a fake login page cannot abuse. */
+  val PhishingResistant: Acr = Acr("phr")
+
+  /** The same, with a key that hardware protects. */
   val PhishingResistantHardwareProtected: Acr = Acr("phrh")
 }
 
@@ -239,15 +375,51 @@ object ClientAuthenticationMethod extends RefinedSubtype[String, UnquotedAscii] 
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 7591 section 2
-  val Public: ClientAuthenticationMethod            = ClientAuthenticationMethod("none")
+
+  /** The client has no secret and does not authenticate, such as an app or a page in the browser. */
+  val Public: ClientAuthenticationMethod = ClientAuthenticationMethod("none")
+
+  /** The client id and secret are in the `Authorization: Basic` header. The default when metadata names no method.
+    */
   val ClientSecretBasic: ClientAuthenticationMethod = ClientAuthenticationMethod("client_secret_basic")
-  val ClientSecretPost: ClientAuthenticationMethod  = ClientAuthenticationMethod("client_secret_post")
+
+  /** The client id and secret are in the body of the request. */
+  val ClientSecretPost: ClientAuthenticationMethod = ClientAuthenticationMethod("client_secret_post")
+
   // OpenID Connect Core section 9
+
+  /** A [[ClientAssertion]] signed with the client secret (HMAC). The secret itself is not sent. */
   val ClientSecretJwt: ClientAuthenticationMethod = ClientAuthenticationMethod("client_secret_jwt")
-  val PrivateKeyJwt: ClientAuthenticationMethod   = ClientAuthenticationMethod("private_key_jwt")
+
+  /** A [[ClientAssertion]] signed with the private key of the client. The server has only the public key. */
+  val PrivateKeyJwt: ClientAuthenticationMethod = ClientAuthenticationMethod("private_key_jwt")
+
   // RFC 8705 sections 2.1.1 and 2.2.1
-  val TlsClientAuth: ClientAuthenticationMethod           = ClientAuthenticationMethod("tls_client_auth")
+
+  /** A client certificate (mutual TLS) from an authority the server trusts, with the subject that the client
+    * registered.
+    */
+  val TlsClientAuth: ClientAuthenticationMethod = ClientAuthenticationMethod("tls_client_auth")
+
+  /** A client certificate (mutual TLS) that is one of those the client registered. No authority is involved. */
   val SelfSignedTlsClientAuth: ClientAuthenticationMethod = ClientAuthenticationMethod("self_signed_tls_client_auth")
+
+  private val clientSecret: Set[ClientAuthenticationMethod] = Set(ClientSecretBasic, ClientSecretPost, ClientSecretJwt)
+  private val assertion: Set[ClientAuthenticationMethod]    = Set(ClientSecretJwt, PrivateKeyJwt)
+  private val certificate: Set[ClientAuthenticationMethod]  = Set(TlsClientAuth, SelfSignedTlsClientAuth)
+
+  // Each is false for a method that has no constant here.
+  extension (method: ClientAuthenticationMethod) {
+
+    /** Whether the client needs a [[ClientSecret]], so the server has to issue one. */
+    def usesClientSecret: Boolean = clientSecret.contains(method)
+
+    /** Whether the client sends a [[ClientAssertion]]. Then `token_endpoint_auth_signing_alg` applies. */
+    def usesAssertion: Boolean = assertion.contains(method)
+
+    /** Whether the client proves who it is with a certificate (mutual TLS). */
+    def usesCertificate: Boolean = certificate.contains(method)
+  }
 }
 
 /** A `client_assertion_type`: an absolute URI (RFC 7521 section 4.2). */
@@ -343,6 +515,27 @@ object JwsAlgorithm extends RefinedSubtype[String, MinLength[1]] {
   val HS512: JwsAlgorithm = JwsAlgorithm("HS512")
   // RFC 7518 section 3.6: not signed at all
   val NoSignature: JwsAlgorithm = JwsAlgorithm("none")
+
+  private val sharedSecret: Set[JwsAlgorithm] = Set(HS256, HS384, HS512)
+  private val publicKey: Set[JwsAlgorithm]    =
+    Set(RS256, RS384, RS512, ES256, ES384, ES512, PS256, PS384, PS512, Ed25519, Ed448, EdDSA, ES256K) ++
+      Set(MlDsa44, MlDsa65, MlDsa87)
+
+  extension (algorithm: JwsAlgorithm) {
+
+    /** Whether both sides have the same secret, so whoever can check a signature can also make one. False for a name
+      * that has no constant here.
+      */
+    def usesSharedSecret: Boolean = sharedSecret.contains(algorithm)
+
+    /** Whether a private key signs and its public key checks. False for `none`, and for a name that has no constant
+      * here.
+      *
+      * Take the algorithm to check a token with from the key or your own settings, not from the token: otherwise an
+      * attacker can use a public key as the secret of `HS256`.
+      */
+    def usesPublicKey: Boolean = publicKey.contains(algorithm)
+  }
 }
 
 /** How the key of an encrypted token is encrypted: `alg` (RFC 7518 section 4.1). */
@@ -387,6 +580,25 @@ object JweAlgorithm extends RefinedSubtype[String, MinLength[1]] {
   val Hpke3Ke: JweAlgorithm = JweAlgorithm("HPKE-3-KE")
   val Hpke5Ke: JweAlgorithm = JweAlgorithm("HPKE-5-KE")
   val Hpke7Ke: JweAlgorithm = JweAlgorithm("HPKE-7-KE")
+
+  private val sharedSecret: Set[JweAlgorithm] =
+    Set(A128Kw, A192Kw, A256Kw, Direct, A128GcmKw, A192GcmKw, A256GcmKw) ++
+      Set(Pbes2Hs256A128Kw, Pbes2Hs384A192Kw, Pbes2Hs512A256Kw)
+  private val publicKey: Set[JweAlgorithm] =
+    Set(RsaOaep, RsaOaep256, RsaOaep384, RsaOaep512, Rsa15, EcdhEs, EcdhEsA128Kw, EcdhEsA192Kw, EcdhEsA256Kw) ++
+      Set(Hpke0, Hpke1, Hpke2, Hpke3, Hpke4, Hpke5, Hpke6, Hpke7) ++
+      Set(Hpke0Ke, Hpke1Ke, Hpke2Ke, Hpke3Ke, Hpke5Ke, Hpke7Ke)
+
+  extension (algorithm: JweAlgorithm) {
+
+    /** Whether both sides have the same secret or password. False for a name that has no constant here. */
+    def usesSharedSecret: Boolean = sharedSecret.contains(algorithm)
+
+    /** Whether anyone with the public key can encrypt, and only the holder of the private key can read. False for a
+      * name that has no constant here.
+      */
+    def usesPublicKey: Boolean = publicKey.contains(algorithm)
+  }
 }
 
 /** How the content of a token is encrypted: `enc` (RFC 7518 section 5.1). */
@@ -535,8 +747,12 @@ type CodeChallengeMethod = CodeChallengeMethod.T
 object CodeChallengeMethod extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
+  /** The challenge is the SHA-256 hash of the verifier. */
   val S256: CodeChallengeMethod = CodeChallengeMethod("S256")
-  // The challenge is the verifier itself. Only for a client that cannot compute SHA-256 (section 4.2).
+
+  /** The challenge is the verifier itself, so whoever sees the request can use a stolen code. Section 7.2 says that new
+    * implementations should not use it. It is also what a request without a method means (section 4.3).
+    */
   val Plain: CodeChallengeMethod = CodeChallengeMethod("plain")
 }
 
@@ -547,9 +763,14 @@ type BearerMethod = BearerMethod.T
 object BearerMethod extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
+  /** In the `Authorization` header (RFC 6750 section 2.1). */
   val Header: BearerMethod = BearerMethod("header")
-  val Body: BearerMethod   = BearerMethod("body")
-  val Query: BearerMethod  = BearerMethod("query")
+
+  /** In a form in the body (RFC 6750 section 2.2). */
+  val Body: BearerMethod = BearerMethod("body")
+
+  /** In the URL (RFC 6750 section 2.3), which ends up in logs. */
+  val Query: BearerMethod = BearerMethod("query")
 }
 
 /** A name for people to read, such as `resource_name` or `client_name`. Another party can choose it, so escape it
@@ -587,12 +808,24 @@ object ResponseName
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 6749 section 3.1.1
-  val Code: ResponseName  = ResponseName("code")
+
+  /** An [[AuthorizationCode]], to exchange for tokens. */
+  val Code: ResponseName = ResponseName("code")
+
+  /** An [[AccessToken]] directly from the authorization endpoint. */
   val Token: ResponseName = ResponseName("token")
+
   // OAuth 2.0 Multiple Response Type Encoding Practices
-  val IdToken: ResponseName    = ResponseName("id_token")
+
+  /** An ID token directly from the authorization endpoint. */
+  val IdToken: ResponseName = ResponseName("id_token")
+
+  /** Neither a code nor a token: the server only records that the user agreed. */
   val NoResponse: ResponseName = ResponseName("none")
+
   // OpenID for Verifiable Presentations section 8
+
+  /** A presentation from a wallet. */
   val VpToken: ResponseName = ResponseName("vp_token")
 }
 
@@ -602,20 +835,57 @@ object ResponseMode extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
   // OAuth 2.0 Multiple Response Type Encoding Practices section 2.1
-  val Query: ResponseMode    = ResponseMode("query")
+
+  /** In the query of the redirect URI. Forbidden for response types that return a token, because URLs end up in logs
+    * and `Referer` headers.
+    */
+  val Query: ResponseMode = ResponseMode("query")
+
+  /** In the fragment of the redirect URI, which the browser does not send to the server. */
   val Fragment: ResponseMode = ResponseMode("fragment")
+
   // OAuth 2.0 Form Post Response Mode
+
+  /** In a form that the browser sends to the redirect URI with POST. */
   val FormPost: ResponseMode = ResponseMode("form_post")
+
   // JWT Secured Authorization Response Mode (JARM) section 2.3
-  val Jwt: ResponseMode         = ResponseMode("jwt")
-  val QueryJwt: ResponseMode    = ResponseMode("query.jwt")
+
+  /** In a JWT, in the default way for the response type. */
+  val Jwt: ResponseMode = ResponseMode("jwt")
+
+  /** In a JWT in the query. If the response type returns a token, the JWT must be encrypted (section 2.3.1). */
+  val QueryJwt: ResponseMode = ResponseMode("query.jwt")
+
+  /** In a JWT in the fragment. */
   val FragmentJwt: ResponseMode = ResponseMode("fragment.jwt")
+
+  /** In a JWT in a form sent with POST. */
   val FormPostJwt: ResponseMode = ResponseMode("form_post.jwt")
+
   // OpenID for Verifiable Presentations section 8 and appendix A
-  val DirectPost: ResponseMode    = ResponseMode("direct_post")
+
+  /** The wallet sends the response to the `response_uri` with POST, without a redirect. */
+  val DirectPost: ResponseMode = ResponseMode("direct_post")
+
+  /** The same, in an encrypted JWT. */
   val DirectPostJwt: ResponseMode = ResponseMode("direct_post.jwt")
-  val DcApi: ResponseMode         = ResponseMode("dc_api")
-  val DcApiJwt: ResponseMode      = ResponseMode("dc_api.jwt")
+
+  /** Through the Digital Credentials API of the browser. */
+  val DcApi: ResponseMode = ResponseMode("dc_api")
+
+  /** The same, in an encrypted JWT. */
+  val DcApiJwt: ResponseMode = ResponseMode("dc_api.jwt")
+
+  private val jwt: Set[ResponseMode] = Set(Jwt, QueryJwt, FragmentJwt, FormPostJwt, DirectPostJwt, DcApiJwt)
+
+  extension (mode: ResponseMode) {
+
+    /** Whether the response is one parameter, `response`, whose JWT holds the others. False for a mode that has no
+      * constant here.
+      */
+    def usesJwt: Boolean = jwt.contains(mode)
+  }
 }
 
 // RFC 9396, OAuth 2.0 Rich Authorization Requests.
@@ -634,6 +904,8 @@ object ScopeToken extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
   // User-Managed Access (UMA) 2.0 Federated Authorization section 1.2. Those of OpenID Connect are in oidc.OidcScope
+
+  /** Lets an API register resources and ask for permission tickets, on behalf of the resource owner. */
   val UmaProtection: ScopeToken = ScopeToken("uma_protection")
 }
 
@@ -644,12 +916,23 @@ type TokenTypeId = TokenTypeId.T
 object TokenTypeId extends RefinedSubtype[String, AbsoluteUri] {
   given CanEqual[T, T] = CanEqual.derived
 
-  val AccessToken: TokenTypeId  = TokenTypeId("urn:ietf:params:oauth:token-type:access_token")
+  /** An access token of the server that is asked. It may be a JWT, but the client does not need to know. */
+  val AccessToken: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:access_token")
+
+  /** A refresh token of the server that is asked. */
   val RefreshToken: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:refresh_token")
-  val IdToken: TokenTypeId      = TokenTypeId("urn:ietf:params:oauth:token-type:id_token")
-  val Saml1: TokenTypeId        = TokenTypeId("urn:ietf:params:oauth:token-type:saml1")
-  val Saml2: TokenTypeId        = TokenTypeId("urn:ietf:params:oauth:token-type:saml2")
-  val Jwt: TokenTypeId          = TokenTypeId("urn:ietf:params:oauth:token-type:jwt")
+
+  /** An ID token of OpenID Connect. */
+  val IdToken: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:id_token")
+
+  /** A SAML 1.1 assertion as base64url text. */
+  val Saml1: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:saml1")
+
+  /** A SAML 2.0 assertion as base64url text. */
+  val Saml2: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:saml2")
+
+  /** Any JWT. For a normal access token, which may also be a JWT, use [[AccessToken]]. */
+  val Jwt: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:jwt")
 }
 
 // RFC 6749 section 5.2, the page about an error in an ErrorResponse.
@@ -754,8 +1037,11 @@ type ClientRegistrationType = ClientRegistrationType.T
 object ClientRegistrationType extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
+  /** The client sends requests without registering first. */
   val Automatic: ClientRegistrationType = ClientRegistrationType("automatic")
-  val Explicit: ClientRegistrationType  = ClientRegistrationType("explicit")
+
+  /** The client registers first, with a request of its own. */
+  val Explicit: ClientRegistrationType = ClientRegistrationType("explicit")
 }
 
 /** A `request_uri_method` (OpenID for Verifiable Presentations section 5.1). Case-sensitive. */
@@ -795,8 +1081,13 @@ type TokenStatus = TokenStatus.T
 object TokenStatus extends RefinedSubtype[Int, Positive0] {
   given CanEqual[T, T] = CanEqual.derived
 
-  val Valid: TokenStatus     = TokenStatus(0)
-  val Invalid: TokenStatus   = TokenStatus(1)
+  /** The token can be used. */
+  val Valid: TokenStatus = TokenStatus(0)
+
+  /** The token is revoked. */
+  val Invalid: TokenStatus = TokenStatus(1)
+
+  /** The token cannot be used for now. This can change back. */
   val Suspended: TokenStatus = TokenStatus(2)
 }
 

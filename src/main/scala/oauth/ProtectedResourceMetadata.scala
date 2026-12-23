@@ -9,13 +9,23 @@ import io.github.iltotore.iron.jsoniter.given
 
 /** What an API says about itself at `/.well-known/oauth-protected-resource` (section 2). The client must check that
   * `resource` is the one it asked for (section 3.3).
+  *
+  * @param resource
+  *   must be the one that the client asked for
+  * @param jwksUri
+  *   the public keys of the API, for example for responses that it signs
+  * @param bearerMethodsSupported
+  *   an empty list means that no bearer token is accepted. When it is missing, nothing is known
+  * @param resourceSigningAlgValuesSupported
+  *   for responses that the API signs
+  * @param dpopBoundAccessTokensRequired
+  *   when it is missing: false
   */
 final case class ProtectedResourceMetadata(
     resource: ResourceUri,
     authorizationServers: Option[List[Issuer]] = None,
     jwksUri: Option[HttpsUrl] = None,
     scopesSupported: Option[List[ScopeToken]] = None,
-    // An empty list means that bearer tokens are not supported
     bearerMethodsSupported: Option[List[BearerMethod]] = None,
     resourceSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
     resourceName: Option[DisplayText] = None,

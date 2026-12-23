@@ -8,18 +8,40 @@ import java.nio.charset.StandardCharsets.UTF_8
 // RFC 9396, OAuth 2.0 Rich Authorization Requests.
 
 /** An entry of `authorization_details` (section 2): its type, and the whole object, whose other members depend on it.
+  *
+  * {{{
+  * AuthorizationDetail(
+  *   AuthorizationDetailType("customer_information"),
+  *   AuthorizationDetailFields(actions = Some(List("read")), datatypes = Some(List("contacts")))
+  * )
+  * }}}
   */
-final case class AuthorizationDetail private (detailType: AuthorizationDetailType, content: JsonObject) derives CanEqual
+final case class AuthorizationDetail private (detailType: AuthorizationDetailType, content: JsonObject)
+    derives CanEqual {
+
+  /** The members that many types have in common (section 2.2), or what is wrong with them. A type does not have to use
+    * them, or can use a name for something else: then this is a Left, or has nothing to do with the RFC.
+    */
+  def fields: Either[String, AuthorizationDetailFields] =
+    JsonDocument.readNested[AuthorizationDetailFields](content.json.getBytes(UTF_8))
+}
 
 object AuthorizationDetail {
   private final case class TypeOnly(@named("type") detailType: AuthorizationDetailType)
   private given JsonValueCodec[TypeOnly] = JsonCodecMaker.make
 
+  private final case class TypeAndFields(only: TypeOnly, fields: AuthorizationDetailFields)
+  private given JsonValueCodec[TypeAndFields] = JsonCodecs.merged(TypeAndFields.apply)(both => (both.only, both.fields))
+
+  /** An entry with only a type and the common members. For one with members of its own, use [[either]]. */
+  def apply(detailType: AuthorizationDetailType, fields: AuthorizationDetailFields): AuthorizationDetail =
+    new AuthorizationDetail(detailType, JsonObject.of(TypeAndFields(TypeOnly(detailType), fields)))
+
   /** Refuses an object without a `type`. */
   def either(content: JsonObject): Either[String, AuthorizationDetail] =
     JsonDocument
       .readNested[TypeOnly](content.json.getBytes(UTF_8))
-      .map(found => AuthorizationDetail(found.detailType, content))
+      .map(found => new AuthorizationDetail(found.detailType, content))
 
   given (using objects: JsonValueCodec[JsonObject]): JsonValueCodec[AuthorizationDetail] =
     new JsonValueCodec[AuthorizationDetail] {

@@ -6,15 +6,58 @@ import io.github.iltotore.iron.jsoniter.given
 
 /** What a client says about itself when it is registered (RFC 7591 section 2), with the members other OAuth
   * specifications add. Those of OpenID Connect are in `oidc.OpenIdClientMetadata`.
+  *
+  * @param tokenEndpointAuthMethod
+  *   when it is missing: `client_secret_basic`
+  * @param grantTypes
+  *   when it is missing: `authorization_code`. [[ResponseType.requiredGrantTypes]] says which ones a response type
+  *   needs
+  * @param responseTypes
+  *   when it is missing: `code`
+  * @param clientName
+  *   shown to the user, who otherwise may see the client id
+  * @param clientUri
+  *   a page about the client
+  * @param scope
+  *   what the client can ask for
+  * @param tosUri
+  *   the terms of service, for the user
+  * @param policyUri
+  *   how the client uses personal data, for the user
+  * @param jwksUri
+  *   the public keys of the client. Preferred to `jwks`, because keys can then be replaced. Not both
+  * @param jwks
+  *   the public keys themselves, for a client that cannot publish them at a URL
+  * @param softwareId
+  *   the same for every installation of the client, unlike the client id
+  * @param softwareVersion
+  *   changes with every update of the software
+  * @param softwareStatement
+  *   signed metadata. If the server trusts it, it counts more than the other members
+  * @param tlsClientAuthSubjectDn
+  *   the subject of the certificate, for `tls_client_auth`. At most one of the five `tls_client_auth` members is there
+  * @param tlsClientAuthSanIp
+  *   compared as an address and not as text
+  * @param requirePushedAuthorizationRequests
+  *   when it is missing: false
+  * @param dpopBoundAccessTokens
+  *   whether the client always uses DPoP. When it is missing: false
+  * @param authorizationSignedResponseAlg
+  *   when it is missing: `RS256`. Never `none`
+  * @param authorizationEncryptedResponseAlg
+  *   when it is missing, authorization responses are not encrypted
+  * @param authorizationEncryptedResponseEnc
+  *   when it is missing: `A128CBC-HS256`. Only together with the one before
+  * @param useMtlsEndpointAliases
+  *   when it is missing: false
+  * @param responseModes
+  *   when it is missing, the client may use all that the server supports
   */
 final case class ClientMetadata(
     // RFC 7591 section 2
     redirectUris: Option[List[RedirectUri]] = None,
-    // When it is missing: client_secret_basic
     tokenEndpointAuthMethod: Option[ClientAuthenticationMethod] = None,
-    // When it is missing: authorization_code
     grantTypes: Option[List[GrantType]] = None,
-    // When it is missing: code
     responseTypes: Option[List[ResponseType]] = None,
     clientName: Option[DisplayText] = None,
     clientUri: Option[WebUrl] = None,
@@ -23,7 +66,6 @@ final case class ClientMetadata(
     contacts: Option[List[Contact]] = None,
     tosUri: Option[WebUrl] = None,
     policyUri: Option[WebUrl] = None,
-    // Not both of these two
     jwksUri: Option[HttpsUrl] = None,
     jwks: Option[JsonObject] = None,
     softwareId: Option[SoftwareId] = None,
@@ -54,6 +96,8 @@ final case class ClientMetadata(
     authorizationEncryptedResponseEnc: Option[JweEncryption] = None,
     // FAPI 2.0 Security Profile section 5.2.2.1.1
     useMtlsEndpointAliases: Option[Boolean] = None,
+    // FAPI 2.0 Message Signing section 5.3.3
+    responseModes: Option[List[ResponseMode]] = None,
     // OpenID Federation sections 5.1.2 and 5.2
     clientRegistrationTypes: Option[List[ClientRegistrationType]] = None,
     signedJwksUri: Option[HttpsUrl] = None,

@@ -1,6 +1,6 @@
 package oidc
 
-import oauth.JsonDocument
+import oauth.{ClaimName, JsonDocument, JsonValue, Scope}
 import testkit.{RegisteredMembers, TypeSuite}
 
 class OidcDocumentsSuite extends TypeSuite {
@@ -67,5 +67,49 @@ class OidcDocumentsSuite extends TypeSuite {
     keepsEverything[BackchannelAuthenticationResponse](
       """{"auth_req_id":"1c266114-a1be-4252-8ad1-04986c5b9ac1","expires_in":120,"interval":2}"""
     )
+  }
+
+  test("ClaimsRequest, with the example of the specification") {
+    val json =
+      """{"userinfo":{"given_name":{"essential":true},"nickname":null,"email":{"essential":true},
+        |"email_verified":{"essential":true},"picture":null,"http://example.info/claims/groups":null},
+        |"id_token":{"auth_time":{"essential":true},"acr":{"values":["urn:mace:incommon:iap:silver"]}}}""".stripMargin
+    val read = JsonDocument.read[ClaimsRequest](json)
+    // The order of the claims may change, so what was read is compared, and not the text
+    assertEquals(read.map(JsonDocument.write).flatMap(JsonDocument.read[ClaimsRequest](_)), read)
+    assertEquals(
+      read.map(_.userinfo.map(_.keySet.map(name => name: String))),
+      Right(
+        Some(Set("given_name", "nickname", "email", "email_verified", "picture") + "http://example.info/claims/groups")
+      )
+    )
+    assertEquals(read.map(_.userinfo.flatMap(_.get(ClaimName.Nickname))), Right(Some(ClaimRequest.Voluntary)))
+    assertEquals(
+      read.map(_.idToken),
+      Right(
+        Some(
+          Map(
+            ClaimName.AuthTime -> ClaimRequest.Essential,
+            ClaimName.Acr      -> ClaimRequest(values = Some(List(JsonValue("urn:mace:incommon:iap:silver"))))
+          )
+        )
+      )
+    )
+    keepsEverything[ClaimsRequest]("""{"id_token":{"sub":{"value":"248289761001"}}}""")
+    assertEquals(
+      JsonDocument.read[ClaimsRequest]("""{"id_token":{"acr":{"essential":false}},"x":1}"""),
+      Right(ClaimsRequest(idToken = Some(Map(ClaimName.Acr -> ClaimRequest.Voluntary))))
+    )
+    refuses[ClaimsRequest]("""{"id_token":{"acr":true}}""", "expected")
+    refuses[ClaimsRequest]("""{"id_token":{"":null}}""", "")
+  }
+
+  test("the claims that a scope asks for") {
+    import OidcScope.*
+    assertEquals(claims(Scope(OpenId, OfflineAccess)), Set.empty[ClaimName])
+    assertEquals(claims(Scope(Email, Address)), Set(ClaimName.Email, ClaimName.EmailVerified, ClaimName.Address))
+    // Together they are all the claims about the person
+    val all = claims(Scope(Profile, Email, Address, Phone)).map(name => name: String)
+    assertEquals(all, StandardClaims().productElementNames.map(_.replaceAll("([A-Z])", "_$1").toLowerCase).toSet)
   }
 }

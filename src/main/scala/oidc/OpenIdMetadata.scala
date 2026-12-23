@@ -5,7 +5,23 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
 
-/** The members that OpenID Connect adds to the metadata of an authorization server. */
+/** The members that OpenID Connect adds to the metadata of an authorization server.
+  *
+  * @param idTokenSigningAlgValuesSupported
+  *   must contain `RS256`
+  * @param claimTypesSupported
+  *   when it is missing: `normal`
+  * @param claimsSupported
+  *   may leave some out
+  * @param claimsParameterSupported
+  *   whether a [[ClaimsRequest]] can be sent. When it is missing: false
+  * @param requestParameterSupported
+  *   when it is missing: false
+  * @param requestUriParameterSupported
+  *   when it is missing: true
+  * @param requireRequestUriRegistration
+  *   whether each `request_uri` must be registered first. When it is missing: false
+  */
 final case class OpenIdMetadata(
     // OpenID Connect Discovery section 3
     subjectTypesSupported: List[SubjectType],
@@ -21,16 +37,12 @@ final case class OpenIdMetadata(
     requestObjectEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
     requestObjectEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
     displayValuesSupported: Option[List[Display]] = None,
-    // When it is missing: normal
     claimTypesSupported: Option[List[ClaimType]] = None,
     claimsSupported: Option[List[ClaimName]] = None,
     claimsLocalesSupported: Option[List[LanguageTag]] = None,
-    // When they are missing: false
     claimsParameterSupported: Option[Boolean] = None,
     requestParameterSupported: Option[Boolean] = None,
-    // When it is missing: true
     requestUriParameterSupported: Option[Boolean] = None,
-    // When it is missing: false
     requireRequestUriRegistration: Option[Boolean] = None,
     // Session Management section 3.3
     checkSessionIframe: Option[HttpsUrl] = None,

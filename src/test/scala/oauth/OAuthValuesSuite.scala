@@ -1,6 +1,6 @@
 package oauth
 
-import testkit.TypeSuite
+import testkit.{RegisteredValues, TypeSuite}
 
 /** The values of the extensions of OAuth 2.0. */
 class OAuthValuesSuite extends TypeSuite {
@@ -178,4 +178,62 @@ class OAuthValuesSuite extends TypeSuite {
   longest("JWTs", 51200, ClientAssertion.either, JwtAssertion.either, RequestObject.either)(length =>
     "a.b." + "c" * (length - 4)
   )
+
+  test("a response type knows its default mode and grant types") {
+    import ResponseType.*
+    val codeOnly  = Set(GrantType.AuthorizationCode)
+    val implicits = Set(GrantType.Implicit)
+    // OpenID Connect Dynamic Client Registration section 2 has this table, except for the last three rows
+    val expected = List(
+      (Code, ResponseMode.Query, codeOnly),
+      (IdToken, ResponseMode.Fragment, implicits),
+      (IdTokenToken, ResponseMode.Fragment, implicits),
+      (CodeIdToken, ResponseMode.Fragment, codeOnly ++ implicits),
+      (CodeToken, ResponseMode.Fragment, codeOnly ++ implicits),
+      (CodeIdTokenToken, ResponseMode.Fragment, codeOnly ++ implicits),
+      (Token, ResponseMode.Fragment, implicits),
+      (NoResponse, ResponseMode.Query, Set.empty[GrantType]),
+      (VpToken, ResponseMode.Fragment, Set.empty[GrantType])
+    )
+    expected.foreach { (responseType, mode, grantTypes) =>
+      assertEquals(responseType.defaultMode, Some(mode), responseType.render)
+      assertEquals(responseType.requiredGrantTypes, grantTypes, responseType.render)
+    }
+    assertEquals(ResponseType(ResponseName.Code, ResponseName("x_other")).defaultMode, None)
+    assert(CodeIdToken.contains(ResponseName.Code) && !CodeIdToken.contains(ResponseName.Token))
+  }
+
+  test("a scope includes another one") {
+    val scope = Scope(ScopeToken("a"), ScopeToken("b"))
+    assert(scope.contains(ScopeToken("a")) && !scope.contains(ScopeToken("A")))
+    assert(scope.includes(Scope(ScopeToken("b"))) && scope.includes(scope))
+    assert(!scope.includes(Scope(ScopeToken("b"), ScopeToken("c"))))
+  }
+
+  test("what each response mode and client authentication method uses") {
+    import ClientAuthenticationMethod.*
+    import ResponseMode.*
+    List(Jwt, QueryJwt, FragmentJwt, FormPostJwt, DirectPostJwt, DcApiJwt).foreach(mode => assert(mode.usesJwt, mode))
+    List(Query, Fragment, FormPost, DirectPost, DcApi, ResponseMode("x.jwt")).foreach(mode =>
+      assert(!mode.usesJwt, mode)
+    )
+
+    val all = List(Public, ClientSecretBasic, ClientSecretPost, ClientSecretJwt, PrivateKeyJwt, TlsClientAuth) ++
+      List(SelfSignedTlsClientAuth, ClientAuthenticationMethod("x_other"))
+    assertEquals(all.filter(_.usesClientSecret), List(ClientSecretBasic, ClientSecretPost, ClientSecretJwt))
+    assertEquals(all.filter(_.usesAssertion), List(ClientSecretJwt, PrivateKeyJwt))
+    assertEquals(all.filter(_.usesCertificate), List(TlsClientAuth, SelfSignedTlsClientAuth))
+  }
+
+  test("every registered algorithm uses a shared secret or a public key, and not both") {
+    val signing = RegisteredValues.SigningAlgorithms.flatMap(JwsAlgorithm.either(_).toOption)
+    assertEquals(signing.filter(a => a.usesSharedSecret == a.usesPublicKey), Set(JwsAlgorithm.NoSignature))
+    assertEquals(signing.filter(_.usesSharedSecret), Set(JwsAlgorithm.HS256, JwsAlgorithm.HS384, JwsAlgorithm.HS512))
+    assert(!JwsAlgorithm.NoSignature.usesPublicKey && !JwsAlgorithm("x").usesPublicKey)
+
+    val encryption = RegisteredValues.KeyEncryptionAlgorithms.flatMap(JweAlgorithm.either(_).toOption)
+    assertEquals(encryption.filter(a => a.usesSharedSecret == a.usesPublicKey), Set.empty[JweAlgorithm])
+    val asymmetric = encryption.filter(_.usesPublicKey).map(a => a: String)
+    assert(asymmetric.forall(name => List("RSA", "ECDH", "HPKE").exists(name.startsWith)), asymmetric)
+  }
 }

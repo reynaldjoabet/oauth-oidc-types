@@ -10,6 +10,39 @@ import JsonCodecs.given
 
 /** What the authorization server knows about a token. When `active` is false, nothing else should be there (section
   * 2.2).
+  *
+  * @param active
+  *   whether the token can be used now
+  * @param clientId
+  *   the client that the token was issued to
+  * @param username
+  *   a name of the user for people to read. To recognise the user, use `sub`
+  * @param sub
+  *   usually the user who authorized the token
+  * @param aud
+  *   who the token is for. The caller checks that it is one of them
+  * @param cnf
+  *   the key the token is bound to. The caller checks that the sender has it
+  * @param act
+  *   who acts for the subject
+  * @param mayAct
+  *   who may act for the subject
+  * @param authorizationDetails
+  *   what the token allows in detail
+  * @param acr
+  *   how the user signed in
+  * @param authTime
+  *   when the user signed in
+  * @param vot
+  *   how sure the server is of who the user is
+  * @param vtm
+  *   the page that explains `vot`
+  * @param cti
+  *   the id of a token in CBOR (CWT)
+  * @param exi
+  *   how long the token works, counted by an API without a clock
+  * @param permissions
+  *   what the token allows with User-Managed Access
   */
 final case class IntrospectionResponse(
     // RFC 7662 section 2.2

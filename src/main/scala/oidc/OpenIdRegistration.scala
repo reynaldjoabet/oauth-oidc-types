@@ -5,13 +5,36 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
 
-/** The members that OpenID Connect adds to the registration of a client. */
+/** The members that OpenID Connect adds to the registration of a client.
+  *
+  * @param applicationType
+  *   when it is missing: `web`
+  * @param sectorIdentifierUri
+  *   a file that lists redirect URIs. Clients that share it get the same pairwise `sub` for a user
+  * @param idTokenSignedResponseAlg
+  *   when it is missing: `RS256`
+  * @param idTokenEncryptedResponseAlg
+  *   when it is missing, ID tokens are not encrypted
+  * @param idTokenEncryptedResponseEnc
+  *   when it is missing: `A128CBC-HS256`. Only together with the one before
+  * @param userinfoSignedResponseAlg
+  *   when it is missing, the UserInfo response is JSON and not a JWT
+  * @param requestObjectSigningAlg
+  *   the server refuses request objects that are signed in another way
+  * @param tokenEndpointAuthSigningAlg
+  *   the server refuses client assertions that are signed in another way. Never `none`
+  * @param defaultMaxAge
+  *   for requests without a `max_age`
+  * @param requireAuthTime
+  *   whether ID tokens must have an `auth_time`. When it is missing: false
+  * @param defaultAcrValues
+  *   for requests that do not ask for one, the preferred one first
+  */
 final case class OpenIdRegistration(
     // OpenID Connect Dynamic Client Registration section 2
     applicationType: Option[ApplicationType] = None,
     sectorIdentifierUri: Option[HttpsUrl] = None,
     subjectType: Option[SubjectType] = None,
-    // When it is missing: RS256
     idTokenSignedResponseAlg: Option[JwsAlgorithm] = None,
     idTokenEncryptedResponseAlg: Option[JweAlgorithm] = None,
     idTokenEncryptedResponseEnc: Option[JweEncryption] = None,

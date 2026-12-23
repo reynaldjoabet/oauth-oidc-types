@@ -6,15 +6,21 @@ import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import JsonCodecs.given
 
-/** The claims of a DPoP proof (RFC 9449 section 4.2). Its `typ` header is [[JwtType.DpopProof]]. */
+/** The claims of a DPoP proof (RFC 9449 section 4.2). Its `typ` header is [[JwtType.DpopProof]].
+  *
+  * @param jti
+  *   names this proof, so that a server can refuse to take it twice
+  * @param ath
+  *   required with an access token
+  * @param nonce
+  *   required when the server asked for one
+  */
 final case class DpopProofClaims(
     jti: JwtId,
     htm: HttpMethod,
     htu: HttpTargetUri,
     iat: Instant,
-    // With an access token
     ath: Option[AccessTokenHash] = None,
-    // When the server asked for one
     nonce: Option[DpopNonce] = None
 ) derives CanEqual
 

@@ -6,12 +6,19 @@ import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import JsonCodecs.given
 
-/** What the server adds when it registers a client (RFC 7591 section 3.2.1, RFC 7592 section 3). */
+/** What the server adds when it registers a client (RFC 7591 section 3.2.1, RFC 7592 section 3).
+  *
+  * @param clientSecretExpiresAt
+  *   required with a client secret. 1970-01-01T00:00:00Z means that it does not expire
+  * @param registrationAccessToken
+  *   lets the client read and change its registration
+  * @param registrationClientUri
+  *   where it does that
+  */
 final case class ClientInformation(
     clientId: ClientId,
     clientSecret: Option[ClientSecret] = None,
     clientIdIssuedAt: Option[Instant] = None,
-    // Required with a client secret. 1970-01-01T00:00:00Z means that the secret does not expire.
     clientSecretExpiresAt: Option[Instant] = None,
     registrationAccessToken: Option[RegistrationAccessToken] = None,
     registrationClientUri: Option[HttpsUrl] = None
