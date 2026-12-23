@@ -37,7 +37,7 @@ object Display extends RefinedSubtype[String, UnquotedAscii] {
 
 /** A `login_hint`: who is probably signing in. It is only a hint, and can be anything. */
 type LoginHint = LoginHint.T
-object LoginHint extends RefinedSubtype[String, NonEmpty] {
+object LoginHint extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -46,7 +46,7 @@ object LoginHint extends RefinedSubtype[String, NonEmpty] {
 
 /** A `binding_message` (section 7.1), shown on both devices so that the user can see that they belong together. */
 type BindingMessage = BindingMessage.T
-object BindingMessage extends RefinedSubtype[String, NonEmpty] {
+object BindingMessage extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -64,7 +64,7 @@ object TokenDeliveryMode extends RefinedSubtype[String, UnquotedAscii] {
 
 /** The `nonce` of an authentication request, repeated in the ID token (section 2). Case-sensitive. */
 type Nonce = Nonce.T
-object Nonce extends RefinedSubtype[String, NonEmpty] {
+object Nonce extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -137,19 +137,19 @@ object SessionState
 
 /** A `given_name`: one or more first names, separated by spaces. */
 type GivenName = GivenName.T
-object GivenName extends RefinedSubtype[String, NonEmpty] {
+object GivenName extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `family_name`: one or more last names, separated by spaces. */
 type FamilyName = FamilyName.T
-object FamilyName extends RefinedSubtype[String, NonEmpty] {
+object FamilyName extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `middle_name`: one or more, separated by spaces. */
 type MiddleName = MiddleName.T
-object MiddleName extends RefinedSubtype[String, NonEmpty] {
+object MiddleName extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -166,7 +166,7 @@ object Email extends RefinedSubtype[String, EmailAddress] {
   * brackets, so any text is accepted.
   */
 type PhoneNumber = PhoneNumber.T
-object PhoneNumber extends RefinedSubtype[String, NonEmpty] {
+object PhoneNumber extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -183,13 +183,13 @@ object Birthdate
 
 /** A `name`: the whole name, as it should be shown. */
 type FullName = FullName.T
-object FullName extends RefinedSubtype[String, NonEmpty] {
+object FullName extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `nickname`. */
 type Nickname = Nickname.T
-object Nickname extends RefinedSubtype[String, NonEmpty] {
+object Nickname extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -197,13 +197,13 @@ object Nickname extends RefinedSubtype[String, NonEmpty] {
   * a user.
   */
 type PreferredUsername = PreferredUsername.T
-object PreferredUsername extends RefinedSubtype[String, NonEmpty] {
+object PreferredUsername extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `gender`. The specification defines two values and allows others. */
 type Gender = Gender.T
-object Gender extends RefinedSubtype[String, NonEmpty] {
+object Gender extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   val Female: Gender = Gender("female")
@@ -212,7 +212,7 @@ object Gender extends RefinedSubtype[String, NonEmpty] {
 
 /** A `zoneinfo`, such as `Europe/Paris`. Whether the time zone exists is not checked. */
 type ZoneInfo = ZoneInfo.T
-object ZoneInfo extends RefinedSubtype[String, NonEmpty] {
+object ZoneInfo extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 

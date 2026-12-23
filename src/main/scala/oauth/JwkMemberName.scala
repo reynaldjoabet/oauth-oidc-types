@@ -1,13 +1,14 @@
 package oauth
 
 import io.github.iltotore.iron.*
+import io.github.iltotore.iron.constraint.all.*
 
 /** The name of a member of a JSON Web Key (RFC 7517 section 4). The constants are all names in the registry of IANA,
   * read on 2026-12-23. `d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k` and `priv` hold secrets, so a published key must not
   * have them.
   */
 type JwkMemberName = JwkMemberName.T
-object JwkMemberName extends RefinedSubtype[String, NonEmpty] {
+object JwkMemberName extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 7517

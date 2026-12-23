@@ -193,7 +193,7 @@ object Acr extends RefinedSubtype[String, DescribedAs[Match["\\S+"], "Should not
 
 /** An authentication method, one of the `amr` (OpenID Connect Core section 2; RFC 8176). IANA keeps the list. */
 type Amr = Amr.T
-object Amr extends RefinedSubtype[String, NonEmpty] {
+object Amr extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 8176 section 2
@@ -265,19 +265,19 @@ object ClientAssertionType extends RefinedSubtype[String, AbsoluteUri] {
 
 /** A `software_id` (RFC 7591 section 2), the same for every installation of a client. */
 type SoftwareId = SoftwareId.T
-object SoftwareId extends RefinedSubtype[String, NonEmpty] {
+object SoftwareId extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `software_version` (RFC 7591 section 2). Only compared for equality. */
 type SoftwareVersion = SoftwareVersion.T
-object SoftwareVersion extends RefinedSubtype[String, NonEmpty] {
+object SoftwareVersion extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** One of the `contacts` (RFC 7591 section 2): a way to reach those responsible, usually an e-mail address. */
 type Contact = Contact.T
-object Contact extends RefinedSubtype[String, NonEmpty] {
+object Contact extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -313,7 +313,7 @@ object HttpTargetUri extends RefinedSubtype[String, HttpTargetText] {
 
 /** How a token is signed: `alg` (RFC 7518 section 3.1). */
 type JwsAlgorithm = JwsAlgorithm.T
-object JwsAlgorithm extends RefinedSubtype[String, NonEmpty] {
+object JwsAlgorithm extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 7518 section 3.1: public keys
@@ -347,7 +347,7 @@ object JwsAlgorithm extends RefinedSubtype[String, NonEmpty] {
 
 /** How the key of an encrypted token is encrypted: `alg` (RFC 7518 section 4.1). */
 type JweAlgorithm = JweAlgorithm.T
-object JweAlgorithm extends RefinedSubtype[String, NonEmpty] {
+object JweAlgorithm extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   val RsaOaep: JweAlgorithm      = JweAlgorithm("RSA-OAEP")
@@ -391,7 +391,7 @@ object JweAlgorithm extends RefinedSubtype[String, NonEmpty] {
 
 /** How the content of a token is encrypted: `enc` (RFC 7518 section 5.1). */
 type JweEncryption = JweEncryption.T
-object JweEncryption extends RefinedSubtype[String, NonEmpty] {
+object JweEncryption extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   val A128CbcHs256: JweEncryption = JweEncryption("A128CBC-HS256")
@@ -413,7 +413,7 @@ object Base64Url extends RefinedSubtype[String, Base64UrlText] {
 
 /** A `jti`, which names one token (RFC 7519 section 4.1.7). Case-sensitive. */
 type JwtId = JwtId.T
-object JwtId extends RefinedSubtype[String, NonEmpty] {
+object JwtId extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -449,7 +449,7 @@ object SignedJwt extends RefinedSubtype[String, CompactJws] {
   * Compare with [[JwtType.sameAs]]: `at+jwt` and `application/at+jwt` are the same type.
   */
 type JwtType = JwtType.T
-object JwtType extends RefinedSubtype[String, NonEmpty] {
+object JwtType extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 9068 section 2.1
@@ -501,7 +501,7 @@ object JwtType extends RefinedSubtype[String, NonEmpty] {
 
 /** A `kid`, which names a key (RFC 7517 section 4.5). Its structure is up to whoever made it. */
 type KeyId = KeyId.T
-object KeyId extends RefinedSubtype[String, NonEmpty] {
+object KeyId extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -554,7 +554,7 @@ object BearerMethod extends RefinedSubtype[String, UnquotedAscii] {
   * before showing it on a page.
   */
 type DisplayText = DisplayText.T
-object DisplayText extends RefinedSubtype[String, NonEmpty] {
+object DisplayText extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -620,7 +620,7 @@ object ResponseMode extends RefinedSubtype[String, UnquotedAscii] {
 
 /** The `type` of an `authorization_details` entry (section 2), such as `payment_initiation` or a URI. */
 type AuthorizationDetailType = AuthorizationDetailType.T
-object AuthorizationDetailType extends RefinedSubtype[String, NonEmpty] {
+object AuthorizationDetailType extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -691,7 +691,7 @@ object WebUrl extends RefinedSubtype[String, WebText] {
 
 /** A `kty`: the kind of a key (RFC 7517 section 4.1). */
 type KeyType = KeyType.T
-object KeyType extends RefinedSubtype[String, NonEmpty] {
+object KeyType extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 7518 section 6.1
@@ -706,7 +706,7 @@ object KeyType extends RefinedSubtype[String, NonEmpty] {
 
 /** A `crv`: the curve of a key (RFC 7518 section 6.2.1.1). */
 type KeyCurve = KeyCurve.T
-object KeyCurve extends RefinedSubtype[String, NonEmpty] {
+object KeyCurve extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   val P256: KeyCurve = KeyCurve("P-256")
@@ -723,7 +723,7 @@ object KeyCurve extends RefinedSubtype[String, NonEmpty] {
 
 /** A `use`: what a public key is for (RFC 7517 section 4.2). */
 type KeyUse = KeyUse.T
-object KeyUse extends RefinedSubtype[String, NonEmpty] {
+object KeyUse extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   val Signature: KeyUse  = KeyUse("sig")
@@ -732,7 +732,7 @@ object KeyUse extends RefinedSubtype[String, NonEmpty] {
 
 /** One of the `key_ops`: what a key may be used to do (RFC 7517 section 4.3). */
 type KeyOperation = KeyOperation.T
-object KeyOperation extends RefinedSubtype[String, NonEmpty] {
+object KeyOperation extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   val Sign: KeyOperation       = KeyOperation("sign")
@@ -769,7 +769,7 @@ object RequestUriMethod extends RefinedSubtype[String, UnquotedAscii] {
   * the list.
   */
 type AceProfile = AceProfile.T
-object AceProfile extends RefinedSubtype[String, NonEmpty] {
+object AceProfile extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 9202
@@ -784,7 +784,7 @@ object AceProfile extends RefinedSubtype[String, NonEmpty] {
   * empty is checked.
   */
 type VectorOfTrust = VectorOfTrust.T
-object VectorOfTrust extends RefinedSubtype[String, NonEmpty] {
+object VectorOfTrust extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -801,9 +801,6 @@ object TokenStatus extends RefinedSubtype[Int, Positive0] {
 // --- Rules ---
 
 // The rules that several types share, with the names the RFCs give them where there is one.
-
-/** Any text but the empty one. For values whose specification says only that they are strings. */
-type NonEmpty = DescribedAs[MinLength[1], "Should not be empty"]
 
 /** `1*VSCHAR` of RFC 6749 appendix A: printable ASCII and spaces. */
 type VisibleAscii = DescribedAs[Match["[\\x20-\\x7E]+"], "Should be printable ASCII, and not empty"]

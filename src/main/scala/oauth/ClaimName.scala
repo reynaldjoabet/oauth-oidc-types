@@ -1,13 +1,14 @@
 package oauth
 
 import io.github.iltotore.iron.*
+import io.github.iltotore.iron.constraint.all.*
 
 /** The name of a claim (RFC 7519 section 2): any string. Refusing the empty one is our own rule. The constants are the
   * claims of OAuth, OpenID Connect and the specifications they use, from the JSON Web Token Claims registry of IANA,
   * read on 2026-12-23. Those for other fields, such as telephony or hardware attestation, are left out.
   */
 type ClaimName = ClaimName.T
-object ClaimName extends RefinedSubtype[String, NonEmpty] {
+object ClaimName extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 7519
