@@ -6,7 +6,8 @@ import oauth.*
 
 /** The name of a claim (RFC 7519 section 2): any string. Refusing the empty one is our own rule. The constants are the
   * claims of OAuth, OpenID Connect and the specifications they use, from the JSON Web Token Claims registry of IANA,
-  * read on 2026-12-23. Those for other fields, such as telephony or hardware attestation, are left out.
+  * read on 2026-12-23. Those for other fields, such as telephony, domain registration or hardware attestation, are left
+  * out.
   */
 type ClaimName = ClaimName.T
 object ClaimName extends RefinedSubtype[String, MinLength[1]] {
@@ -96,9 +97,6 @@ object ClaimName extends RefinedSubtype[String, MinLength[1]] {
   val Ath: ClaimName = ClaimName("ath")
   // RFC 9493
   val SubId: ClaimName = ClaimName("sub_id")
-  // RFC 9560
-  val RdapAllowedPurposes: ClaimName = ClaimName("rdap_allowed_purposes")
-  val RdapDntAllowed: ClaimName      = ClaimName("rdap_dnt_allowed")
   // RFC 9901
   val SelectiveDisclosureDigests: ClaimName       = ClaimName("_sd")
   val ArrayElementDigest: ClaimName               = ClaimName("...")

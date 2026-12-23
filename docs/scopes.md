@@ -29,6 +29,49 @@ access token is issued (`response_type=id_token`), the claims are in the ID toke
 `openid` asks for no claims about the person. The ID token has claims of its own, such as `iss`, `sub` and `exp`, whatever
 the other scopes are, and `sub` is always in the UserInfo response as well (Core section 5.3.2).
 
+## Claims are not only about users
+
+The claims that these scopes ask for are about the user, but claims in general are not. RFC 7519 (JWT) section 2 defines a
+claim as "a piece of information asserted about a subject", and that subject can be anything:
+
+| Claims about | Examples | In this library |
+|---|---|---|
+| a person | `name`, `email`, `birthdate` | `StandardClaims` |
+| what a person belongs to or may do | `groups`, `roles`, `entitlements` | `AccessTokenClaims` |
+| a sign-in | `auth_time`, `acr`, `amr` | `IdTokenClaims`, `AccessTokenClaims` |
+| the token itself | `iss`, `aud`, `exp`, `jti` | all classes of token claims, each with those it needs |
+| a client | `client_id`, and `sub` when no user is involved | `AccessTokenClaims`, `AssertionClaims` |
+
+So `sub` is not always a user. In an access token that a client got for itself, it names the client (RFC 9068 section 2.2),
+and in a JWT with which a client authenticates, it is the `client_id` (RFC 7523 section 3).
+
+## Other names with a fixed meaning
+
+There is no official list of scopes: IANA keeps none. Few specifications define a name, and most leave that to the server.
+Besides those above, there are:
+
+| Scope | What it gives | Defined by | Constant |
+|---|---|---|---|
+| `stun` | a client may use a STUN or TURN server, which helps two devices to connect | RFC 7635 section 3 | `ScopeToken.Stun` |
+| `uma_protection` | an API may register resources and ask for permission tickets | UMA 2.0 Federated Authorization section 1.2 | `ScopeToken.UmaProtection` |
+| `grant_management_query`, `grant_management_revoke` | a client may look at, or revoke, its grants | Grant Management for OAuth 2.0 section 6.1 (draft) | `ScopeToken.GrantManagementQuery`, `GrantManagementRevoke` |
+| `ssf.read`, `ssf.manage` | a receiver of security events may read, or change, its stream | CAEP Interoperability Profile section 2.7.3 (draft) | `ScopeToken.SsfRead`, `SsfManage` |
+| `device_sso` | a secret with which another app on the device can sign the user in | OpenID Connect Native SSO section 3.1 (draft) | `OidcScope.DeviceSso` |
+| `doc` | the user's identity documents, together with the `claims` parameter | iGov for OpenID Connect section 4.2 (draft) | `OidcScope.Doc` |
+
+The names in a draft can still change. Names that you see in examples, such as `read`, `write` or `calendar`, are only
+examples.
+
+## Roles and groups
+
+No specification defines a scope for these. RFC 9068 section 2.2.3.1 recommends three claims instead, `groups`, `roles` and
+`entitlements`, for a server that wants to put them in an access token. They are in `AccessTokenClaims`, and which scope
+asks for them, if any, is up to the server. A server that has such a scope can add it to the map of this library:
+
+```scala
+val claimsOfScopes = OidcScope.Claims + (ScopeToken("roles") -> Set(ClaimName.Roles))
+```
+
 ## In this library
 
 One name is a `ScopeToken`, and the whole list is a `Scope`:
@@ -43,5 +86,5 @@ granted.includes(Scope(ScopeToken("tickets:read"))) // true: what an API checks
 OidcScope.claims(granted)                           // email and email_verified
 ```
 
-`OidcScope.claims` knows only the four scopes of Core section 5.4. For any other it returns nothing, which means that the
-scope asks for no claims about the person, and not that it gives no access.
+`OidcScope.claims` knows only the four scopes of Core section 5.4. For any other it returns nothing, which means that
+the scope asks for no claims about the person by itself, and not that it gives no access.

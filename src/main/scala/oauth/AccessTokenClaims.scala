@@ -24,6 +24,13 @@ import oauth.JsonCodecs.given
   *   who acts for the subject
   * @param authorizationDetails
   *   what the token allows in detail
+  * @param groups
+  *   the groups the user belongs to. For this and the next two, an item is a text or an object with members such as
+  *   `value` and `display` (RFC 7643 sections 2.4 and 4.1.2)
+  * @param roles
+  *   who the user is, such as "Student". The names are up to the server
+  * @param entitlements
+  *   what the user has a right to. The names are up to the server
   */
 final case class AccessTokenClaims(
     iss: Issuer,
@@ -39,7 +46,11 @@ final case class AccessTokenClaims(
     amr: Option[List[Amr]] = None,
     cnf: Option[Confirmation] = None,
     act: Option[Actor] = None,
-    authorizationDetails: Option[List[AuthorizationDetail]] = None
+    authorizationDetails: Option[List[AuthorizationDetail]] = None,
+    // Section 2.2.3.1
+    groups: Option[List[JsonValue]] = None,
+    roles: Option[List[JsonValue]] = None,
+    entitlements: Option[List[JsonValue]] = None
 ) derives CanEqual
 
 object AccessTokenClaims {

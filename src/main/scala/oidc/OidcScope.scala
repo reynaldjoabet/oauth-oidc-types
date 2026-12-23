@@ -3,8 +3,10 @@ package oidc
 import oauth.*
 import oauth.jose.*
 
-/** The scopes that OpenID Connect Core 1.0 defines. They are ordinary [[oauth.ScopeToken]]s. */
+/** The scopes that OpenID Connect and its extensions define. They are ordinary [[oauth.ScopeToken]]s. */
 object OidcScope {
+
+  // OpenID Connect Core 1.0
 
   /** Makes a request an OpenID Connect request, so that the client gets an ID token (section 3.1.2.1). Without it, the
     * specification does not say what happens; usually there is no ID token.
@@ -32,8 +34,20 @@ object OidcScope {
     */
   val OfflineAccess: ScopeToken = ScopeToken("offline_access")
 
-  /** The claims about the person that each scope asks for (section 5.4). The other scopes ask for none. `openid` asks
-    * for an ID token, whose own claims, such as `sub`, do not depend on the scope.
+  // OpenID Connect Native SSO for Mobile Apps 1.0 section 3.1, a draft
+
+  /** A `device_secret`, with which another app of the same vendor on the device can sign the user in. */
+  val DeviceSso: ScopeToken = ScopeToken("device_sso")
+
+  // International Government Assurance Profile (iGov) for OpenID Connect 1.0 section 4.2, a draft
+
+  /** The user's identity documents, such as a passport. The scope is not enough: the request must also name the claims
+    * in a [[ClaimsRequest]].
+    */
+  val Doc: ScopeToken = ScopeToken("doc")
+
+  /** The claims about the person that each scope asks for (Core section 5.4). The other scopes ask for none by
+    * themselves. `openid` asks for an ID token, whose own claims, such as `sub`, do not depend on the scope.
     */
   val Claims: Map[ScopeToken, Set[ClaimName]] =
     Map(

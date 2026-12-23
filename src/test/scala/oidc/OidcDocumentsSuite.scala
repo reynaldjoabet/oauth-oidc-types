@@ -109,7 +109,7 @@ class OidcDocumentsSuite extends TypeSuite {
 
   test("the claims that a scope asks for") {
     import OidcScope.*
-    assertEquals(claims(Scope(OpenId, OfflineAccess)), Set.empty[ClaimName])
+    assertEquals(claims(Scope(OpenId, OfflineAccess, DeviceSso, Doc)), Set.empty[ClaimName])
     assertEquals(claims(Scope(Email, Address)), Set(ClaimName.Email, ClaimName.EmailVerified, ClaimName.Address))
     // Together they are all the claims about the person
     val all = claims(Scope(Profile, Email, Address, Phone)).map(name => name: String)

@@ -105,8 +105,8 @@ object RegisteredValues {
     events toe txn sid vot vtm act scope client_id may_act ace_profile cnonce exi roles groups
     entitlements token_introspection authorization_details verified_claims place_of_birth
     nationalities birth_family_name birth_given_name birth_middle_name salutation title msisdn
-    also_known_as htm htu ath sub_id _claim_names _claim_sources rdap_allowed_purposes
-    rdap_dnt_allowed _sd ... _sd_alg sd_hash jwks metadata constraints crit ref delegation logo_uri
+    also_known_as htm htu ath sub_id _claim_names _claim_sources
+    _sd ... _sd_alg sd_hash jwks metadata constraints crit ref delegation logo_uri
     authority_hints trust_anchor_hints trust_marks trust_mark_issuers trust_mark_owners
     metadata_policy metadata_policy_crit source_endpoint keys trust_mark_type trust_chain
     trust_anchor status status_list ttl vct vct#integrity aka_vcts

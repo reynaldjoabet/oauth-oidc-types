@@ -104,6 +104,15 @@ class OAuthDocumentsSuite extends TypeSuite {
       """{"iss":"https://as.example","exp":2,"aud":"https://api.example","sub":"s","client_id":"c","iat":1,"jti":"j",
         |"scope":"a","auth_time":1,"acr":"0","amr":["pwd","otp"]}""".stripMargin
     )
+    // An item of the last three is a text or an object
+    val withRoles =
+      """{"iss":"https://as.example","exp":2,"aud":"https://api.example","sub":"s","client_id":"c","iat":1,"jti":"j",
+        |"groups":[{"value":"e9e30dba","display":"Tour Guides"}],"roles":["Student"],"entitlements":[]}""".stripMargin
+    keepsEverything[AccessTokenClaims](withRoles)
+    assertEquals(
+      JsonDocument.read[AccessTokenClaims](withRoles).map(_.roles),
+      Right(Some(List(JsonValue("Student"))))
+    )
     refuses[AccessTokenClaims]("""{"iss":"http://as.example"}""", "Should be an https URL")
     keepsEverything[AssertionClaims](
       """{"iss":"c","sub":"c","aud":"https://as.example","exp":2,"nbf":1,"iat":1,"jti":"j"}"""

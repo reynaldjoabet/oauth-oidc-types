@@ -35,7 +35,7 @@ granted.includes(required)                                // for two scopes
 For a value without a constant, these answers are `false`, `None` or empty, never a guess.
 
 [docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
-[docs/scopes.md](docs/scopes.md) explains what a scope is, and which ones ask for claims.
+[docs/scopes.md](docs/scopes.md) explains what a scope is, which ones ask for claims, and what claims can be about.
 
 ## Packages
 
@@ -99,7 +99,8 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | Federation, Verifiable Presentations, Verifiable Credential Issuance | their constants and metadata members, but not their own documents |
 
 The constants include every value that IANA lists for these types, checked by a test against a copy of its lists of
-2026-12-23. Only `ClaimName` leaves some out: those of other fields, such as telephony and hardware attestation. Values that
-published specifications define without registering them are there as well; those of drafts are not.
+2026-12-23. Only `ClaimName` leaves some out: those of other fields, such as telephony, domain registration and hardware
+attestation. Values that published specifications define without registering them are there as well; those of drafts are
+not, except for scopes.
 
 The requests, which are sent as forms and not as JSON, have types for their values but no class of their own yet.

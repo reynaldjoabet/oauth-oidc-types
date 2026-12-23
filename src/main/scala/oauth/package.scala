@@ -566,10 +566,34 @@ type ScopeToken = ScopeToken.T
 object ScopeToken extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  // User-Managed Access (UMA) 2.0 Federated Authorization section 1.2. Those of OpenID Connect are in oidc.OidcScope
+  // Those of OpenID Connect are in oidc.OidcScope
+
+  // RFC 7635 section 3
+
+  /** Lets a client use a STUN or TURN server, which helps two devices to connect through a firewall. */
+  val Stun: ScopeToken = ScopeToken("stun")
+
+  // User-Managed Access (UMA) 2.0 Federated Authorization section 1.2
 
   /** Lets an API register resources and ask for permission tickets, on behalf of the resource owner. */
   val UmaProtection: ScopeToken = ScopeToken("uma_protection")
+
+  // Grant Management for OAuth 2.0 section 6.1, a draft
+
+  /** Lets a client ask for the status of its grants. */
+  val GrantManagementQuery: ScopeToken = ScopeToken("grant_management_query")
+
+  /** Lets a client revoke its grants. */
+  val GrantManagementRevoke: ScopeToken = ScopeToken("grant_management_revoke")
+
+  // CAEP Interoperability Profile 1.0 section 2.7.3, a draft. Names that start with `ssf.` are reserved for the Shared
+  // Signals Framework
+
+  /** Lets a receiver of security events read the settings and the status of its stream. */
+  val SsfRead: ScopeToken = ScopeToken("ssf.read")
+
+  /** All that [[SsfRead]] allows, and also creating, deleting and verifying a stream. */
+  val SsfManage: ScopeToken = ScopeToken("ssf.manage")
 }
 
 // RFC 8693, OAuth 2.0 Token Exchange. Its response is a [[TokenResponse]] with an `issued_token_type`.
