@@ -1,0 +1,122 @@
+package oauth
+
+import testkit.TypeSuite
+
+/** The values of the extensions of OAuth 2.0. */
+class OAuthValuesSuite extends TypeSuite {
+
+  rule("Issuer", Issuer.either)("https://as.example", "https://as.example:8443/tenant", "https://[::1]/")(
+    "",
+    "http://as.example",
+    "https://",
+    "https:///x",
+    "https://as.example?a=b",
+    "https://as.example#f",
+    "as.example",
+    "https://as.example/a b"
+  )
+  rule("HttpsUrl", HttpsUrl.either)("https://as.example/jwks?v=1")(
+    "http://as.example/jwks",
+    "https://as.example/#f",
+    "https:///jwks",
+    "https://?a"
+  )
+  rule("WebUrl", WebUrl.either)("http://x.example/a#b", "https://x.example")(
+    "javascript:alert(1)",
+    "https://#a",
+    "/a",
+    ""
+  )
+  rule("HttpTargetUri", HttpTargetUri.either)("https://api.example/v1", "http://localhost:8080/")(
+    "https://api.example/v1?a=b",
+    "https://api.example/v1#f",
+    "/v1"
+  )
+  rule("RequestUri", RequestUri.either)("https://client.example/r#hash", "urn:ietf:params:oauth:request_uri:abc")(
+    "",
+    "/r",
+    "https://#a",
+    "a b:c"
+  )
+
+  rule("StringOrURI", TokenIssuer.either, Subject.either, AudienceMember.either)(
+    "client-1",
+    "https://as.example/a?b#c",
+    "urn:example:a",
+    "caf\u00e9"
+  )("", "a b:c", ":a", "1a:b", "https://x.example/ ")
+
+  rule("GrantType and TokenType", GrantType.either, TokenType.either)("password", "urn:x:y")("", "a b", "a\"b")
+  rule("ResponseType", ResponseType.either)("code", "code id_token", "none")(
+    "",
+    " ",
+    "code ",
+    " code",
+    "code  token",
+    "a-b"
+  )
+  rule("Scope", Scope.either)("a", "a b", "tickets:read tickets:write")("", " ", "a ", " a", "a  b", "a\tb", "a \"b\"")
+  rule("hashes", JwkThumbprint.either, CertificateThumbprint.either, AccessTokenHash.either)(
+    "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I" // RFC 9449 section 6.1
+  )("", "a" * 42, "a" * 44, "a" * 42 + "=")
+  rule("signed JWTs", SignedJwt.either, DpopProof.either)("a.b.c")("", "a.b", "a.b.", "a.b.c.d.e")
+  rule("JWTs", ClientAssertion.either, JwtAssertion.either, RequestObject.either)("a.b.c", "a..c.d.e")(
+    "a.b.",
+    "a.b.c.d",
+    "a b.c.d"
+  )
+  rule("DpopNonce", DpopNonce.either)("eyJ7S_zG.eyJH0-Z.HX4w-7v")("", "a b", "a\"b")
+  rule("HttpMethod", HttpMethod.either)("GET", "M-SEARCH")("", "GET ", "a/b")
+  rule("LanguageTag", LanguageTag.either)("en", "fr-CA", "zh-Hant-TW", "de-DE-1996")(
+    "",
+    "en_US",
+    "en-",
+    "-en",
+    "123456789"
+  )
+  rule("URIs that name a kind", TokenTypeId.either, ClientAssertionType.either)("urn:ietf:params:oauth:token-type:jwt")(
+    "",
+    "jwt"
+  )
+  rule("Seconds", text => text.toLongOption.toRight("").flatMap(Seconds.either))("0", "3600")("-1")
+
+  test("the order of scopes and response types does not matter") {
+    assertEquals(Scope.either("b a"), Scope.either("a b"))
+    assertEquals(Scope.either("b a").map(_.render), Right("a b"))
+    assertEquals(ResponseType.either("id_token code"), ResponseType.either("code id_token"))
+    assertEquals(
+      ResponseType(ResponseName.Token, ResponseName.IdToken, ResponseName.Code).render,
+      "code id_token token"
+    )
+    assertEquals(Scope.fromSet(Set.empty), None)
+  }
+
+  test("token types are compared without upper and lower case") {
+    assert(TokenType("bearer").sameAs(TokenType.Bearer))
+    assert(!TokenType.DPoP.sameAs(TokenType.Bearer))
+  }
+
+  test("credentials do not print their value") {
+    hidesItsValue(
+      ClientAssertion.either("s3cr3t.a.b"),
+      JwtAssertion.either("s3cr3t.a.b"),
+      DpopProof.either("s3cr3t.a.b"),
+      SecurityToken.either("s3cr3t"),
+      DeviceCode.either("s3cr3t"),
+      UserCode.either("s3cr3t"),
+      VerificationUriComplete.either("https://x.example?s3cr3t"),
+      RegistrationAccessToken.either("s3cr3t"),
+      RequestUri.either("urn:s3cr3t")
+    )
+  }
+
+  test("long URLs and tokens do not overflow the stack") {
+    val long = "a%20" * 1_000_000
+    assert(HttpsUrl.either("https://x.example/" + long).isRight)
+    assert(Issuer.either("https://x.example/" + long).isRight)
+    assert(WebUrl.either("https://x.example/" + long).isRight)
+    assert(RequestUri.either("https://x.example/" + long).isRight)
+    assert(Subject.either("urn:" + long).isRight)
+    assert(ClientAssertion.either(s"a.${"b" * 4_000_000}.c").isRight)
+  }
+}
