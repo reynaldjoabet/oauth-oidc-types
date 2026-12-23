@@ -173,7 +173,7 @@ object ErrorDescription extends RefinedSubtype[String, UnquotedAsciiWithSpaces] 
 
 /** A length of time in whole seconds, such as `expires_in` (appendix A.14) or `max_age`. */
 type Seconds = Seconds.T
-object Seconds extends RefinedSubtype[Long, NotNegative] {
+object Seconds extends RefinedSubtype[Long, Positive0] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -790,7 +790,7 @@ object VectorOfTrust extends RefinedSubtype[String, NonEmpty] {
 
 /** The status of a token in a Token Status List, approved as an RFC. 3 and 12 to 15 are for the application. */
 type TokenStatus = TokenStatus.T
-object TokenStatus extends RefinedSubtype[Int, NotNegative] {
+object TokenStatus extends RefinedSubtype[Int, Positive0] {
   given CanEqual[T, T] = CanEqual.derived
 
   val Valid: TokenStatus     = TokenStatus(0)
@@ -910,9 +910,6 @@ type CompactJwt =
     Match["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+){3}"],
     "Should be a signed or encrypted JWT in compact form"
   ]
-
-/** Zero or more. */
-type NotNegative = DescribedAs[Positive0, "Should not be negative"]
 
 /** An absolute URI, with or without a fragment. Like [[AbsoluteUri]] otherwise. */
 type UriText =

@@ -23,7 +23,10 @@ class OAuthDocumentsSuite extends TypeSuite {
     refuses[TokenResponse]("""{"token_type":"bearer"}""", "access_token")
     refuses[TokenResponse]("""{"access_token":"","token_type":"bearer"}""", "Should be printable ASCII")
     refuses[TokenResponse]("""{"access_token":null,"token_type":"bearer"}""", "expected")
-    refuses[TokenResponse]("""{"access_token":"t","token_type":"bearer","expires_in":-1}""", "Should not be negative")
+    refuses[TokenResponse](
+      """{"access_token":"t","token_type":"bearer","expires_in":-1}""",
+      "Should be positive or zero"
+    )
     refuses[TokenResponse]("""{"access_token":"t","token_type":"bearer","scope":""}""", "Should be printable ASCII")
     refuses[TokenResponse]("""{"access_token":"t","token_type":"b","authorization_details":[{}]}""", "type")
     refuses[TokenResponse]("""{"access_token":"t","token_type":"b","authorization_details":["a"]}""", "JSON object")
