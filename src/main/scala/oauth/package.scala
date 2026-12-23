@@ -84,6 +84,13 @@ object ErrorCode extends RefinedSubtype[String, UnquotedAsciiWithSpaces] {
   val UseDpopNonce: ErrorCode     = ErrorCode("use_dpop_nonce")
   // RFC 9470 section 3
   val InsufficientUserAuthentication: ErrorCode = ErrorCode("insufficient_user_authentication")
+  // RFC 9200 section 5.8.3
+  val UnsupportedPopKey: ErrorCode       = ErrorCode("unsupported_pop_key")
+  val IncompatibleAceProfiles: ErrorCode = ErrorCode("incompatible_ace_profiles")
+  // User-Managed Access (UMA) 2.0 Grant section 3.3.6
+  val NeedInfo: ErrorCode         = ErrorCode("need_info")
+  val RequestDenied: ErrorCode    = ErrorCode("request_denied")
+  val RequestSubmitted: ErrorCode = ErrorCode("request_submitted")
 }
 
 /** An authorization `code` (appendix A.11). */
@@ -129,6 +136,10 @@ object GrantType extends RefinedSubtype[String, UnquotedAscii] {
   val TokenExchange: GrantType = GrantType("urn:ietf:params:oauth:grant-type:token-exchange")
   // OpenID Connect CIBA section 4
   val Ciba: GrantType = GrantType("urn:openid:params:grant-type:ciba")
+  // User-Managed Access (UMA) 2.0 Grant section 3.3.1
+  val UmaTicket: GrantType = GrantType("urn:ietf:params:oauth:grant-type:uma-ticket")
+  // OpenID for Verifiable Credential Issuance section 4.1.1
+  val PreAuthorizedCode: GrantType = GrantType("urn:ietf:params:oauth:grant-type:pre-authorized_code")
 }
 
 /** A `token_type` (appendix A.13), which says how to use an access token. Compare with [[TokenType.sameAs]]: `bearer`
@@ -144,6 +155,8 @@ object TokenType extends RefinedSubtype[String, UnquotedAscii] {
   val DPoP: TokenType = TokenType("DPoP")
   // RFC 8693 section 2.2.1: the issued token is not an access token
   val NotApplicable: TokenType = TokenType("N_A")
+  // RFC 9200 section 8.6
+  val PoP: TokenType = TokenType("PoP")
 
   extension (tokenType: TokenType) {
 
@@ -172,6 +185,10 @@ object Seconds extends RefinedSubtype[Long, NotNegative] {
 type Acr = Acr.T
 object Acr extends RefinedSubtype[String, DescribedAs[Match["\\S+"], "Should not be empty or contain white space"]] {
   given CanEqual[T, T] = CanEqual.derived
+
+  // OpenID Connect Extended Authentication Profile (EAP) ACR Values section 2
+  val PhishingResistant: Acr                  = Acr("phr")
+  val PhishingResistantHardwareProtected: Acr = Acr("phrh")
 }
 
 /** An authentication method, one of the `amr` (OpenID Connect Core section 2; RFC 8176). IANA keeps the list. */
@@ -200,6 +217,8 @@ object Amr extends RefinedSubtype[String, NonEmpty] {
   val UserPresence: Amr      = Amr("user")
   val Voice: Amr             = Amr("vbm")
   val WindowsIntegrated: Amr = Amr("wia")
+  // OpenID Connect Extended Authentication Profile (EAP) ACR Values
+  val ProofOfPossession: Amr = Amr("pop")
 }
 
 // RFC 8414 section 2 and RFC 9207.
@@ -312,6 +331,12 @@ object JwsAlgorithm extends RefinedSubtype[String, NonEmpty] {
   val Ed448: JwsAlgorithm   = JwsAlgorithm("Ed448")
   // RFC 8037, now deprecated in favour of Ed25519
   val EdDSA: JwsAlgorithm = JwsAlgorithm("EdDSA")
+  // RFC 8812
+  val ES256K: JwsAlgorithm = JwsAlgorithm("ES256K")
+  // RFC 9964: safe against quantum computers
+  val MlDsa44: JwsAlgorithm = JwsAlgorithm("ML-DSA-44")
+  val MlDsa65: JwsAlgorithm = JwsAlgorithm("ML-DSA-65")
+  val MlDsa87: JwsAlgorithm = JwsAlgorithm("ML-DSA-87")
   // RFC 7518 section 3.1: a secret shared by both sides
   val HS256: JwsAlgorithm = JwsAlgorithm("HS256")
   val HS384: JwsAlgorithm = JwsAlgorithm("HS384")
@@ -335,6 +360,33 @@ object JweAlgorithm extends RefinedSubtype[String, NonEmpty] {
   val A192Kw: JweAlgorithm       = JweAlgorithm("A192KW")
   val A256Kw: JweAlgorithm       = JweAlgorithm("A256KW")
   val Direct: JweAlgorithm       = JweAlgorithm("dir")
+  val A128GcmKw: JweAlgorithm    = JweAlgorithm("A128GCMKW")
+  val A192GcmKw: JweAlgorithm    = JweAlgorithm("A192GCMKW")
+  val A256GcmKw: JweAlgorithm    = JweAlgorithm("A256GCMKW")
+  // With a password
+  val Pbes2Hs256A128Kw: JweAlgorithm = JweAlgorithm("PBES2-HS256+A128KW")
+  val Pbes2Hs384A192Kw: JweAlgorithm = JweAlgorithm("PBES2-HS384+A192KW")
+  val Pbes2Hs512A256Kw: JweAlgorithm = JweAlgorithm("PBES2-HS512+A256KW")
+  // W3C Web Cryptography API
+  val RsaOaep384: JweAlgorithm = JweAlgorithm("RSA-OAEP-384")
+  val RsaOaep512: JweAlgorithm = JweAlgorithm("RSA-OAEP-512")
+  // Deprecated by IANA
+  val Rsa15: JweAlgorithm = JweAlgorithm("RSA1_5")
+  // Use of HPKE with JOSE, approved as an RFC. Without KE, `alg` stands alone and there is no `enc`
+  val Hpke0: JweAlgorithm   = JweAlgorithm("HPKE-0")
+  val Hpke1: JweAlgorithm   = JweAlgorithm("HPKE-1")
+  val Hpke2: JweAlgorithm   = JweAlgorithm("HPKE-2")
+  val Hpke3: JweAlgorithm   = JweAlgorithm("HPKE-3")
+  val Hpke4: JweAlgorithm   = JweAlgorithm("HPKE-4")
+  val Hpke5: JweAlgorithm   = JweAlgorithm("HPKE-5")
+  val Hpke6: JweAlgorithm   = JweAlgorithm("HPKE-6")
+  val Hpke7: JweAlgorithm   = JweAlgorithm("HPKE-7")
+  val Hpke0Ke: JweAlgorithm = JweAlgorithm("HPKE-0-KE")
+  val Hpke1Ke: JweAlgorithm = JweAlgorithm("HPKE-1-KE")
+  val Hpke2Ke: JweAlgorithm = JweAlgorithm("HPKE-2-KE")
+  val Hpke3Ke: JweAlgorithm = JweAlgorithm("HPKE-3-KE")
+  val Hpke5Ke: JweAlgorithm = JweAlgorithm("HPKE-5-KE")
+  val Hpke7Ke: JweAlgorithm = JweAlgorithm("HPKE-7-KE")
 }
 
 /** How the content of a token is encrypted: `enc` (RFC 7518 section 5.1). */
@@ -356,12 +408,6 @@ object JweEncryption extends RefinedSubtype[String, NonEmpty] {
 /** Bytes as base64url text (RFC 7515 section 2). Refusing the empty one is our own rule. */
 type Base64Url = Base64Url.T
 object Base64Url extends RefinedSubtype[String, Base64UrlText] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
-/** The name of a claim (RFC 7519 section 2): any string. Refusing the empty one is our own rule. */
-type ClaimName = ClaimName.T
-object ClaimName extends RefinedSubtype[String, NonEmpty] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -412,6 +458,34 @@ object JwtType extends RefinedSubtype[String, NonEmpty] {
   val DpopProof: JwtType = JwtType("dpop+jwt")
   // OpenID Connect Back-Channel Logout section 2.4. Only recommended, so a logout token may come without it
   val LogoutToken: JwtType = JwtType("logout+jwt")
+  // RFC 8417 section 2.3
+  val SecurityEventToken: JwtType = JwtType("secevent+jwt")
+  // RFC 9101 section 10.8
+  val RequestObject: JwtType = JwtType("oauth-authz-req+jwt")
+  // RFC 9701 section 5
+  val TokenIntrospection: JwtType = JwtType("token-introspection+jwt")
+  // RFC 10070
+  val ClientAuthentication: JwtType = JwtType("client-authentication+jwt")
+  // RFC 9901, selective disclosure (SD-JWT)
+  val KeyBinding: JwtType = JwtType("kb+jwt")
+  // SD-JWT VC and Token Status List, approved as RFCs
+  val DigitalCredential: JwtType = JwtType("dc+sd-jwt")
+  val StatusList: JwtType        = JwtType("statuslist+jwt")
+  // OpenID Federation
+  val EntityStatement: JwtType              = JwtType("entity-statement+jwt")
+  val ExplicitRegistrationResponse: JwtType = JwtType("explicit-registration-response+jwt")
+  val JwkSet: JwtType                       = JwtType("jwk-set+jwt")
+  val ResolveResponse: JwtType              = JwtType("resolve-response+jwt")
+  val TrustMark: JwtType                    = JwtType("trust-mark+jwt")
+  val TrustMarkDelegation: JwtType          = JwtType("trust-mark-delegation+jwt")
+  val TrustMarkStatusResponse: JwtType      = JwtType("trust-mark-status-response+jwt")
+  // OpenID Connect for Identity Assurance
+  val ProvidedClaims: JwtType = JwtType("provided-claims+jwt")
+  // OpenID for Verifiable Presentations and OpenID for Verifiable Credential Issuance
+  val VerifierAttestation: JwtType      = JwtType("verifier-attestation+jwt")
+  val CredentialIssuerMetadata: JwtType = JwtType("openidvci-issuer-metadata+jwt")
+  val CredentialRequestProof: JwtType   = JwtType("openid4vci-proof+jwt")
+  val KeyAttestation: JwtType           = JwtType("key-attestation+jwt")
 
   extension (jwtType: JwtType) {
 
@@ -435,6 +509,9 @@ object KeyId extends RefinedSubtype[String, NonEmpty] {
 type JwkThumbprint = JwkThumbprint.T
 object JwkThumbprint extends RefinedSubtype[String, Sha256Text] {
   given CanEqual[T, T] = CanEqual.derived
+
+  /** Prefix + thumbprint is the thumbprint as a URI (RFC 9278 section 3). */
+  inline val UriPrefix = "urn:ietf:params:oauth:jwk-thumbprint:sha-256:"
 }
 
 /** The SHA-256 thumbprint of a client certificate, `x5t#S256` (RFC 8705 section 3.1). */
@@ -513,6 +590,8 @@ object ResponseName
   // OAuth 2.0 Multiple Response Type Encoding Practices
   val IdToken: ResponseName    = ResponseName("id_token")
   val NoResponse: ResponseName = ResponseName("none")
+  // OpenID for Verifiable Presentations section 8
+  val VpToken: ResponseName = ResponseName("vp_token")
 }
 
 /** A `response_mode`: how the authorization response reaches the client. */
@@ -530,6 +609,11 @@ object ResponseMode extends RefinedSubtype[String, UnquotedAscii] {
   val QueryJwt: ResponseMode    = ResponseMode("query.jwt")
   val FragmentJwt: ResponseMode = ResponseMode("fragment.jwt")
   val FormPostJwt: ResponseMode = ResponseMode("form_post.jwt")
+  // OpenID for Verifiable Presentations section 8 and appendix A
+  val DirectPost: ResponseMode    = ResponseMode("direct_post")
+  val DirectPostJwt: ResponseMode = ResponseMode("direct_post.jwt")
+  val DcApi: ResponseMode         = ResponseMode("dc_api")
+  val DcApiJwt: ResponseMode      = ResponseMode("dc_api.jwt")
 }
 
 // RFC 9396, OAuth 2.0 Rich Authorization Requests.
@@ -546,6 +630,9 @@ object AuthorizationDetailType extends RefinedSubtype[String, NonEmpty] {
 type ScopeToken = ScopeToken.T
 object ScopeToken extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
+
+  // User-Managed Access (UMA) 2.0 Federated Authorization section 1.2. Those of OpenID Connect are in oidc.OidcScope
+  val UmaProtection: ScopeToken = ScopeToken("uma_protection")
 }
 
 // RFC 8693, OAuth 2.0 Token Exchange. Its response is a [[TokenResponse]] with an `issued_token_type`.
@@ -582,6 +669,8 @@ object TokenTypeHint extends RefinedSubtype[String, UnquotedAscii] {
 
   val AccessToken: TokenTypeHint  = TokenTypeHint("access_token")
   val RefreshToken: TokenTypeHint = TokenTypeHint("refresh_token")
+  // User-Managed Access (UMA) 2.0 Grant section 3.7
+  val PersistedClaimsToken: TokenTypeHint = TokenTypeHint("pct")
 }
 
 // The URLs that several specifications use.
@@ -596,6 +685,117 @@ object HttpsUrl extends RefinedSubtype[String, HttpsText] {
 type WebUrl = WebUrl.T
 object WebUrl extends RefinedSubtype[String, WebText] {
   given CanEqual[T, T] = CanEqual.derived
+}
+
+// The parts of a JSON Web Key (JWK), RFC 7517 and RFC 7518. IANA keeps the lists.
+
+/** A `kty`: the kind of a key (RFC 7517 section 4.1). */
+type KeyType = KeyType.T
+object KeyType extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 7518 section 6.1
+  val EllipticCurve: KeyType = KeyType("EC")
+  val Rsa: KeyType           = KeyType("RSA")
+  val Symmetric: KeyType     = KeyType("oct")
+  // RFC 8037
+  val OctetKeyPair: KeyType = KeyType("OKP")
+  // RFC 9964
+  val AlgorithmKeyPair: KeyType = KeyType("AKP")
+}
+
+/** A `crv`: the curve of a key (RFC 7518 section 6.2.1.1). */
+type KeyCurve = KeyCurve.T
+object KeyCurve extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val P256: KeyCurve = KeyCurve("P-256")
+  val P384: KeyCurve = KeyCurve("P-384")
+  val P521: KeyCurve = KeyCurve("P-521")
+  // RFC 8037
+  val Ed25519: KeyCurve = KeyCurve("Ed25519")
+  val Ed448: KeyCurve   = KeyCurve("Ed448")
+  val X25519: KeyCurve  = KeyCurve("X25519")
+  val X448: KeyCurve    = KeyCurve("X448")
+  // RFC 8812
+  val Secp256k1: KeyCurve = KeyCurve("secp256k1")
+}
+
+/** A `use`: what a public key is for (RFC 7517 section 4.2). */
+type KeyUse = KeyUse.T
+object KeyUse extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val Signature: KeyUse  = KeyUse("sig")
+  val Encryption: KeyUse = KeyUse("enc")
+}
+
+/** One of the `key_ops`: what a key may be used to do (RFC 7517 section 4.3). */
+type KeyOperation = KeyOperation.T
+object KeyOperation extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val Sign: KeyOperation       = KeyOperation("sign")
+  val Verify: KeyOperation     = KeyOperation("verify")
+  val Encrypt: KeyOperation    = KeyOperation("encrypt")
+  val Decrypt: KeyOperation    = KeyOperation("decrypt")
+  val WrapKey: KeyOperation    = KeyOperation("wrapKey")
+  val UnwrapKey: KeyOperation  = KeyOperation("unwrapKey")
+  val DeriveKey: KeyOperation  = KeyOperation("deriveKey")
+  val DeriveBits: KeyOperation = KeyOperation("deriveBits")
+}
+
+// Values of specifications that extend several of the documents.
+
+/** One of the `client_registration_types` (OpenID Federation section 5.1.2). */
+type ClientRegistrationType = ClientRegistrationType.T
+object ClientRegistrationType extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val Automatic: ClientRegistrationType = ClientRegistrationType("automatic")
+  val Explicit: ClientRegistrationType  = ClientRegistrationType("explicit")
+}
+
+/** A `request_uri_method` (OpenID for Verifiable Presentations section 5.1). Case-sensitive. */
+type RequestUriMethod = RequestUriMethod.T
+object RequestUriMethod extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val Get: RequestUriMethod  = RequestUriMethod("get")
+  val Post: RequestUriMethod = RequestUriMethod("post")
+}
+
+/** An `ace_profile`: how a constrained device and an API protect their messages (RFC 9200 section 5.8.4.3). IANA keeps
+  * the list.
+  */
+type AceProfile = AceProfile.T
+object AceProfile extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 9202
+  val CoapDtls: AceProfile = AceProfile("coap_dtls")
+  // RFC 9203
+  val CoapOscore: AceProfile = AceProfile("coap_oscore")
+  // RFC 9431
+  val MqttTls: AceProfile = AceProfile("mqtt_tls")
+}
+
+/** A `vot`: how sure the server is of who the user is, such as `P1.Cc.Ac` (RFC 8485 section 3). Only that it is not
+  * empty is checked.
+  */
+type VectorOfTrust = VectorOfTrust.T
+object VectorOfTrust extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** The status of a token in a Token Status List, approved as an RFC. 3 and 12 to 15 are for the application. */
+type TokenStatus = TokenStatus.T
+object TokenStatus extends RefinedSubtype[Int, NotNegative] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val Valid: TokenStatus     = TokenStatus(0)
+  val Invalid: TokenStatus   = TokenStatus(1)
+  val Suspended: TokenStatus = TokenStatus(2)
 }
 
 // --- Rules ---

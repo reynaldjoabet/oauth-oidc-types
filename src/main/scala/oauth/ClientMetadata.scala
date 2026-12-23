@@ -53,7 +53,22 @@ final case class ClientMetadata(
     authorizationEncryptedResponseAlg: Option[JweAlgorithm] = None,
     authorizationEncryptedResponseEnc: Option[JweEncryption] = None,
     // FAPI 2.0 Security Profile section 5.2.2.1.1
-    useMtlsEndpointAliases: Option[Boolean] = None
+    useMtlsEndpointAliases: Option[Boolean] = None,
+    // OpenID Federation sections 5.1.2 and 5.2
+    clientRegistrationTypes: Option[List[ClientRegistrationType]] = None,
+    signedJwksUri: Option[HttpsUrl] = None,
+    organizationName: Option[DisplayText] = None,
+    description: Option[DisplayText] = None,
+    keywords: Option[List[DisplayText]] = None,
+    informationUri: Option[WebUrl] = None,
+    organizationUri: Option[WebUrl] = None,
+    // User-Managed Access (UMA) 2.0 Grant section 2
+    claimsRedirectUris: Option[List[RedirectUri]] = None,
+    // OpenID for Verifiable Presentations section 5.1
+    encryptedResponseEncValuesSupported: Option[List[JweEncryption]] = None,
+    vpFormatsSupported: Option[JsonObject] = None,
+    // OpenID for Verifiable Credential Issuance section 12.1
+    credentialOfferEndpoint: Option[ResourceUri] = None
 ) derives CanEqual
 
 object ClientMetadata {

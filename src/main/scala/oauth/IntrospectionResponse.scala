@@ -34,7 +34,17 @@ final case class IntrospectionResponse(
     authorizationDetails: Option[List[AuthorizationDetail]] = None,
     // RFC 9470 section 6.2
     acr: Option[Acr] = None,
-    authTime: Option[Instant] = None
+    authTime: Option[Instant] = None,
+    // RFC 8485
+    vot: Option[VectorOfTrust] = None,
+    vtm: Option[WebUrl] = None,
+    // RFC 9200 section 5.9.2
+    aceProfile: Option[AceProfile] = None,
+    cnonce: Option[Base64Url] = None,
+    cti: Option[Base64Url] = None,
+    exi: Option[Seconds] = None,
+    // User-Managed Access (UMA) 2.0 Federated Authorization section 5.1.1
+    permissions: Option[List[JsonObject]] = None
 ) derives CanEqual
 
 object IntrospectionResponse {

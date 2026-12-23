@@ -61,7 +61,30 @@ final case class AuthorizationServerMetadata(
     // RFC 9728 section 4
     protectedResources: Option[List[ResourceUri]] = None,
     // RFC 10092 section 3
-    identityChainingRequestedTokenTypesSupported: Option[List[TokenTypeId]] = None
+    identityChainingRequestedTokenTypesSupported: Option[List[TokenTypeId]] = None,
+    // Token Status List, approved as an RFC
+    statusListAggregationEndpoint: Option[HttpsUrl] = None,
+    // OpenID Federation sections 5.1.3 and 5.2
+    clientRegistrationTypesSupported: Option[List[ClientRegistrationType]] = None,
+    federationRegistrationEndpoint: Option[HttpsUrl] = None,
+    jwks: Option[JsonObject] = None,
+    signedJwksUri: Option[HttpsUrl] = None,
+    organizationName: Option[DisplayText] = None,
+    displayName: Option[DisplayText] = None,
+    description: Option[DisplayText] = None,
+    keywords: Option[List[DisplayText]] = None,
+    contacts: Option[List[Contact]] = None,
+    logoUri: Option[WebUrl] = None,
+    informationUri: Option[WebUrl] = None,
+    organizationUri: Option[WebUrl] = None,
+    // User-Managed Access (UMA) 2.0 Grant section 2 and Federated Authorization section 2
+    claimsInteractionEndpoint: Option[HttpsUrl] = None,
+    umaProfilesSupported: Option[List[ResourceUri]] = None,
+    permissionEndpoint: Option[HttpsUrl] = None,
+    resourceRegistrationEndpoint: Option[HttpsUrl] = None,
+    // OpenID for Verifiable Credential Issuance section 12.3. When it is missing: false
+    @named("pre-authorized_grant_anonymous_access_supported")
+    preAuthorizedGrantAnonymousAccessSupported: Option[Boolean] = None
 ) derives CanEqual
 
 object AuthorizationServerMetadata {

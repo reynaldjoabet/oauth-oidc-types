@@ -96,6 +96,20 @@ class OAuthValuesSuite extends TypeSuite {
     assert(!TokenType.DPoP.sameAs(TokenType.Bearer))
   }
 
+  rule("ParameterName", ParameterName.either)("client_id", "pre-authorized_code", "a.1")("", "a b", "a=b", "é")
+  rule("AceProfile and VectorOfTrust", AceProfile.either, VectorOfTrust.either)("P1.Cc.Ac")("")
+  rule("ClientRegistrationType and RequestUriMethod", ClientRegistrationType.either, RequestUriMethod.either)("post")(
+    "",
+    "a b"
+  )
+
+  test("a token status is not negative") {
+    assertEquals(TokenStatus.either(2), Right(TokenStatus.Suspended))
+    assert(TokenStatus.either(-1).isLeft)
+  }
+
+  test("a persisted claims token does not print its value")(hidesItsValue(PersistedClaimsToken.either("s3cr3t")))
+
   test("JWT types are compared as media types") {
     assert(JwtType("application/at+jwt").sameAs(JwtType.AccessToken))
     assert(JwtType.AccessToken.sameAs(JwtType("application/at+jwt")))

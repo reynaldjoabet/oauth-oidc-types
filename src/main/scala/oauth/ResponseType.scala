@@ -7,14 +7,26 @@ import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
   */
 final case class ResponseType private (names: Set[ResponseName]) derives CanEqual {
 
-  /** The names separated by spaces, in alphabetical order, which is also the order in which IANA lists them. */
+  /** The names separated by spaces, in alphabetical order. */
   def render: String = names.toList.sorted[String].mkString(" ")
 }
 
 object ResponseType {
   def apply(first: ResponseName, others: ResponseName*): ResponseType = new ResponseType(others.toSet + first)
 
-  val Code: ResponseType = ResponseType(ResponseName.Code)
+  // RFC 6749 section 3.1.1
+  val Code: ResponseType  = ResponseType(ResponseName.Code)
+  val Token: ResponseType = ResponseType(ResponseName.Token)
+  // OAuth 2.0 Multiple Response Type Encoding Practices
+  val IdToken: ResponseType          = ResponseType(ResponseName.IdToken)
+  val CodeToken: ResponseType        = ResponseType(ResponseName.Code, ResponseName.Token)
+  val CodeIdToken: ResponseType      = ResponseType(ResponseName.Code, ResponseName.IdToken)
+  val IdTokenToken: ResponseType     = ResponseType(ResponseName.IdToken, ResponseName.Token)
+  val CodeIdTokenToken: ResponseType = ResponseType(ResponseName.Code, ResponseName.IdToken, ResponseName.Token)
+  val NoResponse: ResponseType       = ResponseType(ResponseName.NoResponse)
+  // OpenID for Verifiable Presentations section 8
+  val VpToken: ResponseType        = ResponseType(ResponseName.VpToken)
+  val VpTokenIdToken: ResponseType = ResponseType(ResponseName.VpToken, ResponseName.IdToken)
 
   def either(value: String): Either[String, ResponseType] =
     SpaceSeparated.parse(value)(ResponseName.either).map(names => new ResponseType(names.toSet))

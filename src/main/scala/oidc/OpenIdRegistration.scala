@@ -39,7 +39,27 @@ final case class OpenIdRegistration(
     backchannelTokenDeliveryMode: Option[TokenDeliveryMode] = None,
     backchannelClientNotificationEndpoint: Option[HttpsUrl] = None,
     backchannelAuthenticationRequestSigningAlg: Option[JwsAlgorithm] = None,
-    backchannelUserCodeParameter: Option[Boolean] = None
+    backchannelUserCodeParameter: Option[Boolean] = None,
+    // Relying Party Metadata Choices section 2: all that the client supports, from which the server chooses
+    subjectTypesSupported: Option[List[SubjectType]] = None,
+    idTokenSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    idTokenEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
+    idTokenEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
+    userinfoSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    userinfoEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
+    userinfoEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
+    requestObjectSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    requestObjectEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
+    requestObjectEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
+    tokenEndpointAuthMethodsSupported: Option[List[ClientAuthenticationMethod]] = None,
+    tokenEndpointAuthSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    backchannelAuthenticationRequestSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    authorizationSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    authorizationEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
+    authorizationEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
+    introspectionSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    introspectionEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
+    introspectionEncryptionEncValuesSupported: Option[List[JweEncryption]] = None
 ) derives CanEqual
 
 object OpenIdRegistration {

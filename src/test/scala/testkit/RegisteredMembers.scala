@@ -1,7 +1,7 @@
 package testkit
 
 /** One example of every member that IANA lists for each document (OAuth Parameters registry, read on 2026-12-23),
-  * without those of ETSI, OpenID Federation, UMA, Verifiable Presentations and Relying Party Metadata Choices.
+  * without those of ETSI, and of those that UMA and Verifiable Credential Issuance define and IANA does not list.
   */
 object RegisteredMembers {
   val AuthorizationServer: String =
@@ -85,7 +85,25 @@ object RegisteredMembers {
       |  ],
       |  "identity_chaining_requested_token_types_supported": [
       |    "urn:ietf:params:oauth:token-type:jwt"
-      |  ]
+      |  ],
+      |  "status_list_aggregation_endpoint": "https://x.example/statuslists",
+      |  "client_registration_types_supported": ["automatic", "explicit"],
+      |  "federation_registration_endpoint": "https://x.example/federation",
+      |  "signed_jwks_uri": "https://x.example/signed_jwks_uri",
+      |  "jwks": {"keys": []},
+      |  "contacts": ["ops@example.com"],
+      |  "logo_uri": "https://x.example/logo.png",
+      |  "organization_name": "Example",
+      |  "display_name": "Server",
+      |  "description": "An example",
+      |  "keywords": ["a", "b"],
+      |  "information_uri": "https://x.example/information",
+      |  "organization_uri": "https://x.example/organization",
+      |  "claims_interaction_endpoint": "https://x.example/claims",
+      |  "uma_profiles_supported": ["https://x.example/profile"],
+      |  "permission_endpoint": "https://x.example/permission",
+      |  "resource_registration_endpoint": "https://x.example/resources",
+      |  "pre-authorized_grant_anonymous_access_supported": true
       |}""".stripMargin
 
   /** With two members that their specifications define and IANA does not list. */
@@ -286,7 +304,18 @@ object RegisteredMembers {
       |  "use_mtls_endpoint_aliases": true,
       |  "authorization_signed_response_alg": "ES256",
       |  "authorization_encrypted_response_alg": "RSA-OAEP",
-      |  "authorization_encrypted_response_enc": "A256GCM"
+      |  "authorization_encrypted_response_enc": "A256GCM",
+      |  "client_registration_types": ["automatic"],
+      |  "signed_jwks_uri": "https://x.example/signed_jwks_uri",
+      |  "organization_name": "Example",
+      |  "description": "An example",
+      |  "keywords": ["a", "b"],
+      |  "information_uri": "https://x.example/information",
+      |  "organization_uri": "https://x.example/organization",
+      |  "claims_redirect_uris": ["https://x.example/claims"],
+      |  "encrypted_response_enc_values_supported": ["A256GCM"],
+      |  "vp_formats_supported": {"dc+sd-jwt": {"sd-jwt_alg_values": ["ES256"]}},
+      |  "credential_offer_endpoint": "openid-credential-offer://"
       |}""".stripMargin
 
   /** With four members of CIBA that IANA does not list. */
@@ -369,7 +398,37 @@ object RegisteredMembers {
       |  "backchannel_token_delivery_mode": "ping",
       |  "backchannel_client_notification_endpoint": "https://x.example/backchannel_client_notification_endpoint",
       |  "backchannel_authentication_request_signing_alg": "ES256",
-      |  "backchannel_user_code_parameter": true
+      |  "backchannel_user_code_parameter": true,
+      |  "client_registration_types": ["automatic"],
+      |  "signed_jwks_uri": "https://x.example/signed_jwks_uri",
+      |  "organization_name": "Example",
+      |  "description": "An example",
+      |  "keywords": ["a", "b"],
+      |  "information_uri": "https://x.example/information",
+      |  "organization_uri": "https://x.example/organization",
+      |  "claims_redirect_uris": ["https://x.example/claims"],
+      |  "encrypted_response_enc_values_supported": ["A256GCM"],
+      |  "vp_formats_supported": {"dc+sd-jwt": {"sd-jwt_alg_values": ["ES256"]}},
+      |  "credential_offer_endpoint": "openid-credential-offer://",
+      |  "subject_types_supported": ["pairwise"],
+      |  "id_token_signing_alg_values_supported": ["ES256"],
+      |  "id_token_encryption_alg_values_supported": ["RSA-OAEP"],
+      |  "id_token_encryption_enc_values_supported": ["A256GCM"],
+      |  "userinfo_signing_alg_values_supported": ["ES256"],
+      |  "userinfo_encryption_alg_values_supported": ["RSA-OAEP"],
+      |  "userinfo_encryption_enc_values_supported": ["A256GCM"],
+      |  "request_object_signing_alg_values_supported": ["ES256"],
+      |  "request_object_encryption_alg_values_supported": ["RSA-OAEP"],
+      |  "request_object_encryption_enc_values_supported": ["A256GCM"],
+      |  "authorization_signing_alg_values_supported": ["ES256"],
+      |  "authorization_encryption_alg_values_supported": ["RSA-OAEP"],
+      |  "authorization_encryption_enc_values_supported": ["A256GCM"],
+      |  "introspection_signing_alg_values_supported": ["ES256"],
+      |  "introspection_encryption_alg_values_supported": ["RSA-OAEP"],
+      |  "introspection_encryption_enc_values_supported": ["A256GCM"],
+      |  "token_endpoint_auth_methods_supported": ["private_key_jwt"],
+      |  "token_endpoint_auth_signing_alg_values_supported": ["ES256"],
+      |  "backchannel_authentication_request_signing_alg_values_supported": ["ES256"]
       |}""".stripMargin
 
   val ClientRegistration: String =
@@ -454,6 +513,14 @@ object RegisteredMembers {
       |    "ES256"
       |  ],
       |  "dpop_bound_access_tokens_required": true,
-      |  "signed_metadata": "a.b.c"
+      |  "signed_metadata": "a.b.c",
+      |  "signed_jwks_uri": "https://x.example/signed_jwks_uri",
+      |  "jwks": {"keys": []},
+      |  "contacts": ["ops@example.com"],
+      |  "logo_uri": "https://x.example/logo.png",
+      |  "organization_name": "Example",
+      |  "description": "An example",
+      |  "keywords": ["a", "b"],
+      |  "organization_uri": "https://x.example/organization"
       |}""".stripMargin
 }

@@ -26,7 +26,16 @@ final case class ProtectedResourceMetadata(
     authorizationDetailsTypesSupported: Option[List[AuthorizationDetailType]] = None,
     dpopSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
     dpopBoundAccessTokensRequired: Option[Boolean] = None,
-    signedMetadata: Option[SignedJwt] = None
+    signedMetadata: Option[SignedJwt] = None,
+    // OpenID Federation section 5.2
+    jwks: Option[JsonObject] = None,
+    signedJwksUri: Option[HttpsUrl] = None,
+    organizationName: Option[DisplayText] = None,
+    description: Option[DisplayText] = None,
+    keywords: Option[List[DisplayText]] = None,
+    contacts: Option[List[Contact]] = None,
+    logoUri: Option[WebUrl] = None,
+    organizationUri: Option[WebUrl] = None
 ) derives CanEqual
 
 object ProtectedResourceMetadata {

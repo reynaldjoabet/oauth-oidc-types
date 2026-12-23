@@ -28,9 +28,10 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 | Specification | Types |
 |---|---|
 | RFC 6749, RFC 6750 | client, scope, state, code, tokens, `GrantType`, `ResponseType`, `ErrorCode`, `TokenResponse`, `ErrorResponse` |
+| All of OAuth | `ParameterName`: the names of request and response parameters |
 | RFC 7009, RFC 7662 | `TokenTypeHint`, `IntrospectionResponse` |
-| RFC 7519, RFC 7800, RFC 7638 | JWT claims, `JwtType`, `Audience`, `Confirmation`, `JwkThumbprint` |
-| RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption` |
+| RFC 7519, RFC 7800, RFC 7638 | JWT claims, `ClaimName`, `JoseHeaderName`, `JwtType`, `Audience`, `Confirmation`, `JwkThumbprint` |
+| RFC 7517, RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption`, `KeyType`, `KeyCurve`, `KeyUse`, `KeyOperation`, `JwkMemberName` |
 | RFC 7521, RFC 7523, RFC 8705 | client authentication, `AssertionClaims`, `CertificateThumbprint` |
 | RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse` |
 | RFC 7636 | `CodeVerifier`, `CodeChallenge`, `CodeChallengeMethod` |
@@ -41,14 +42,23 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 | RFC 9068 | `AccessTokenClaims` |
 | RFC 9101, RFC 9126 | `RequestObject`, `RequestUri`, `PushedAuthorizationResponse` |
 | RFC 9449 | `DpopProof`, `DpopProofClaims`, `DpopNonce` |
+| RFC 8485, Token Status List | `VectorOfTrust`, `TokenStatus` |
+| RFC 9200 to RFC 9203, RFC 9431 (ACE) | `AceProfile`, and the members of the token and introspection responses |
+| User-Managed Access (UMA) 2.0 | `PersistedClaimsToken`, its constants, and its members of the metadata and responses |
 
 `oidc`:
 
 | Specification | Types |
 |---|---|
-| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `Prompt`, `Display`, `OidcErrorCode` |
+| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `Prompt`, `Display`, `OidcScope`, `OidcErrorCode` |
 | Discovery, Dynamic Client Registration | `OpenIdProviderMetadata`, `OpenIdClientMetadata` |
 | Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
 | Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |
+| Relying Party Metadata Choices | its members of `OpenIdClientMetadata` |
+| Federation, Verifiable Presentations, Verifiable Credential Issuance | their constants and metadata members, but not their own documents |
+
+The constants include every value that IANA lists for these types, checked by a test against a copy of its lists of
+2026-12-23. Only `ClaimName` leaves some out: those of other fields, such as telephony and hardware attestation. Values that
+published specifications define without registering them are there as well; those of drafts are not.
 
 The requests, which are sent as forms and not as JSON, have types for their values but no class of their own yet.

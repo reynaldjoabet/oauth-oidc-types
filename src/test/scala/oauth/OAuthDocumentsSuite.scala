@@ -17,7 +17,8 @@ class OAuthDocumentsSuite extends TypeSuite {
     keepsEverything[TokenResponse](
       """{"access_token":"t","token_type":"DPoP","expires_in":3600,"refresh_token":"r","scope":"a b",
         |"issued_token_type":"urn:ietf:params:oauth:token-type:jwt",
-        |"authorization_details":[{"type":"payment","amount":{"value":1}}]}""".stripMargin
+        |"authorization_details":[{"type":"payment","amount":{"value":1}}],"ace_profile":"coap_oscore",
+        |"cnf":{"kid":"k"},"rs_cnf":{"kid":"r"},"pct":"p","upgraded":true}""".stripMargin
     )
     refuses[TokenResponse]("""{"token_type":"bearer"}""", "access_token")
     refuses[TokenResponse]("""{"access_token":"","token_type":"bearer"}""", "Should be printable ASCII")
@@ -32,7 +33,9 @@ class OAuthDocumentsSuite extends TypeSuite {
     val bad = JsonDocument.read[TokenResponse]("""{"access_token":"s3cr3t\n","token_type":"bearer"}""")
     assert(bad.isLeft && !bad.toString.contains("s3cr3t"), bad)
     val good =
-      JsonDocument.read[TokenResponse]("""{"access_token":"s3cr3t","token_type":"bearer","refresh_token":"s3cr3t"}""")
+      JsonDocument.read[TokenResponse](
+        """{"access_token":"s3cr3t","token_type":"bearer","refresh_token":"s3cr3t","pct":"s3cr3t"}"""
+      )
     assert(good.isRight && !good.toString.contains("s3cr3t"), good)
     assert(!munitPrint(good).contains("s3cr3t"))
   }
@@ -63,7 +66,9 @@ class OAuthDocumentsSuite extends TypeSuite {
         |"cnf":{"jkt":"0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I",
         |"x5t#S256":"bwcK0esc3ACC3DB2Y5_lESsXE8o9ltc05O89jdN-dg2","jwk":{"kty":"EC"},"kid":"k"},
         |"act":{"sub":"x","iss":"i","client_id":"c","act":{"sub":"y"}},"may_act":{"sub":"z"},
-        |"authorization_details":[{"type":"payment"}],"acr":"0","auth_time":4}""".stripMargin
+        |"authorization_details":[{"type":"payment"}],"acr":"0","auth_time":4,"vot":"P1.Cc.Ac",
+        |"vtm":"https://x.example/vot","ace_profile":"coap_dtls","cnonce":"AAAA","cti":"AAAA","exi":5,
+        |"permissions":[{"resource_id":"1","resource_scopes":["view"]}]}""".stripMargin
     )
   }
 

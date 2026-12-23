@@ -1,0 +1,99 @@
+package oidc
+
+import munit.FunSuite
+import oauth.*
+import testkit.RegisteredValues
+
+/** Compares the constants with the lists of IANA, in both directions: none is missing, and none is misspelt. */
+class RegisteredValuesSuite extends FunSuite {
+
+  // At run time a refined type is its text, so each constant is a method that returns a String.
+  private def constants(companions: AnyRef*): Set[String] =
+    companions
+      .flatMap(companion => companion.getClass.getDeclaredMethods.toList.map(method => (companion, method)))
+      .filter((_, method) =>
+        method.getName.headOption.exists(_.isUpper) && method.getParameterCount == 0 &&
+          (method.getReturnType eq classOf[String])
+      )
+      .map((companion, method) => String.valueOf(method.invoke(companion)))
+      .toSet
+
+  private def registered(name: String, companions: AnyRef*)(values: Set[String])(notRegistered: String*): Unit =
+    test(s"$name has every registered value") {
+      val found = constants(companions*)
+      assertEquals(values -- found, Set.empty[String], "missing")
+      assertEquals(found -- values, notRegistered.toSet, "not registered")
+    }
+
+  registered("ErrorCode", ErrorCode, OidcErrorCode)(RegisteredValues.ErrorCodes)(
+    "expired_login_hint_token",
+    "unknown_user_id",
+    "missing_user_code",
+    "invalid_user_code",
+    "invalid_binding_message",
+    "transaction_failed",
+    "unmet_authentication_requirements",
+    "invalid_credential_request",
+    "unknown_credential_configuration",
+    "unknown_credential_identifier",
+    "invalid_proof",
+    "invalid_nonce",
+    "invalid_encryption_parameters",
+    "credential_request_denied",
+    "invalid_transaction_id"
+  )
+  registered("ParameterName", ParameterName)(RegisteredValues.ParameterNames)(
+    "token",
+    "token_type_hint",
+    "post_logout_redirect_uri",
+    "logout_hint",
+    "client_notification_token",
+    "login_hint_token",
+    "binding_message",
+    "user_code",
+    "requested_expiry",
+    "auth_req_id",
+    "response",
+    "issuer_state",
+    "pre-authorized_code",
+    "tx_code",
+    "wallet_metadata"
+  )
+  registered("ClaimName", ClaimName)(RegisteredValues.ClaimNames)(
+    "urn:openid:params:jwt:claim:auth_req_id",
+    "urn:openid:params:jwt:claim:rt_hash",
+    "s_hash"
+  )
+  registered("JoseHeaderName", JoseHeaderName)(RegisteredValues.HeaderNames)()
+  registered("JwkMemberName", JwkMemberName)(RegisteredValues.KeyMembers)()
+  registered("TokenType", TokenType)(RegisteredValues.TokenTypes)()
+  registered("TokenTypeHint", TokenTypeHint)(RegisteredValues.TokenTypeHints)()
+  registered("TokenTypeId", TokenTypeId)(RegisteredValues.TokenTypeIds)()
+  registered("ClientAuthenticationMethod", ClientAuthenticationMethod)(RegisteredValues.ClientAuthenticationMethods)()
+  registered("CodeChallengeMethod", CodeChallengeMethod)(RegisteredValues.CodeChallengeMethods)()
+  registered("Amr", Amr)(RegisteredValues.AuthenticationMethods)()
+  registered("JwsAlgorithm", JwsAlgorithm)(RegisteredValues.SigningAlgorithms)()
+  registered("JweAlgorithm", JweAlgorithm)(RegisteredValues.KeyEncryptionAlgorithms)()
+  registered("JweEncryption", JweEncryption)(RegisteredValues.ContentEncryptionAlgorithms)()
+  registered("KeyType", KeyType)(RegisteredValues.KeyTypes)()
+  registered("KeyCurve", KeyCurve)(RegisteredValues.KeyCurves)()
+  registered("KeyUse", KeyUse)(RegisteredValues.KeyUses)()
+  registered("KeyOperation", KeyOperation)(RegisteredValues.KeyOperations)()
+
+  test("ResponseType has every registered value") {
+    import ResponseType.*
+    val all = Set(
+      Code,
+      Token,
+      IdToken,
+      CodeToken,
+      CodeIdToken,
+      IdTokenToken,
+      CodeIdTokenToken,
+      NoResponse,
+      VpToken,
+      VpTokenIdToken
+    )
+    assertEquals(all, RegisteredValues.ResponseTypes.flatMap(ResponseType.either(_).toOption))
+  }
+}
