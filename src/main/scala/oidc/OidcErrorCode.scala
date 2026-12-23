@@ -57,7 +57,7 @@ object OidcErrorCode {
   /** The binding message is not valid or not acceptable here. */
   val InvalidBindingMessage: ErrorCode = ErrorCode("invalid_binding_message")
 
-  /** Something unexpected went wrong. Only for clients that get their tokens with [[oidc.ciba.TokenDeliveryMode.Push]].
+  /** Something unexpected went wrong. Only for clients that get their tokens with [[oidc.ciba.DeliveryMode.Push]].
     */
   val TransactionFailed: ErrorCode = ErrorCode("transaction_failed")
 

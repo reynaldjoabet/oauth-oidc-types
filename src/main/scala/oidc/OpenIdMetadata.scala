@@ -66,7 +66,7 @@ final case class OpenIdMetadata(
     backchannelLogoutSupported: Option[Boolean] = None,
     backchannelLogoutSessionSupported: Option[Boolean] = None,
     // Client-Initiated Backchannel Authentication Flow section 4
-    backchannelTokenDeliveryModesSupported: Option[List[TokenDeliveryMode]] = None,
+    backchannelTokenDeliveryModesSupported: Option[List[DeliveryMode]] = None,
     backchannelAuthenticationEndpoint: Option[HttpsUrl] = None,
     backchannelAuthenticationRequestSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
     backchannelUserCodeParameterSupported: Option[Boolean] = None,

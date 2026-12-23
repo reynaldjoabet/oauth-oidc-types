@@ -607,7 +607,7 @@ type ScopeToken = ScopeToken.T
 object ScopeToken extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
-  // Those of OpenID Connect are in oidc.OidcScope
+  // Those of OpenID Connect are in oidc.StandardScope
 
   // RFC 7635 section 3
 

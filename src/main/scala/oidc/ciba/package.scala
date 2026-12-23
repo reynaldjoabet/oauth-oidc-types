@@ -14,18 +14,18 @@ object BindingMessage extends RefinedSubtype[String, MinLength[1] & MaxLength[40
 }
 
 /** A `backchannel_token_delivery_mode` (section 5). */
-type TokenDeliveryMode = TokenDeliveryMode.T
-object TokenDeliveryMode extends RefinedSubtype[String, UnquotedAscii] {
+type DeliveryMode = DeliveryMode.T
+object DeliveryMode extends RefinedSubtype[String, UnquotedAscii] {
   given CanEqual[T, T] = CanEqual.derived
 
   /** The client asks the token endpoint again and again. */
-  val Poll: TokenDeliveryMode = TokenDeliveryMode("poll")
+  val Poll: DeliveryMode = DeliveryMode("poll")
 
   /** The server tells the client when to ask the token endpoint. */
-  val Ping: TokenDeliveryMode = TokenDeliveryMode("ping")
+  val Ping: DeliveryMode = DeliveryMode("ping")
 
   /** The server sends the tokens to the client. */
-  val Push: TokenDeliveryMode = TokenDeliveryMode("push")
+  val Push: DeliveryMode = DeliveryMode("push")
 }
 
 // --- Rules ---

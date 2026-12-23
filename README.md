@@ -24,12 +24,12 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 Constants say what they mean and when not to use them, and some types answer questions about their values:
 
 ```scala
-ResponseType.CodeIdToken.defaultMode                      // Some(fragment)
-ResponseType.CodeIdToken.requiredGrantTypes               // authorization_code and implicit
-ClientAuthenticationMethod.PrivateKeyJwt.usesClientSecret // false
-JwsAlgorithm.HS256.usesSharedSecret                       // true
-OidcScope.claims(Scope(OidcScope.Email))                  // email and email_verified
-granted.includes(required)                                // for two scopes
+ResponseType.CodeIdToken.defaultMode                       // Some(fragment)
+ResponseType.CodeIdToken.requiredGrantTypes                // authorization_code and implicit
+ClientAuthenticationMethod.PrivateKeyJwt.usesClientSecret  // false
+JwsAlgorithm.HS256.usesSharedSecret                        // true
+StandardScope.claims(Scope(StandardScope.Email))           // email and email_verified
+granted.includes(required)                                 // for two scopes
 ```
 
 For a value without a constant, these answers are `false`, `None` or empty, never a guess.
@@ -104,12 +104,12 @@ In each one, refined types are in `package.scala` and every class has a file of 
 
 | Specification | Types |
 |---|---|
-| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `ClaimsRequest`, `Prompt`, `Display`, `OidcScope`, `OidcErrorCode` |
+| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `ClaimsRequest`, `Prompt`, `Display`, `StandardScope`, `OidcErrorCode` |
 | Discovery, Dynamic Client Registration | `OpenIdProviderMetadata`, `OpenIdClientMetadata` |
 | Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
 | Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |
 | JWT Secured Authorization Response Mode (JARM) | `AuthorizationResponseClaims`, its values of `ResponseMode` |
-| Native SSO for Mobile Apps (draft 07) | `DeviceSecret`, `DeviceSecretHash`, `NativeSsoTokenResponse`, `TokenTypeId.DeviceSecret`, `OidcScope.DeviceSso`, and its members of `IdTokenClaims` and the metadata |
+| Native SSO for Mobile Apps (draft 07) | `DeviceSecret`, `DeviceSecretHash`, `NativeSsoTokenResponse`, `TokenTypeId.DeviceSecret`, `StandardScope.DeviceSso`, and its members of `IdTokenClaims` and the metadata |
 | Relying Party Metadata Choices | its members of `OpenIdClientMetadata` |
 | Identity Assurance, its Schema Definition and Claims Registration, Attachments | `VerifiedClaims`, `Verification`, `Evidence`, `Attachment`, `IdentityAssuranceClaims`, `VerifiedClaimsRequest`, and their members of the metadata |
 | Federation | `EntityStatementClaims`, `EntityType`, `FederationEntityMetadata`, `MetadataPolicy`, `Constraints`, `TrustMarkClaims`, and the answers of its endpoints |

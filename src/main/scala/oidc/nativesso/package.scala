@@ -5,7 +5,7 @@ import io.github.iltotore.iron.constraint.all.*
 
 // OpenID Connect Native SSO for Mobile Apps 1.0, draft 07. It is not final, so its names can still change.
 //
-// The first app signs the user in with the scope oidc.OidcScope.DeviceSso and gets a device secret next to its ID
+// The first app signs the user in with the scope oidc.StandardScope.DeviceSso and gets a device secret next to its ID
 // token. Another app of the same vendor then exchanges the two for tokens of its own (section 4.1):
 //
 //   grant_type           GrantType.TokenExchange

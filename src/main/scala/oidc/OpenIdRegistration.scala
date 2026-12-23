@@ -64,7 +64,7 @@ final case class OpenIdRegistration(
     backchannelLogoutUri: Option[WebUrl] = None,
     backchannelLogoutSessionRequired: Option[Boolean] = None,
     // Client-Initiated Backchannel Authentication Flow section 4
-    backchannelTokenDeliveryMode: Option[TokenDeliveryMode] = None,
+    backchannelTokenDeliveryMode: Option[DeliveryMode] = None,
     backchannelClientNotificationEndpoint: Option[HttpsUrl] = None,
     backchannelAuthenticationRequestSigningAlg: Option[JwsAlgorithm] = None,
     backchannelUserCodeParameter: Option[Boolean] = None,

@@ -4,7 +4,7 @@ import oauth.*
 import oauth.jose.*
 
 /** The scopes that OpenID Connect and its extensions define. They are ordinary [[oauth.ScopeToken]]s. */
-object OidcScope {
+object StandardScope {
 
   // OpenID Connect Core 1.0
 

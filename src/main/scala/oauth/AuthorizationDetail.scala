@@ -7,7 +7,8 @@ import java.nio.charset.StandardCharsets.UTF_8
 
 // RFC 9396, OAuth 2.0 Rich Authorization Requests.
 
-/** An entry of `authorization_details` (section 2): its type, and the whole object, whose other members depend on it.
+/** An entry of `authorization_details`, which the RFC calls an "authorization details object" (section 2): its type,
+  * and the whole object, whose other members depend on it.
   *
   * {{{
   * AuthorizationDetail(

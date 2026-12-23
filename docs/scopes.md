@@ -29,6 +29,9 @@ access token is issued (`response_type=id_token`), the claims are in the ID toke
 `openid` asks for no claims about the person. The ID token has claims of its own, such as `iss`, `sub` and `exp`, whatever
 the other scopes are, and `sub` is always in the UserInfo response as well (Core section 5.3.2).
 
+Some servers do list `sub` as the claim of `openid`, such as Duende IdentityServer. That is how those servers are set up,
+and not a rule of the specification. The client gets the same either way: with `openid`, there is always a `sub`.
+
 ## A claim does not belong to a scope
 
 They are separate things, and a scope is just one way to ask for claims:
@@ -48,6 +51,38 @@ claims get into a token without a scope that stands for them:
 
 It is the same the other way round: many scopes ask for no claims. `tickets:read` and `offline_access` only allow
 something.
+
+### Asking for a claim without a scope
+
+The `claims` parameter asks for a single claim by name (Core section 5.5), so no scope is needed for it:
+
+```scala
+import oauth.jose.ClaimName
+import oidc.{ClaimRequest, ClaimsRequest}
+
+ClaimsRequest(
+  userinfo = Some(Map(ClaimName.Nationalities -> ClaimRequest.Voluntary)),
+  idToken = Some(Map(ClaimName.AuthTime -> ClaimRequest.Essential))
+)
+```
+
+The client sends this as JSON in the authentication request, next to `scope=openid`:
+
+```json
+{
+  "userinfo": { "nationalities": null },
+  "id_token": { "auth_time": { "essential": true } }
+}
+```
+
+There are three limits:
+
+- **The server must support it.** Its metadata then has `claims_parameter_supported: true`. When that is missing, it means
+  false, and many servers do not support it.
+- **The server may still leave the claim out**, even an essential one. That is no error, except where the claim itself says
+  so: a `sub` with a value, or an essential `acr` with the values it must have (Core sections 5.5.1 and 5.5.1.1).
+- **It is only for OpenID Connect.** It covers the ID token and the UserInfo response. There is no standard way to ask for
+  a claim in an access token.
 
 ## Claims are not only about users
 
@@ -76,8 +111,8 @@ Besides those above, there are:
 | `uma_protection` | an API may register resources and ask for permission tickets | UMA 2.0 Federated Authorization section 1.2 | `ScopeToken.UmaProtection` |
 | `grant_management_query`, `grant_management_revoke` | a client may look at, or revoke, its grants (`oauth.grants`) | Grant Management for OAuth 2.0 section 6.1 (draft) | `ScopeToken.GrantManagementQuery`, `GrantManagementRevoke` |
 | `ssf.read`, `ssf.manage` | a receiver of security events may read, or change, its stream | CAEP Interoperability Profile section 2.7.3 (draft) | `ScopeToken.SsfRead`, `SsfManage` |
-| `device_sso` | a secret with which another app on the device can sign the user in (`oidc.nativesso`) | OpenID Connect Native SSO section 3.1 (draft) | `OidcScope.DeviceSso` |
-| `doc` | the user's identity documents, together with the `claims` parameter | iGov for OpenID Connect section 4.2 (draft) | `OidcScope.Doc` |
+| `device_sso` | a secret with which another app on the device can sign the user in (`oidc.nativesso`) | OpenID Connect Native SSO section 3.1 (draft) | `StandardScope.DeviceSso` |
+| `doc` | the user's identity documents, together with the `claims` parameter | iGov for OpenID Connect section 4.2 (draft) | `StandardScope.Doc` |
 
 The names in a draft can still change. Names that you see in examples, such as `read`, `write` or `calendar`, are only
 examples.
@@ -89,7 +124,7 @@ No specification defines a scope for these. RFC 9068 section 2.2.3.1 recommends 
 asks for them, if any, is up to the server. A server that has such a scope can add it to the map of this library:
 
 ```scala
-val claimsOfScopes = OidcScope.Claims + (ScopeToken("roles") -> Set(ClaimName.Roles))
+val claimsOfScopes = StandardScope.Claims + (ScopeToken("roles") -> Set(ClaimName.Roles))
 ```
 
 ## In this library
@@ -98,13 +133,17 @@ One name is a `ScopeToken`, and the whole list is a `Scope`:
 
 ```scala
 import oauth.*
-import oidc.OidcScope
+import oidc.StandardScope
 
-val granted = Scope(OidcScope.OpenId, OidcScope.Email, ScopeToken("tickets:read"))
+val granted = Scope(StandardScope.OpenId, StandardScope.Email, ScopeToken("tickets:read"))
 
 granted.includes(Scope(ScopeToken("tickets:read"))) // true: what an API checks
-OidcScope.claims(granted)                           // email and email_verified
+StandardScope.claims(granted)                       // email and email_verified
 ```
 
-`OidcScope.claims` knows only the four scopes of Core section 5.4. For any other it returns nothing, which means that
-the scope asks for no claims about the person by itself, and not that it gives no access.
+The map `StandardScope.Claims` holds the scopes that ask for claims, and OpenID Connect Core section 5.4 names only four:
+`profile`, `email`, `address` and `phone`. `openid` is not in it, because it asks for a login and not for claims about the
+person.
+
+`StandardScope.claims` looks the scopes up in this map. For any other scope it returns nothing, which means that the scope
+asks for no claims about the person by itself, and not that it gives no access.

@@ -148,7 +148,7 @@ class OidcDocumentsSuite extends TypeSuite {
   }
 
   test("the claims that a scope asks for") {
-    import OidcScope.*
+    import StandardScope.*
     assertEquals(claims(Scope(OpenId, OfflineAccess, DeviceSso, Doc)), Set.empty[ClaimName])
     assertEquals(claims(Scope(Email, Address)), Set(ClaimName.Email, ClaimName.EmailVerified, ClaimName.Address))
     // Together they are all the claims about the person
