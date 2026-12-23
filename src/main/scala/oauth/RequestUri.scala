@@ -7,8 +7,8 @@ import io.github.iltotore.iron.*
 /** A `request_uri` (section 5.2): where the parameters of an authorization request are. A pushed one (RFC 9126) can be
   * used by whoever has it and the client id, so it hides its value. It may have a fragment.
   */
-final class RequestUri private (value: String :| UriText) extends Credential[UriText](value)
-object RequestUri extends CredentialCompanion[RequestUri, UriText](new RequestUri(_)) {
+final class RequestUri private (value: String :| RequestUriText) extends Credential[RequestUriText](value)
+object RequestUri extends CredentialCompanion[RequestUri, RequestUriText](new RequestUri(_)) {
   private[oauth] def of(reference: RequestUriReference): RequestUri =
-    new RequestUri((RequestUriReference.Prefix + reference.value).assume[UriText])
+    new RequestUri((RequestUriReference.Prefix + reference.value).assume[RequestUriText])
 }

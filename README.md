@@ -13,6 +13,8 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 ```
 
 - **A type accepts what its specification allows.** Where a rule is our own, the comment on the type says so.
+- **Values from outside have a longest length**, which the specifications rarely give. The limits are the defaults of
+  Keycloak and Duende IdentityServer, whichever is larger; `package.scala` lists them under "Rules".
 - **Credentials hide their value.** Tokens, codes and passwords print as `AccessToken([redacted])`; `.value` is the text.
 - **Lists that can grow stay open.** Error codes, algorithms, grant types and the like accept any well-formed value, with
   constants for the common ones, because extensions add their own.

@@ -34,8 +34,20 @@ class OidcTypesSuite extends TypeSuite {
   )("", "a", "a@", "@b", "a@@b", "a@b@c", ".a@b", "a.@b", "a..b@c", "a b@c", "a@b.c\n", "a@b.", "\"a@b", "a@[b")
 
   test("a long e-mail address does not overflow the stack") {
-    assert(Email.either("a." * 1_000_000 + "a@example.com").isRight)
-    assert(Email.either("\"" + "a" * 2_000_000 + "\"@example.com").isRight)
+    assert(Email.either("a." * 1_000_000 + "a@example.com").isLeft)
+    assert(Email.either("\"" + "a" * 2_000_000 + "\"@example.com").isLeft)
+  }
+
+  test("values have a longest length") {
+    def longest(max: Int, checks: Check*)(text: Int => String): Unit =
+      checks.foreach { check =>
+        assert(check(text(max)).isRight)
+        assert(check(text(max + 1)).left.exists(_.contains(s"maximum length of $max")))
+      }
+    longest(255, LoginHint.either, GivenName.either, FamilyName.either, PreferredUsername.either)("a" * _)
+    longest(255, Email.either)(length => "a" * (length - 12) + "@example.com")
+    longest(4000, Nonce.either, BindingMessage.either, CibaUserCode.either, AuthenticationRequestId.either)("a" * _)
+    longest(51200, IdToken.either, LogoutToken.either)(length => "a.b." + "c" * (length - 4))
   }
 
   rule("Birthdate", Birthdate.either)("1990-12-31", "0000-02-29", "1990")(

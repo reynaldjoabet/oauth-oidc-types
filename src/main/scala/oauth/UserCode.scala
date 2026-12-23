@@ -6,5 +6,5 @@ import io.github.iltotore.iron.*
 
 /** A `user_code` (section 3.2), which the user types in. Remove dashes and change case before comparing (section 6.1).
   */
-final class UserCode private (value: String :| VisibleAscii) extends Credential[VisibleAscii](value)
-object UserCode extends CredentialCompanion[UserCode, VisibleAscii](new UserCode(_))
+final class UserCode private (value: String :| SecretText) extends Credential[SecretText](value)
+object UserCode extends CredentialCompanion[UserCode, SecretText](new UserCode(_))

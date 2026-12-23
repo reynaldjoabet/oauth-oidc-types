@@ -59,7 +59,7 @@ class OAuthTypesSuite extends TypeSuite {
   )
 
   test("a long URI does not overflow the stack") {
-    assert(ResourceUri.either("https://api.example/" + "a%20" * 1_000_000).isRight)
+    assert(TokenTypeId.either("https://api.example/" + "a%20" * 1_000_000).isRight)
   }
 
   rule("any text", AuthorizationDetailType.either, ClaimName.either, JwtId.either)(

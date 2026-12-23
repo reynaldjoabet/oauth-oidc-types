@@ -12,13 +12,13 @@ import io.github.iltotore.iron.constraint.all.*
 
 /** A `client_id` (appendix A.1). */
 type ClientId = ClientId.T
-object ClientId extends RefinedSubtype[String, VisibleAscii] {
+object ClientId extends RefinedSubtype[String, MaxLength[255] & VisibleAscii] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `client_secret` (appendix A.2). */
-final class ClientSecret private (value: String :| VisibleAscii) extends Credential[VisibleAscii](value)
-object ClientSecret extends CredentialCompanion[ClientSecret, VisibleAscii](new ClientSecret(_))
+final class ClientSecret private (value: String :| SecretText) extends Credential[SecretText](value)
+object ClientSecret extends CredentialCompanion[ClientSecret, SecretText](new ClientSecret(_))
 
 /** A `redirect_uri`: an absolute URI without a fragment (section 3.1.2). Refusing the schemes that a browser runs as
   * code is our own rule.
@@ -27,7 +27,7 @@ type RedirectUri = RedirectUri.T
 object RedirectUri
     extends RefinedSubtype[
       String,
-      AbsoluteUri &
+      MaxLength[4000] & AbsoluteUri &
         DescribedAs[Not[
           Match["(?i)(?:javascript|data|vbscript):.*"]
         ], "Should not be a javascript, data or vbscript URI"]
@@ -37,7 +37,7 @@ object RedirectUri
 
 /** The `state` of an authorization request (appendix A.5). */
 type State = State.T
-object State extends RefinedSubtype[String, VisibleAscii] {
+object State extends RefinedSubtype[String, MaxLength[4000] & VisibleAscii] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -94,26 +94,26 @@ object ErrorCode extends RefinedSubtype[String, UnquotedAsciiWithSpaces] {
 }
 
 /** An authorization `code` (appendix A.11). */
-final class AuthorizationCode private (value: String :| VisibleAscii) extends Credential[VisibleAscii](value)
-object AuthorizationCode extends CredentialCompanion[AuthorizationCode, VisibleAscii](new AuthorizationCode(_))
+final class AuthorizationCode private (value: String :| SecretText) extends Credential[SecretText](value)
+object AuthorizationCode extends CredentialCompanion[AuthorizationCode, SecretText](new AuthorizationCode(_))
 
 /** An `access_token` (appendix A.12). */
-final class AccessToken private (value: String :| VisibleAscii) extends Credential[VisibleAscii](value)
-object AccessToken extends CredentialCompanion[AccessToken, VisibleAscii](new AccessToken(_))
+final class AccessToken private (value: String :| TokenText) extends Credential[TokenText](value)
+object AccessToken extends CredentialCompanion[AccessToken, TokenText](new AccessToken(_))
 
 /** The `username` of the password grant (appendix A.15). */
 type Username = Username.T
-object Username extends RefinedSubtype[String, OneLine] {
+object Username extends RefinedSubtype[String, MaxLength[255] & OneLine] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** The `password` of the password grant (appendix A.16). */
-final class Password private (value: String :| OneLine) extends Credential[OneLine](value)
-object Password                                         extends CredentialCompanion[Password, OneLine](new Password(_))
+final class Password private (value: String :| PasswordText) extends Credential[PasswordText](value)
+object Password extends CredentialCompanion[Password, PasswordText](new Password(_))
 
 /** A `refresh_token` (appendix A.17). */
-final class RefreshToken private (value: String :| VisibleAscii) extends Credential[VisibleAscii](value)
-object RefreshToken extends CredentialCompanion[RefreshToken, VisibleAscii](new RefreshToken(_))
+final class RefreshToken private (value: String :| TokenText) extends Credential[TokenText](value)
+object RefreshToken extends CredentialCompanion[RefreshToken, TokenText](new RefreshToken(_))
 
 /** A `grant_type` (appendix A.10): a name, or a URI for an extension. */
 type GrantType = GrantType.T
@@ -411,9 +411,11 @@ object Base64Url extends RefinedSubtype[String, Base64UrlText] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
-/** A `jti`, which names one token (RFC 7519 section 4.1.7). Case-sensitive. */
+/** A `jti`, which names one token (RFC 7519 section 4.1.7): any string, case-sensitive. The lengths are our own rule:
+  * an empty one names nothing, and 255 is what Keycloak can store of a revoked token.
+  */
 type JwtId = JwtId.T
-object JwtId extends RefinedSubtype[String, MinLength[1]] {
+object JwtId extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -562,7 +564,7 @@ object DisplayText extends RefinedSubtype[String, MinLength[1]] {
 
 /** A `request`: the parameters of an authorization request in a signed or encrypted JWT (section 2.1). */
 type RequestObject = RequestObject.T
-object RequestObject extends RefinedSubtype[String, CompactJwt] {
+object RequestObject extends RefinedSubtype[String, JwtText] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -570,7 +572,7 @@ object RequestObject extends RefinedSubtype[String, CompactJwt] {
 
 /** A `resource`: an absolute URI without a fragment (section 2). */
 type ResourceUri = ResourceUri.T
-object ResourceUri extends RefinedSubtype[String, AbsoluteUri] {
+object ResourceUri extends RefinedSubtype[String, MaxLength[4000] & AbsoluteUri] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -801,6 +803,36 @@ object TokenStatus extends RefinedSubtype[Int, Positive0] {
 // --- Rules ---
 
 // The rules that several types share, with the names the RFCs give them where there is one.
+
+// The specifications give most values no longest length. The limits here are our own rule, taken from the defaults of
+// Keycloak (commit 7557281) and Duende IdentityServer (commit b40bb61). Where both have one, it is the larger. A type
+// without a limit has none in either, or only one that values of other servers can exceed.
+//
+// - 255: Keycloak's columns for a client id and the id of a revoked token, its user profile, and its `login_hint`
+// - 512: Keycloak's `request_uri`
+// - 4000: Keycloak's other request parameters, and Duende's DPoP proof
+// - 51200: Duende's JWT. Keycloak has 20000 for tokens in a request
+
+/** A secret or code that a client sends. */
+type SecretText = MaxLength[4000] & VisibleAscii
+
+/** The `password` of RFC 6749 appendix A.16. */
+type PasswordText = MaxLength[4000] & OneLine
+
+/** A token of any kind. */
+type TokenText = MaxLength[51200] & VisibleAscii
+
+/** A JWT that is sent as a token. */
+type JwtText = MaxLength[51200] & CompactJwt
+
+/** A DPoP proof. */
+type ProofText = MaxLength[4000] & CompactJws
+
+/** A `request_uri`. */
+type RequestUriText = MaxLength[512] & UriText
+
+/** The random part of a `request_uri`: with its prefix of 34 characters, it still fits in [[RequestUriText]]. */
+type RequestUriReferenceText = MaxLength[478] & Base64UrlText
 
 /** `1*VSCHAR` of RFC 6749 appendix A: printable ASCII and spaces. */
 type VisibleAscii = DescribedAs[Match["[\\x20-\\x7E]+"], "Should be printable ASCII, and not empty"]

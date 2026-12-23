@@ -139,8 +139,43 @@ class OAuthValuesSuite extends TypeSuite {
     assert(HttpsUrl.either("https://x.example/" + long).isRight)
     assert(Issuer.either("https://x.example/" + long).isRight)
     assert(WebUrl.either("https://x.example/" + long).isRight)
-    assert(RequestUri.either("https://x.example/" + long).isRight)
     assert(Subject.either("urn:" + long).isRight)
-    assert(ClientAssertion.either(s"a.${"b" * 4_000_000}.c").isRight)
+    assert(ClientAssertion.either(s"a.${"b" * 4_000_000}.c").isLeft)
   }
+
+  /** The longest value that is accepted, and one character more. `text` makes a valid value of a length. */
+  private def longest(name: String, max: Int, checks: Check*)(text: Int => String): Unit =
+    test(s"$name: at most $max characters") {
+      checks.foreach { check =>
+        assert(check(text(max)).isRight)
+        assert(check(text(max + 1)).left.exists(_.contains(s"maximum length of $max")))
+      }
+    }
+
+  longest("names", 255, ClientId.either, Username.either, JwtId.either)("a" * _)
+  longest("RequestUri", 512, RequestUri.either)(length => "urn:" + "a" * (length - 4))
+  longest("RequestUriReference", 478, RequestUriReference.either)("a" * _)
+
+  test("the longest reference still makes a valid request_uri") {
+    val uri = RequestUriReference.either("a" * 478).map(_.requestUri.value: String)
+    assertEquals(uri.map(_.length), Right(512))
+    assert(uri.flatMap(RequestUri.either).isRight)
+  }
+
+  longest("URIs", 4000, RedirectUri.either, ResourceUri.either)(length => "urn:" + "a" * (length - 4))
+  longest(
+    "secrets",
+    4000,
+    State.either,
+    ClientSecret.either,
+    Password.either,
+    AuthorizationCode.either,
+    DeviceCode.either,
+    UserCode.either
+  )("a" * _)
+  longest("DpopProof", 4000, DpopProof.either)(length => "a.b." + "c" * (length - 4))
+  longest("tokens", 51200, AccessToken.either, RefreshToken.either, SecurityToken.either)("a" * _)
+  longest("JWTs", 51200, ClientAssertion.either, JwtAssertion.either, RequestObject.either)(length =>
+    "a.b." + "c" * (length - 4)
+  )
 }

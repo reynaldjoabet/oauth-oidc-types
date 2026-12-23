@@ -37,7 +37,7 @@ object Display extends RefinedSubtype[String, UnquotedAscii] {
 
 /** A `login_hint`: who is probably signing in. It is only a hint, and can be anything. */
 type LoginHint = LoginHint.T
-object LoginHint extends RefinedSubtype[String, MinLength[1]] {
+object LoginHint extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -46,7 +46,7 @@ object LoginHint extends RefinedSubtype[String, MinLength[1]] {
 
 /** A `binding_message` (section 7.1), shown on both devices so that the user can see that they belong together. */
 type BindingMessage = BindingMessage.T
-object BindingMessage extends RefinedSubtype[String, MinLength[1]] {
+object BindingMessage extends RefinedSubtype[String, MinLength[1] & MaxLength[4000]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -64,7 +64,7 @@ object TokenDeliveryMode extends RefinedSubtype[String, UnquotedAscii] {
 
 /** The `nonce` of an authentication request, repeated in the ID token (section 2). Case-sensitive. */
 type Nonce = Nonce.T
-object Nonce extends RefinedSubtype[String, MinLength[1]] {
+object Nonce extends RefinedSubtype[String, MinLength[1] & MaxLength[4000]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -137,13 +137,13 @@ object SessionState
 
 /** A `given_name`: one or more first names, separated by spaces. */
 type GivenName = GivenName.T
-object GivenName extends RefinedSubtype[String, MinLength[1]] {
+object GivenName extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
 /** A `family_name`: one or more last names, separated by spaces. */
 type FamilyName = FamilyName.T
-object FamilyName extends RefinedSubtype[String, MinLength[1]] {
+object FamilyName extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -158,7 +158,7 @@ object MiddleName extends RefinedSubtype[String, MinLength[1]] {
   * address exists is not checked.
   */
 type Email = Email.T
-object Email extends RefinedSubtype[String, EmailAddress] {
+object Email extends RefinedSubtype[String, MaxLength[255] & EmailAddress] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -197,7 +197,7 @@ object Nickname extends RefinedSubtype[String, MinLength[1]] {
   * a user.
   */
 type PreferredUsername = PreferredUsername.T
-object PreferredUsername extends RefinedSubtype[String, MinLength[1]] {
+object PreferredUsername extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -227,9 +227,12 @@ object Locale
 
 // --- Rules ---
 
+/** At most what Keycloak accepts for a request parameter. */
+type CibaUserCodeText = MinLength[1] & MaxLength[4000]
+
 /** Letters, digits, `.`, `-` and `_` (section 7.3). */
 type AuthenticationRequestIdText =
-  DescribedAs[Match["[A-Za-z0-9._-]+"], "Should be letters, digits, '.', '-' or '_', and not empty"]
+  MaxLength[4000] & DescribedAs[Match["[A-Za-z0-9._-]+"], "Should be letters, digits, '.', '-' or '_', and not empty"]
 
 /** At most 1024 characters of a bearer token (section 7.1). */
 type ClientNotificationTokenText =

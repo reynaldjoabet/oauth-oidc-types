@@ -8,5 +8,5 @@ import oauth.*
 // than the one the client runs on.
 
 /** A `user_code` (section 7.1): a secret of the user, so that nobody else can send them login requests. */
-final class CibaUserCode private (value: String :| MinLength[1]) extends Credential[MinLength[1]](value)
-object CibaUserCode extends CredentialCompanion[CibaUserCode, MinLength[1]](new CibaUserCode(_))
+final class CibaUserCode private (value: String :| CibaUserCodeText) extends Credential[CibaUserCodeText](value)
+object CibaUserCode extends CredentialCompanion[CibaUserCode, CibaUserCodeText](new CibaUserCode(_))
