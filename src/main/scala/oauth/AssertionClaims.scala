@@ -9,6 +9,15 @@ import oauth.JsonCodecs.given
 
 /** The claims of a JWT that authenticates a client or is an authorization grant (RFC 7523 section 3). For client
   * authentication, `iss` and `sub` are both the client id.
+  *
+  * RFC 10070 section 4 made the rule for `aud` stricter, because a JWT meant for one server could be used at another.
+  * This class does not check it.
+  *
+  * @param aud
+  *   for client authentication, only the issuer identifier of the authorization server. The server must refuse any
+  *   other value, more than one, and the URL of its token endpoint. For an authorization grant, that URL is still
+  *   allowed. The `typ` of a JWT for client authentication should be [[oauth.jose.JwtType.ClientAuthentication]], but a
+  *   server should not refuse one without it
   */
 final case class AssertionClaims(
     iss: TokenIssuer,

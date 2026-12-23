@@ -79,7 +79,7 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | RFC 7009, RFC 7662 | `TokenTypeHint`, `IntrospectionResponse` |
 | RFC 7519, RFC 7800, RFC 7638 | JWT claims, `ClaimName`, `JoseHeaderName`, `JwtType`, `Audience`, `Confirmation`, `JwkThumbprint` |
 | RFC 7516, RFC 7517, RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption`, `JweCompression`, `KeyType`, `KeyCurve`, `KeyUse`, `KeyOperation`, `JwkMemberName` |
-| RFC 7521, RFC 7523, RFC 8705 | client authentication, `AssertionClaims`, `CertificateThumbprint` |
+| RFC 7521, RFC 7523, RFC 8705, RFC 10070 | client authentication, `AssertionClaims`, `CertificateThumbprint`, `JwtType.ClientAuthentication` |
 | RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse` |
 | RFC 7636 | `CodeVerifier`, `CodeChallenge`, `CodeChallengeMethod` |
 | RFC 8414, RFC 9728 | `AuthorizationServerMetadata`, `ProtectedResourceMetadata` |
@@ -92,6 +92,7 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | RFC 9207 | `Issuer`, `ParameterName.Iss`, and its member of the metadata |
 | RFC 9449 | `DpopProof`, `DpopProofClaims`, `DpopNonce` |
 | RFC 9701 | `IntrospectionTokenClaims`, and its members of the metadata and registration |
+| RFC 10092 (identity chaining) | its member of the metadata |
 | RFC 8485, Token Status List | `VectorOfTrust`, `TokenStatus` |
 | RFC 9200 to RFC 9203, RFC 9431 (ACE) | `AceProfile`, and the members of the token and introspection responses |
 | Grant Management (draft) | `GrantId`, `GrantManagementAction`, `GrantStatus`, and its members of the metadata and token response |
