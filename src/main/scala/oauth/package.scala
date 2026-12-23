@@ -3,23 +3,18 @@ package oauth
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*
 
-// The refined types of the package and the credentials of RFC 6749, by specification, and after them the rules that the
-// types here and in the other files are made of. Top-level definitions, which replace the package object of Scala 2.
-// Documents and the other credentials are in files of their own, and topics such as DPoP in packages of their own. A rule
-// that only one of those packages uses is there.
+// The refined types of the package, by specification, and after them the rules that the types here and in the other files
+// are made of. Top-level definitions, which replace the package object of Scala 2. Documents and credentials are in files
+// of their own, and topics such as DPoP in packages of their own. A rule that only one of those packages uses is there.
 
 // RFC 6749, The OAuth 2.0 Authorization Framework. Its appendix A gives the characters of each value. It allows an empty
-// client id, client secret, user name and password; refusing those is our own rule.
+// client id and user name; refusing those is our own rule.
 
 /** A `client_id` (appendix A.1). */
 type ClientId = ClientId.T
 object ClientId extends RefinedSubtype[String, MaxLength[255] & VisibleAscii] {
   given CanEqual[T, T] = CanEqual.derived
 }
-
-/** A `client_secret` (appendix A.2). */
-final class ClientSecret private (value: String :| SecretText) extends Credential[SecretText](value)
-object ClientSecret extends CredentialCompanion[ClientSecret, SecretText](new ClientSecret(_))
 
 /** A `redirect_uri`: an absolute URI without a fragment (section 3.1.2). Refusing the schemes that a browser runs as
   * code is our own rule.
@@ -196,27 +191,11 @@ object ErrorCode extends RefinedSubtype[String, UnquotedAsciiWithSpaces] {
   val InvalidClientAttestation: ErrorCode = ErrorCode("invalid_client_attestation")
 }
 
-/** An authorization `code` (appendix A.11). */
-final class AuthorizationCode private (value: String :| SecretText) extends Credential[SecretText](value)
-object AuthorizationCode extends CredentialCompanion[AuthorizationCode, SecretText](new AuthorizationCode(_))
-
-/** An `access_token` (appendix A.12). */
-final class AccessToken private (value: String :| TokenText) extends Credential[TokenText](value)
-object AccessToken extends CredentialCompanion[AccessToken, TokenText](new AccessToken(_))
-
 /** The `username` of the password grant (appendix A.15). */
 type Username = Username.T
 object Username extends RefinedSubtype[String, MaxLength[255] & OneLine] {
   given CanEqual[T, T] = CanEqual.derived
 }
-
-/** The `password` of the password grant (appendix A.16). */
-final class Password private (value: String :| PasswordText) extends Credential[PasswordText](value)
-object Password extends CredentialCompanion[Password, PasswordText](new Password(_))
-
-/** A `refresh_token` (appendix A.17). */
-final class RefreshToken private (value: String :| TokenText) extends Credential[TokenText](value)
-object RefreshToken extends CredentialCompanion[RefreshToken, TokenText](new RefreshToken(_))
 
 /** A `grant_type` (appendix A.10): a name, or a URI for an extension. */
 type GrantType = GrantType.T
