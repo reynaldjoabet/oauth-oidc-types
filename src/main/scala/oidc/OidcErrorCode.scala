@@ -125,4 +125,12 @@ object OidcErrorCode {
 
   /** The `transaction_id` is not from this issuer, or was already used to get the credential. */
   val InvalidTransactionId: ErrorCode = ErrorCode("invalid_transaction_id")
+
+  // OpenID for Verifiable Credential Issuance section 11.3
+
+  /** The `notification_id` of a notification request is not valid. */
+  val InvalidNotificationId: ErrorCode = ErrorCode("invalid_notification_id")
+
+  /** A notification request is malformed: a parameter is missing, wrong or sent twice. */
+  val InvalidNotificationRequest: ErrorCode = ErrorCode("invalid_notification_request")
 }

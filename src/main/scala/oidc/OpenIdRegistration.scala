@@ -5,6 +5,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
 import oauth.jose.*
+import oidc.assurance.AssuranceIdentifier
 import oidc.ciba.*
 
 /** The members that OpenID Connect adds to the registration of a client.
@@ -31,6 +32,8 @@ import oidc.ciba.*
   *   whether ID tokens must have an `auth_time`. When it is missing: false
   * @param defaultAcrValues
   *   for requests that do not ask for one, the preferred one first
+  * @param digestAlgorithm
+  *   for the digests of external attachments. When it is missing: `sha-256`
   */
 final case class OpenIdRegistration(
     // OpenID Connect Dynamic Client Registration section 2
@@ -84,7 +87,9 @@ final case class OpenIdRegistration(
     authorizationEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
     introspectionSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
     introspectionEncryptionAlgValuesSupported: Option[List[JweAlgorithm]] = None,
-    introspectionEncryptionEncValuesSupported: Option[List[JweEncryption]] = None
+    introspectionEncryptionEncValuesSupported: Option[List[JweEncryption]] = None,
+    // Attachments section 7
+    digestAlgorithm: Option[AssuranceIdentifier] = None
 ) derives CanEqual
 
 object OpenIdRegistration {

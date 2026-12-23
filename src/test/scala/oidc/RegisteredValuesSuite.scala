@@ -43,7 +43,13 @@ class RegisteredValuesSuite extends FunSuite {
     "invalid_encryption_parameters",
     "credential_request_denied",
     "invalid_transaction_id",
-    "invalid_transaction_data"
+    "invalid_transaction_data",
+    "invalid_notification_id",
+    "invalid_notification_request",
+    "invalid_grant_id",
+    "use_attestation_challenge",
+    "use_fresh_attestation",
+    "invalid_client_attestation"
   )
   registered("ParameterName", ParameterName)(RegisteredValues.ParameterNames)(
     "token",
@@ -61,20 +67,37 @@ class RegisteredValuesSuite extends FunSuite {
     "pre-authorized_code",
     "tx_code",
     "wallet_metadata",
-    "device_secret"
+    "device_secret",
+    "credential_offer",
+    "credential_offer_uri",
+    "grant_id",
+    "grant_management_action"
   )
   registered("ClaimName", ClaimName)(RegisteredValues.ClaimNames)(
     "urn:openid:params:jwt:claim:auth_req_id",
     "urn:openid:params:jwt:claim:rt_hash",
     "s_hash",
-    "ds_hash"
+    "ds_hash",
+    "challenge",
+    "attested_keys",
+    "key_storage",
+    "user_authentication",
+    "certification",
+    "wallet_name",
+    "wallet_link"
   )
-  registered("JoseHeaderName", JoseHeaderName)(RegisteredValues.HeaderNames)()
+  registered("JoseHeaderName", JoseHeaderName)(RegisteredValues.HeaderNames)("key_attestation")
   registered("JwkMemberName", JwkMemberName)(RegisteredValues.KeyMembers)()
   registered("TokenType", TokenType)(RegisteredValues.TokenTypes)()
   registered("TokenTypeHint", TokenTypeHint)(RegisteredValues.TokenTypeHints)()
   registered("TokenTypeId", TokenTypeId)(RegisteredValues.TokenTypeIds)("urn:openid:params:token-type:device-secret")
-  registered("ClientAuthenticationMethod", ClientAuthenticationMethod)(RegisteredValues.ClientAuthenticationMethods)()
+  registered("ClientAuthenticationMethod", ClientAuthenticationMethod)(RegisteredValues.ClientAuthenticationMethods)(
+    "attest_jwt_client_auth",
+    "attest_jwt_client_auth_dpop",
+    "spiffe_jwt",
+    "spiffe_x509",
+    "spiffe_wit"
+  )
   registered("CodeChallengeMethod", CodeChallengeMethod)(RegisteredValues.CodeChallengeMethods)()
   registered("Amr", Amr)(RegisteredValues.AuthenticationMethods)()
   registered("JwsAlgorithm", JwsAlgorithm)(RegisteredValues.SigningAlgorithms)()

@@ -2,7 +2,9 @@ package oidc
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
+import io.github.iltotore.iron.jsoniter.given
 import oauth.*
+import oidc.assurance.CountryCode
 
 // OpenID Connect Core 1.0.
 
@@ -13,7 +15,9 @@ final case class Address(
     locality: Option[String] = None,
     region: Option[String] = None,
     postalCode: Option[String] = None,
-    country: Option[String] = None
+    country: Option[String] = None,
+    // Identity Assurance Claims Registration section 4.2
+    countryCode: Option[CountryCode] = None
 ) derives CanEqual
 
 object Address {

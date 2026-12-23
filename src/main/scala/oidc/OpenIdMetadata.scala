@@ -5,6 +5,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
 import oauth.jose.*
+import oidc.assurance.*
 import oidc.ciba.*
 
 /** The members that OpenID Connect adds to the metadata of an authorization server.
@@ -25,6 +26,12 @@ import oidc.ciba.*
   *   whether each `request_uri` must be registered first. When it is missing: false
   * @param nativeSsoSupported
   *   whether apps of one vendor can share a sign-in with a device secret. When it is missing: false
+  * @param trustFrameworksSupported
+  *   required, with the next one, if the server has [[oidc.assurance.VerifiedClaims]]
+  * @param documentsSupported
+  *   the types of documents that the server uses as evidence, such as `idcard`
+  * @param digestAlgorithmsSupported
+  *   for the digests of external attachments
   */
 final case class OpenIdMetadata(
     // OpenID Connect Discovery section 3
@@ -66,7 +73,17 @@ final case class OpenIdMetadata(
     // Initiating User Registration section 4.1
     promptValuesSupported: Option[List[Prompt]] = None,
     // Native SSO for Mobile Apps section 5, a draft
-    nativeSsoSupported: Option[Boolean] = None
+    nativeSsoSupported: Option[Boolean] = None,
+    // Identity Assurance section 8
+    trustFrameworksSupported: Option[List[TrustFramework]] = None,
+    claimsInVerifiedClaimsSupported: Option[List[ClaimName]] = None,
+    evidenceSupported: Option[List[EvidenceType]] = None,
+    documentsSupported: Option[List[AssuranceIdentifier]] = None,
+    documentsCheckMethodsSupported: Option[List[AssuranceIdentifier]] = None,
+    electronicRecordsSupported: Option[List[AssuranceIdentifier]] = None,
+    // Attachments section 8
+    attachmentsSupported: Option[NonEmptyList[AttachmentType]] = None,
+    digestAlgorithmsSupported: Option[List[AssuranceIdentifier]] = None
 ) derives CanEqual
 
 object OpenIdMetadata {

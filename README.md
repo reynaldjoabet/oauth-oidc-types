@@ -53,12 +53,17 @@ import oauth.dpop.*
 | `oauth.pkce` | code verifier and challenge |
 | `oauth.dpop` | the DPoP proof and its claims |
 | `oauth.device` | login on another device: its codes and response |
-| `oauth.registration` | what a client says about itself, and the answer when it is registered |
+| `oauth.registration` | what a client says about itself, at registration or at the URL that is its client id, and SPIFFE IDs |
 | `oauth.metadata` | what a server or an API says about itself |
+| `oauth.grants` | reading, changing and revoking what a user agreed to (a draft) |
+| `oauth.attestation` | an app that proves with a key from its vendor that it is genuine (a draft) |
 | `oidc` | ID token, claims about the person, authentication requests, OpenID Connect's metadata |
 | `oidc.ciba` | login that the client starts and the user confirms on another device |
 | `oidc.logout` | logout token and session id |
 | `oidc.nativesso` | apps of one vendor that share a sign-in on a phone: device secret and token response (a draft) |
+| `oidc.assurance` | claims that were checked, how, and with which evidence |
+| `oidc.federation` | parties that trust each other through others: entity statements, trust marks, policies |
+| `oidc.issuance` | how a wallet gets credentials: offer, issuer metadata, requests and responses |
 
 Packages are named after topics and not after RFCs, because many types have parts from several RFCs, and RFCs get replaced.
 In each one, refined types are in `package.scala` and every class has a file of its own.
@@ -89,6 +94,10 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | RFC 9701 | `IntrospectionTokenClaims`, and its members of the metadata and registration |
 | RFC 8485, Token Status List | `VectorOfTrust`, `TokenStatus` |
 | RFC 9200 to RFC 9203, RFC 9431 (ACE) | `AceProfile`, and the members of the token and introspection responses |
+| Grant Management (draft) | `GrantId`, `GrantManagementAction`, `GrantStatus`, and its members of the metadata and token response |
+| Attestation-Based Client Authentication (draft 12) | `ClientAttestation`, `ClientAttestationProof`, their claims, `AttestationChallengeResponse`, and its members of the metadata and registration |
+| Client ID Metadata Document (draft 03) | `ClientIdUrl`, `ClientIdMetadataDocument`, and its member of the metadata |
+| SPIFFE Client Authentication (draft 03) | `SpiffeId`, `SpiffeIdPattern`, its values of `ClientAuthenticationMethod` and `ClientAssertionType`, and its members of the registration |
 | User-Managed Access (UMA) 2.0 | `PersistedClaimsToken`, its constants, and its members of the metadata and responses |
 
 `oidc`:
@@ -102,11 +111,14 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | JWT Secured Authorization Response Mode (JARM) | `AuthorizationResponseClaims`, its values of `ResponseMode` |
 | Native SSO for Mobile Apps (draft 07) | `DeviceSecret`, `DeviceSecretHash`, `NativeSsoTokenResponse`, `TokenTypeId.DeviceSecret`, `OidcScope.DeviceSso`, and its members of `IdTokenClaims` and the metadata |
 | Relying Party Metadata Choices | its members of `OpenIdClientMetadata` |
-| Federation, Verifiable Presentations, Verifiable Credential Issuance | their constants and metadata members, but not their own documents |
+| Identity Assurance, its Schema Definition and Claims Registration, Attachments | `VerifiedClaims`, `Verification`, `Evidence`, `Attachment`, `IdentityAssuranceClaims`, `VerifiedClaimsRequest`, and their members of the metadata |
+| Federation | `EntityStatementClaims`, `EntityType`, `FederationEntityMetadata`, `MetadataPolicy`, `Constraints`, `TrustMarkClaims`, and the answers of its endpoints |
+| Verifiable Credential Issuance | `CredentialOffer`, `CredentialIssuerMetadata`, `CredentialRequest`, `CredentialResponse`, `NotificationRequest`, and the claims of key proofs and key attestations |
+| Verifiable Presentations | its constants and metadata members, but not its own documents |
 
 The constants include every value that IANA lists for these types, checked by a test against a copy of its lists of
 2026-12-23. Only `ClaimName` leaves some out: those of other fields, such as telephony, domain registration and hardware
 attestation. Values that published specifications define without registering them are there as well; those of drafts are
-not, except for scopes and Native SSO.
+not, except for scopes and the drafts named in these tables.
 
 The requests, which are sent as forms and not as JSON, have types for their values but no class of their own yet.
