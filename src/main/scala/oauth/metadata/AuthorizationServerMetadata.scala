@@ -4,6 +4,9 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
+import oauth.JsonCodecs.given
+import oauth.attestation.AttestationProofMethod
+import oauth.grants.GrantManagementAction
 import oauth.jose.*
 import oauth.pkce.*
 import oauth.registration.*
@@ -49,6 +52,14 @@ import oauth.registration.*
   *   whether authorization responses have an `iss`. When it is missing: false
   * @param preAuthorizedGrantAnonymousAccessSupported
   *   when it is missing: false
+  * @param grantManagementActionRequired
+  *   whether every authorization request must have a `grant_management_action`. When it is missing: false
+  * @param challengeEndpoint
+  *   where a client gets a challenge for its next [[oauth.attestation.ClientAttestationProof]]
+  * @param clientAttestationPopMethodsSupported
+  *   when it is there without `none`, clients should send an attestation with every request
+  * @param clientIdMetadataDocumentSupported
+  *   whether a client id can be the URL of a [[oauth.registration.ClientIdMetadataDocument]]
   */
 final case class AuthorizationServerMetadata(
     // RFC 8414 section 2
@@ -121,7 +132,18 @@ final case class AuthorizationServerMetadata(
     resourceRegistrationEndpoint: Option[HttpsUrl] = None,
     // OpenID for Verifiable Credential Issuance section 12.3. When it is missing: false
     @named("pre-authorized_grant_anonymous_access_supported")
-    preAuthorizedGrantAnonymousAccessSupported: Option[Boolean] = None
+    preAuthorizedGrantAnonymousAccessSupported: Option[Boolean] = None,
+    // Grant Management for OAuth 2.0 section 7.1, a draft
+    grantManagementActionsSupported: Option[List[GrantManagementAction]] = None,
+    grantManagementEndpoint: Option[HttpsUrl] = None,
+    grantManagementActionRequired: Option[Boolean] = None,
+    // Attestation-Based Client Authentication sections 6.3 and 8, a draft
+    challengeEndpoint: Option[HttpsUrl] = None,
+    clientAttestationSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    clientAttestationPopSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    clientAttestationPopMethodsSupported: Option[NonEmptyList[AttestationProofMethod]] = None,
+    // Client ID Metadata Document section 8, a draft
+    clientIdMetadataDocumentSupported: Option[Boolean] = None
 ) derives CanEqual
 
 object AuthorizationServerMetadata {

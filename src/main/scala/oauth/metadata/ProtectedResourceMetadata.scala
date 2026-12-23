@@ -5,6 +5,8 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
+import oauth.JsonCodecs.given
+import oauth.attestation.AttestationProofMethod
 import oauth.jose.*
 import oauth.registration.*
 
@@ -48,7 +50,12 @@ final case class ProtectedResourceMetadata(
     keywords: Option[List[DisplayText]] = None,
     contacts: Option[List[Contact]] = None,
     logoUri: Option[WebUrl] = None,
-    organizationUri: Option[WebUrl] = None
+    organizationUri: Option[WebUrl] = None,
+    // Attestation-Based Client Authentication sections 6.3 and 8, a draft
+    challengeEndpoint: Option[HttpsUrl] = None,
+    clientAttestationSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    clientAttestationPopSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    clientAttestationPopMethodsSupported: Option[NonEmptyList[AttestationProofMethod]] = None
 ) derives CanEqual
 
 object ProtectedResourceMetadata {

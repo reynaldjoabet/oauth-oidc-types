@@ -56,6 +56,8 @@ object JoseHeaderName extends RefinedSubtype[String, MinLength[1]] {
   // OpenID Federation 1.0
   val TrustChain: JoseHeaderName     = JoseHeaderName("trust_chain")
   val PeerTrustChain: JoseHeaderName = JoseHeaderName("peer_trust_chain")
+  // OpenID for Verifiable Credential Issuance 1.0 (not registered)
+  val KeyAttestation: JoseHeaderName = JoseHeaderName("key_attestation")
   // Use of HPKE with JOSE, approved as an RFC
   val Ek: JoseHeaderName    = JoseHeaderName("ek")
   val PskId: JoseHeaderName = JoseHeaderName("psk_id")

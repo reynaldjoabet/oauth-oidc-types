@@ -16,6 +16,9 @@ object JsonValue {
   /** Reads JSON: `either("\"a\"")` is the text `a`, and `either("a")` is refused. */
   def either(json: String): Either[String, JsonValue] = JsonDocument.read[JsonValue](json)
 
+  /** The JSON of a value that has a codec. */
+  def of[A: JsonValueCodec](value: A): JsonValue = new JsonValue(writeToStringReentrant(value))
+
   private val text: JsonValueCodec[String] = new JsonValueCodec[String] {
     def nullValue: String                                    = ""
     def decodeValue(in: JsonReader, default: String): String = in.readString(default)

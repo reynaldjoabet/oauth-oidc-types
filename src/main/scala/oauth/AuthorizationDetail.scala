@@ -23,7 +23,10 @@ final case class AuthorizationDetail private (detailType: AuthorizationDetailTyp
     * them, or can use a name for something else: then this is a Left, or has nothing to do with the RFC.
     */
   def fields: Either[String, AuthorizationDetailFields] =
-    JsonDocument.readNested[AuthorizationDetailFields](content.json.getBytes(UTF_8))
+    as[AuthorizationDetailFields]
+
+  /** The members that a class of your own describes, or what is wrong with them. Check [[detailType]] first. */
+  def as[A: JsonValueCodec]: Either[String, A] = JsonDocument.readNested[A](content.json.getBytes(UTF_8))
 }
 
 object AuthorizationDetail {
@@ -36,6 +39,12 @@ object AuthorizationDetail {
   /** An entry with only a type and the common members. For one with members of its own, use [[either]]. */
   def apply(detailType: AuthorizationDetailType, fields: AuthorizationDetailFields): AuthorizationDetail =
     new AuthorizationDetail(detailType, JsonObject.of(TypeAndFields(TypeOnly(detailType), fields)))
+
+  /** An entry with the members of a class, which must not have a `type` itself. */
+  def of[A: JsonValueCodec](detailType: AuthorizationDetailType, members: A): AuthorizationDetail = {
+    given JsonValueCodec[(TypeOnly, A)] = JsonCodecs.merged[TypeOnly, A, (TypeOnly, A)]((_, _))(identity)
+    new AuthorizationDetail(detailType, JsonObject.of((TypeOnly(detailType), members)))
+  }
 
   /** Refuses an object without a `type`. */
   def either(content: JsonObject): Either[String, AuthorizationDetail] =

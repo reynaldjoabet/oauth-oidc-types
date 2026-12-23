@@ -25,16 +25,30 @@ abstract class TypeSuite extends FunSuite {
       assert(!credential.isInstanceOf[Product], credential.getClass)
     }
 
-  /** The members of a JSON object, each as its JSON text without spaces. */
+  /** The members of a JSON object, each as its JSON text without spaces, and with the members inside it sorted. */
   protected def members(json: String): Map[String, String] = {
     given JsonValueCodec[String] = new JsonValueCodec[String] {
-      def nullValue: String                                    = ""
-      def decodeValue(in: JsonReader, default: String): String =
-        String(in.readRawValAsBytes()).filterNot(_.isWhitespace)
+      def nullValue: String = ""
+
+      def decodeValue(in: JsonReader, default: String): String = in.nextToken() match {
+        case '{' =>
+          in.rollbackToken()
+          val found = objects.decodeValue(in, Map.empty).toList.sorted
+          found.map((name, value) => s"\"$name\":$value").mkString("{", ",", "}")
+        case '[' =>
+          in.rollbackToken()
+          lists.decodeValue(in, Nil).mkString("[", ",", "]")
+        case _ =>
+          in.rollbackToken()
+          String(in.readRawValAsBytes()).filterNot(_.isWhitespace)
+      }
+
       def encodeValue(value: String, out: JsonWriter): Unit = out.writeVal(value)
     }
-    given JsonValueCodec[Map[String, String]] = JsonCodecMaker.make(CodecMakerConfig.withMapMaxInsertNumber(1024))
-    readFromString[Map[String, String]](json)
+    lazy val objects: JsonValueCodec[Map[String, String]] =
+      JsonCodecMaker.make(CodecMakerConfig.withMapMaxInsertNumber(1024).withAllowRecursiveTypes(true))
+    lazy val lists: JsonValueCodec[List[String]] = JsonCodecMaker.make(CodecMakerConfig.withAllowRecursiveTypes(true))
+    readFromString(json)(using objects)
   }
 
   /** Reads a document and writes it again: no member may be lost or changed. */

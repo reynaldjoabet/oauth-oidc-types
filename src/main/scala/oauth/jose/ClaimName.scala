@@ -137,4 +137,13 @@ object ClaimName extends RefinedSubtype[String, MinLength[1]] {
   val SHash: ClaimName = ClaimName("s_hash")
   // OpenID Connect Native SSO for Mobile Apps 1.0, a draft (not registered)
   val DsHash: ClaimName = ClaimName("ds_hash")
+  // Attestation-Based Client Authentication, a draft (not registered)
+  val Challenge: ClaimName = ClaimName("challenge")
+  // OpenID for Verifiable Credential Issuance 1.0 (not registered)
+  val AttestedKeys: ClaimName       = ClaimName("attested_keys")
+  val KeyStorage: ClaimName         = ClaimName("key_storage")
+  val UserAuthentication: ClaimName = ClaimName("user_authentication")
+  val Certification: ClaimName      = ClaimName("certification")
+  val WalletName: ClaimName         = ClaimName("wallet_name")
+  val WalletLink: ClaimName         = ClaimName("wallet_link")
 }

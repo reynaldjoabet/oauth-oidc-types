@@ -4,6 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
+import oauth.attestation.AttestationProofMethod
 import oauth.jose.*
 
 /** What a client says about itself when it is registered (RFC 7591 section 2), with the members other OAuth
@@ -54,6 +55,11 @@ import oauth.jose.*
   *   when it is missing: false
   * @param responseModes
   *   when it is missing, the client may use all that the server supports
+  * @param spiffeId
+  *   the SPIFFE ID that the client proves to have, or the start of it. Required with the `spiffe_` methods in a
+  *   [[ClientIdMetadataDocument]]
+  * @param spiffeBundleEndpoint
+  *   the public keys of the client's trust domain. When it is missing, the server must know them in another way
   */
 final case class ClientMetadata(
     // RFC 7591 section 2
@@ -114,7 +120,14 @@ final case class ClientMetadata(
     encryptedResponseEncValuesSupported: Option[List[JweEncryption]] = None,
     vpFormatsSupported: Option[JsonObject] = None,
     // OpenID for Verifiable Credential Issuance section 12.1
-    credentialOfferEndpoint: Option[ResourceUri] = None
+    credentialOfferEndpoint: Option[ResourceUri] = None,
+    // Attestation-Based Client Authentication section 9, a draft
+    clientAttestationSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    clientAttestationPopSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
+    clientAttestationPopMethodsSupported: Option[List[AttestationProofMethod]] = None,
+    // SPIFFE Client Authentication section 5.1, a draft
+    spiffeId: Option[SpiffeIdPattern] = None,
+    spiffeBundleEndpoint: Option[HttpsUrl] = None
 ) derives CanEqual
 
 object ClientMetadata {

@@ -3,6 +3,7 @@ package oauth
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.grants.GrantId
 import oauth.jose.*
 
 /** The answer to a token request (RFC 6749 section 5.1). With OpenID Connect, see `oidc.OpenIdTokenResponse`.
@@ -29,6 +30,8 @@ import oauth.jose.*
   *   for later requests of the same client, so that the user is not asked for the same claims again
   * @param upgraded
   *   whether this token includes the permissions of the one that the client sent along
+  * @param grantId
+  *   names what the user agreed to, so that the client can look at it, change it or revoke it later
   */
 final case class TokenResponse(
     accessToken: AccessToken,
@@ -46,7 +49,9 @@ final case class TokenResponse(
     rsCnf: Option[Confirmation] = None,
     // User-Managed Access (UMA) 2.0 Grant section 3.3.5
     pct: Option[PersistedClaimsToken] = None,
-    upgraded: Option[Boolean] = None
+    upgraded: Option[Boolean] = None,
+    // Grant Management for OAuth 2.0 section 5.5, a draft
+    grantId: Option[GrantId] = None
 ) derives CanEqual
 
 object TokenResponse {

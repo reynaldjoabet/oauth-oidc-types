@@ -176,6 +176,24 @@ object ErrorCode extends RefinedSubtype[String, UnquotedAsciiWithSpaces] {
 
   /** The owner of the resource has to decide first. The client asks again later with the new ticket. Status 403. */
   val RequestSubmitted: ErrorCode = ErrorCode("request_submitted")
+
+  // Grant Management for OAuth 2.0 section 5.4, a draft
+
+  /** The `grant_id` is unknown or malformed, or belongs to another user. */
+  val InvalidGrantId: ErrorCode = ErrorCode("invalid_grant_id")
+
+  // Attestation-Based Client Authentication section 7.4, a draft
+
+  /** The proof of the attestation needs the challenge from the `OAuth-Client-Attestation-Challenge` header of this
+    * answer.
+    */
+  val UseAttestationChallenge: ErrorCode = ErrorCode("use_attestation_challenge")
+
+  /** The attestation is too old. The client gets a new one from whoever issued it. */
+  val UseFreshAttestation: ErrorCode = ErrorCode("use_fresh_attestation")
+
+  /** The attestation or its proof is not valid, or they do not have the same key. More exact than [[InvalidClient]]. */
+  val InvalidClientAttestation: ErrorCode = ErrorCode("invalid_client_attestation")
 }
 
 /** An authorization `code` (appendix A.11). */
@@ -405,9 +423,30 @@ object ClientAuthenticationMethod extends RefinedSubtype[String, UnquotedAscii] 
   /** A client certificate (mutual TLS) that is one of those the client registered. No authority is involved. */
   val SelfSignedTlsClientAuth: ClientAuthenticationMethod = ClientAuthenticationMethod("self_signed_tls_client_auth")
 
+  // Attestation-Based Client Authentication sections 15.6 and 15.7, a draft
+
+  /** An [[oauth.attestation.ClientAttestation]] with a proof of its key. For an app that was installed on many devices
+    * and cannot keep a secret of its own.
+    */
+  val AttestJwtClientAuth: ClientAuthenticationMethod = ClientAuthenticationMethod("attest_jwt_client_auth")
+
+  /** The same, where the DPoP proof of the request also proves the key of the attestation. */
+  val AttestJwtClientAuthDpop: ClientAuthenticationMethod = ClientAuthenticationMethod("attest_jwt_client_auth_dpop")
+
+  // SPIFFE Client Authentication section 4, a draft
+
+  /** A [[ClientAssertion]] that the SPIFFE server of the workload issued, with [[ClientAssertionType.JwtSpiffe]]. */
+  val SpiffeJwt: ClientAuthenticationMethod = ClientAuthenticationMethod("spiffe_jwt")
+
+  /** A client certificate (mutual TLS) that holds a SPIFFE ID. */
+  val SpiffeX509: ClientAuthenticationMethod = ClientAuthenticationMethod("spiffe_x509")
+
+  /** A workload identity token, sent and proved like an [[oauth.attestation.ClientAttestation]]. */
+  val SpiffeWit: ClientAuthenticationMethod = ClientAuthenticationMethod("spiffe_wit")
+
   private val clientSecret: Set[ClientAuthenticationMethod] = Set(ClientSecretBasic, ClientSecretPost, ClientSecretJwt)
-  private val assertion: Set[ClientAuthenticationMethod]    = Set(ClientSecretJwt, PrivateKeyJwt)
-  private val certificate: Set[ClientAuthenticationMethod]  = Set(TlsClientAuth, SelfSignedTlsClientAuth)
+  private val assertion: Set[ClientAuthenticationMethod]    = Set(ClientSecretJwt, PrivateKeyJwt, SpiffeJwt)
+  private val certificate: Set[ClientAuthenticationMethod]  = Set(TlsClientAuth, SelfSignedTlsClientAuth, SpiffeX509)
 
   // Each is false for a method that has no constant here.
   extension (method: ClientAuthenticationMethod) {
@@ -432,6 +471,8 @@ object ClientAssertionType extends RefinedSubtype[String, AbsoluteUri] {
   val JwtBearer: ClientAssertionType = ClientAssertionType("urn:ietf:params:oauth:client-assertion-type:jwt-bearer")
   // RFC 7522 section 2.2
   val Saml2Bearer: ClientAssertionType = ClientAssertionType("urn:ietf:params:oauth:client-assertion-type:saml2-bearer")
+  // SPIFFE Client Authentication section 3.2, a draft
+  val JwtSpiffe: ClientAssertionType = ClientAssertionType("urn:ietf:params:oauth:client-assertion-type:jwt-spiffe")
 }
 
 // A name that several specifications use.

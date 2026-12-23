@@ -238,6 +238,10 @@ object JwtType extends RefinedSubtype[String, MinLength[1]] {
   val CredentialRequestProof: JwtType   = JwtType("openid4vci-proof+jwt")
   val KeyAttestation: JwtType           = JwtType("key-attestation+jwt")
 
+  // Attestation-Based Client Authentication sections 4 and 5.1, a draft
+  val ClientAttestation: JwtType      = JwtType("oauth-client-attestation+jwt")
+  val ClientAttestationProof: JwtType = JwtType("oauth-client-attestation-pop+jwt")
+
   extension (jwtType: JwtType) {
 
     /** Whether both are the same type. A type without a `/` means the one that starts with `application/`, and upper

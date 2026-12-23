@@ -34,6 +34,50 @@ object JsonCodecs {
     def encodeValue(value: A, out: JsonWriter): Unit = out.writeVal(render(value))
   }
 
+  /** A value whose JSON is that of another class, with a check that the class alone cannot express: for example that
+    * exactly one of two members is there.
+    */
+  def checked[A: JsonValueCodec as members, B](parse: A => Either[String, B])(render: B => A): JsonValueCodec[B] =
+    new JsonValueCodec[B] {
+      def nullValue: B = null.asInstanceOf[B]
+
+      def decodeValue(in: JsonReader, default: B): B =
+        parse(members.decodeValue(in, members.nullValue)).fold(message => in.decodeError(message), identity)
+
+      def encodeValue(value: B, out: JsonWriter): Unit = members.encodeValue(render(value), out)
+    }
+
+  /** A name in a JSON object that is used as a map. */
+  def key[A <: String](parse: String => Either[String, A]): JsonKeyCodec[A] = new JsonKeyCodec[A] {
+    def decodeKey(in: JsonReader): A = parse(in.readKeyAsString()).fold(message => in.decodeError(message), identity)
+
+    def encodeKey(name: A, out: JsonWriter): Unit = out.writeKey(name)
+  }
+
+  /** A list that must not be empty. */
+  given nonEmptyList: [A: JsonValueCodec] => JsonValueCodec[NonEmptyList[A]] = {
+    given JsonValueCodec[List[A]] = JsonCodecMaker.make
+    checked[List[A], NonEmptyList[A]](NonEmptyList.either)(list => list)
+  }
+
+  /** One value, or a list of them. A single one is written without the list. */
+  def oneOrMore[A: JsonValueCodec as one]: JsonValueCodec[NonEmptyList[A]] = new JsonValueCodec[NonEmptyList[A]] {
+    private val several: JsonValueCodec[NonEmptyList[A]] = nonEmptyList[A]
+
+    def nullValue: NonEmptyList[A] = several.nullValue
+
+    def decodeValue(in: JsonReader, default: NonEmptyList[A]): NonEmptyList[A] = {
+      val isList = in.isNextToken('[')
+      in.rollbackToken()
+      if (isList) several.decodeValue(in, several.nullValue) else NonEmptyList(one.decodeValue(in, one.nullValue))
+    }
+
+    def encodeValue(value: NonEmptyList[A], out: JsonWriter): Unit = value match {
+      case only :: Nil => one.encodeValue(only, out)
+      case _           => several.encodeValue(value, out)
+    }
+  }
+
   /** `NumericDate` (RFC 7519 section 2): seconds since 1970. It may have a fraction when read; whole seconds are
     * written.
     */

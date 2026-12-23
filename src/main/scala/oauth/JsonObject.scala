@@ -11,8 +11,8 @@ object JsonObject {
 
   def either(json: String): Either[String, JsonObject] = JsonDocument.read[JsonObject](json)
 
-  /** The JSON of a document that is written as an object. */
-  private[oauth] def of[A: JsonValueCodec](document: A): JsonObject =
+  /** The JSON of a document that is written as an object. For one that is not, such as a list, use [[JsonValue.of]]. */
+  def of[A: JsonValueCodec](document: A): JsonObject =
     JsonObject(String(writeToArrayReentrant(document), UTF_8))
 
   given JsonValueCodec[JsonObject] = new JsonValueCodec[JsonObject] {
