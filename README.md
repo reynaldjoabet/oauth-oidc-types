@@ -1,1 +1,52 @@
 # oauth-oidc-types
+
+Scala 3 types for OAuth 2.0 and OpenID Connect, checked with [iron](https://github.com/Iltotore/iron). Only types and
+their JSON: no client, no server, no cryptography.
+
+```scala
+import oauth.*
+
+ScopeToken("tickets:read")                    // checked while compiling
+ClientId.either(fromRequest)                  // Right(...) or Left(what is wrong), at run time
+JsonDocument.read[TokenResponse](body)        // every value in it is checked as well
+JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
+```
+
+- **A type accepts what its specification allows.** Where a rule is our own, the comment on the type says so.
+- **Credentials hide their value.** Tokens, codes and passwords print as `AccessToken([redacted])`; `.value` is the text.
+- **Lists that can grow stay open.** Error codes, algorithms, grant types and the like accept any well-formed value, with
+  constants for the common ones, because extensions add their own.
+- **Nothing here is verified beyond its shape.** Signatures, expiry times, issuers and audiences are for the code that uses
+  the types.
+
+## What is covered
+
+`oauth`:
+
+| Specification | Types |
+|---|---|
+| RFC 6749, RFC 6750 | client, scope, state, code, tokens, `GrantType`, `ResponseType`, `ErrorCode`, `TokenResponse`, `ErrorResponse` |
+| RFC 7009, RFC 7662 | `TokenTypeHint`, `IntrospectionResponse` |
+| RFC 7519, RFC 7800, RFC 7638 | JWT claims, `Audience`, `Confirmation`, `JwkThumbprint` |
+| RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption` |
+| RFC 7521, RFC 7523, RFC 8705 | client authentication, `AssertionClaims`, `CertificateThumbprint` |
+| RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse` |
+| RFC 7636 | `CodeVerifier`, `CodeChallenge`, `CodeChallengeMethod` |
+| RFC 8414, RFC 9728 | `AuthorizationServerMetadata`, `ProtectedResourceMetadata` |
+| RFC 8628 | `DeviceAuthorizationResponse` and its codes |
+| RFC 8693 | `TokenTypeId`, `SecurityToken`, `Actor` |
+| RFC 8707, RFC 9396 | `ResourceUri`, `AuthorizationDetail` |
+| RFC 9068 | `AccessTokenClaims` |
+| RFC 9101, RFC 9126 | `RequestObject`, `RequestUri`, `PushedAuthorizationResponse` |
+| RFC 9449 | `DpopProof`, `DpopProofClaims`, `DpopNonce` |
+
+`oidc`:
+
+| Specification | Types |
+|---|---|
+| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `Prompt`, `Display`, `OidcErrorCode` |
+| Discovery, Dynamic Client Registration | `OpenIdProviderMetadata`, `OpenIdClientMetadata` |
+| Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
+| Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |
+
+The requests, which are sent as forms and not as JSON, have types for their values but no class of their own yet.
