@@ -6,8 +6,8 @@ import io.github.iltotore.iron.jsoniter.given
 import oauth.*
 
 /** The `batch_credential_issuance` of an issuer (section 12.2.4). */
-final case class BatchIssuance(batchSize: BatchSize) derives CanEqual
+final case class BatchCredentialIssuance(batchSize: BatchSize) derives CanEqual
 
-object BatchIssuance {
-  given JsonValueCodec[BatchIssuance] = JsonCodecMaker.make(JsonCodecs.config)
+object BatchCredentialIssuance {
+  given JsonValueCodec[BatchCredentialIssuance] = JsonCodecMaker.make(JsonCodecs.config)
 }

@@ -14,7 +14,7 @@ import oauth.JsonCodecs.given
   */
 final case class ProofTypeSupport(
     proofSigningAlgValuesSupported: NonEmptyList[JsonValue],
-    keyAttestationsRequired: Option[KeyAttestationRequirement] = None
+    keyAttestationsRequired: Option[KeyAttestationsRequired] = None
 ) derives CanEqual
 
 object ProofTypeSupport {

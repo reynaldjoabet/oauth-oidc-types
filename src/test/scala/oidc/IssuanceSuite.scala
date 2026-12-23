@@ -8,7 +8,7 @@ class IssuanceSuite extends TypeSuite {
   test("the credentials do not print their value") {
     hidesItsValue(
       PreAuthorizedCode.either("oaKazRN8I0IbtZ0C7JuMn5"),
-      TransactionCode.either("4937"),
+      TransactionCodeValue.either("4937"),
       CredentialRequestProof.either("a.b.c"),
       KeyAttestation.either("a.b.c")
     )
@@ -38,12 +38,12 @@ class IssuanceSuite extends TypeSuite {
     val empty = s"""{$start ["a"], "grants": {"$grant": {$code, "tx_code": {}}}}"""
     keepsEverything[CredentialOffer](empty)
     val txCode = JsonDocument.read[CredentialOffer](empty).map(_.grants.flatMap(_.preAuthorizedCode).flatMap(_.txCode))
-    assertEquals(txCode, Right(Some(TransactionCodeInput())))
+    assertEquals(txCode, Right(Some(TransactionCode())))
     refuses[CredentialOffer](s"""{$start []}""", "at least one item")
     refuses[CredentialOffer](s"""{$start ["a"], "grants": {"$grant": {}}}""", "pre-authorized_code")
   }
 
-  test("CredentialDetail: an entry of authorization_details, in the request and in the token response") {
+  test("Oid4vcAuthorizationDetail: an entry of authorization_details, in the request and in the token response") {
     val json =
       """|{
          |  "type": "openid_credential",
@@ -52,17 +52,17 @@ class IssuanceSuite extends TypeSuite {
          |  "credential_identifiers": ["CivilEngineeringDegree-2023", "ElectricalEngineeringDegree-2023"]
          |}""".stripMargin
     val entry = JsonObject.either(json).flatMap(AuthorizationDetail.either)
-    assertEquals(entry.map(_.detailType), Right(CredentialDetail.Type))
-    val detail = entry.flatMap(_.as[CredentialDetail])
+    assertEquals(entry.map(_.detailType), Right(Oid4vcAuthorizationDetail.Type))
+    val detail = entry.flatMap(_.as[Oid4vcAuthorizationDetail])
     assertEquals(detail.map(_.credentialIdentifiers.map(_.size)), Right(Some(2)))
     assertEquals(detail.map(found => members(found.toAuthorizationDetail.content.json)), Right(members(json)))
   }
 
   test("ClaimPathPart: a name, every item, or one item (appendix C)") {
     val json = """{"path": ["degrees", null, "type", 0]}"""
-    keepsEverything[ClaimDescription](json)
+    keepsEverything[ClaimsDescription](json)
     assertEquals(
-      JsonDocument.read[ClaimDescription](json).map(_.path),
+      JsonDocument.read[ClaimsDescription](json).map(_.path),
       Right(
         NonEmptyList(
           ClaimPathPart.Name("degrees"),
@@ -72,9 +72,9 @@ class IssuanceSuite extends TypeSuite {
         )
       )
     )
-    refuses[ClaimDescription]("""{"path": []}""", "at least one item")
-    refuses[ClaimDescription]("""{"path": [-1]}""", "positive or zero")
-    refuses[ClaimDescription]("""{"path": [true]}""", "")
+    refuses[ClaimsDescription]("""{"path": []}""", "at least one item")
+    refuses[ClaimsDescription]("""{"path": [-1]}""", "positive or zero")
+    refuses[ClaimsDescription]("""{"path": [true]}""", "")
   }
 
   private val encryption =

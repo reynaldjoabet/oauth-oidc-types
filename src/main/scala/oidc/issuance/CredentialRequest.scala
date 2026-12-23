@@ -17,7 +17,7 @@ import oauth.*
 final case class CredentialRequest(
     credential: RequestedCredential,
     proofs: Option[KeyProofs] = None,
-    credentialResponseEncryption: Option[ResponseEncryption] = None
+    credentialResponseEncryption: Option[CredentialResponseEncryption] = None
 ) derives CanEqual
 
 object CredentialRequest {
@@ -25,7 +25,7 @@ object CredentialRequest {
       credentialIdentifier: Option[CredentialIdentifier] = None,
       credentialConfigurationId: Option[CredentialConfigurationId] = None,
       proofs: Option[KeyProofs] = None,
-      credentialResponseEncryption: Option[ResponseEncryption] = None
+      credentialResponseEncryption: Option[CredentialResponseEncryption] = None
   )
   private given JsonValueCodec[Members] = JsonCodecMaker.make(JsonCodecs.config)
 

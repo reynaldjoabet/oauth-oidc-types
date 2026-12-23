@@ -17,7 +17,7 @@ import oauth.JsonCodecs.given
 final case class CredentialOffer(
     credentialIssuer: Issuer,
     credentialConfigurationIds: NonEmptyList[CredentialConfigurationId],
-    grants: Option[OfferedGrants] = None
+    grants: Option[CredentialOfferGrants] = None
 ) derives CanEqual
 
 object CredentialOffer {

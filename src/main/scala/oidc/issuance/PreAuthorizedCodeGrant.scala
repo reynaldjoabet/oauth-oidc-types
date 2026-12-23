@@ -8,16 +8,16 @@ import oauth.*
 /** An offer to a user who was already checked (section 4.1.1).
   *
   * @param txCode
-  *   when it is there, even with nothing in it, the token request needs a [[TransactionCode]]
+  *   when it is there, even with nothing in it, the token request needs a [[TransactionCodeValue]]
   * @param authorizationServer
   *   which one to use, if the issuer has several
   */
-final case class OfferedPreAuthorizedCode(
+final case class PreAuthorizedCodeGrant(
     @named("pre-authorized_code") preAuthorizedCode: PreAuthorizedCode,
-    txCode: Option[TransactionCodeInput] = None,
+    txCode: Option[TransactionCode] = None,
     authorizationServer: Option[Issuer] = None
 ) derives CanEqual
 
-object OfferedPreAuthorizedCode {
-  given JsonValueCodec[OfferedPreAuthorizedCode] = JsonCodecMaker.make(JsonCodecs.config)
+object PreAuthorizedCodeGrant {
+  given JsonValueCodec[PreAuthorizedCodeGrant] = JsonCodecMaker.make(JsonCodecs.config)
 }

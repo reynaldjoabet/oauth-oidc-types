@@ -9,7 +9,7 @@ import oauth.JsonCodecs.given
 /** A credential that an issuer offers (section 12.2.4), with the members that its format adds (appendix A).
   *
   * @param scope
-  *   asks for this credential, instead of a [[CredentialDetail]]
+  *   asks for this credential, instead of a [[Oid4vcAuthorizationDetail]]
   * @param credentialSigningAlgValuesSupported
   *   names of algorithms, or their numbers for a mobile document
   * @param cryptographicBindingMethodsSupported

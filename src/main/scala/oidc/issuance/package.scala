@@ -127,13 +127,13 @@ object InputMode extends RefinedSubtype[String, UnquotedAscii] {
   val Text: InputMode = InputMode("text")
 }
 
-/** The `length` of a [[TransactionCode]] (section 4.1.1). */
+/** The `length` of a [[TransactionCodeValue]] (section 4.1.1). */
 type TransactionCodeLength = TransactionCodeLength.T
 object TransactionCodeLength extends RefinedSubtype[Int, Positive] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
-/** The `description` of a [[TransactionCode]] (section 4.1.1): how the user gets it, in at most 300 characters. */
+/** The `description` of a [[TransactionCodeValue]] (section 4.1.1): how the user gets it, in at most 300 characters. */
 type TransactionCodeDescription = TransactionCodeDescription.T
 object TransactionCodeDescription extends RefinedSubtype[String, MaxLength[300]] {
   given CanEqual[T, T] = CanEqual.derived

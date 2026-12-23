@@ -12,7 +12,7 @@ import oauth.*
   */
 final case class DeferredCredentialRequest(
     transactionId: TransactionId,
-    credentialResponseEncryption: Option[ResponseEncryption] = None
+    credentialResponseEncryption: Option[CredentialResponseEncryption] = None
 ) derives CanEqual
 
 object DeferredCredentialRequest {

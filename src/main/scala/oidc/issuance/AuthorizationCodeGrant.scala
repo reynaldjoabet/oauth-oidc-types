@@ -12,11 +12,11 @@ import oauth.*
   * @param authorizationServer
   *   which one to use, if the issuer has several
   */
-final case class OfferedAuthorizationCode(
+final case class AuthorizationCodeGrant(
     issuerState: Option[IssuerState] = None,
     authorizationServer: Option[Issuer] = None
 ) derives CanEqual
 
-object OfferedAuthorizationCode {
-  given JsonValueCodec[OfferedAuthorizationCode] = JsonCodecMaker.make(JsonCodecs.config)
+object AuthorizationCodeGrant {
+  given JsonValueCodec[AuthorizationCodeGrant] = JsonCodecMaker.make(JsonCodecs.config)
 }

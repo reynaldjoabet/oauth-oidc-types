@@ -1,10 +1,17 @@
 package oidc.issuance
 
-import io.github.iltotore.iron.*
+import com.github.plokhotnyuk.jsoniter_scala.core.*
+import com.github.plokhotnyuk.jsoniter_scala.macros.*
+import io.github.iltotore.iron.jsoniter.given
 import oauth.*
 
-/** A `tx_code` (section 6.1), which the user got in another way, such as by e-mail, and types into the wallet. It makes
-  * a stolen [[PreAuthorizedCode]] useless. The characters and the length are our own rule.
-  */
-final class TransactionCode private (value: String :| PasswordText) extends Credential[PasswordText](value)
-object TransactionCode extends CredentialCompanion[TransactionCode, PasswordText](new TransactionCode(_))
+/** The `tx_code` of an offer (section 4.1.1): what the wallet shows when it asks for the [[TransactionCodeValue]]. */
+final case class TransactionCode(
+    inputMode: Option[InputMode] = None,
+    length: Option[TransactionCodeLength] = None,
+    description: Option[TransactionCodeDescription] = None
+) derives CanEqual
+
+object TransactionCode {
+  given JsonValueCodec[TransactionCode] = JsonCodecMaker.make(JsonCodecs.config)
+}

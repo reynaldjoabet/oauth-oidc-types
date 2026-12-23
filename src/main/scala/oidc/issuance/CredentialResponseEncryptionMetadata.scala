@@ -7,22 +7,20 @@ import oauth.*
 import oauth.JsonCodecs.given
 import oauth.jose.*
 
-/** How requests to an issuer can be encrypted (section 12.2.4).
+/** How an issuer can encrypt its responses (section 12.2.4).
   *
-  * @param jwks
-  *   the public keys of the issuer. Each has a `kid`
   * @param encryptionRequired
-  *   whether the issuer refuses requests that are not encrypted
+  *   whether every request must ask for encryption
   * @param zipValuesSupported
-  *   when it is missing, requests must not be compressed
+  *   when it is missing, responses are not compressed
   */
-final case class RequestEncryptionSupport(
-    jwks: JsonObject,
+final case class CredentialResponseEncryptionMetadata(
+    algValuesSupported: NonEmptyList[JweAlgorithm],
     encValuesSupported: NonEmptyList[JweEncryption],
     encryptionRequired: Boolean,
     zipValuesSupported: Option[NonEmptyList[JweCompression]] = None
 ) derives CanEqual
 
-object RequestEncryptionSupport {
-  given JsonValueCodec[RequestEncryptionSupport] = JsonCodecMaker.make(JsonCodecs.config)
+object CredentialResponseEncryptionMetadata {
+  given JsonValueCodec[CredentialResponseEncryptionMetadata] = JsonCodecMaker.make(JsonCodecs.config)
 }

@@ -12,7 +12,7 @@ import oauth.JsonCodecs.given
   */
 final case class CredentialMetadata(
     display: Option[NonEmptyList[CredentialDisplay]] = None,
-    claims: Option[NonEmptyList[ClaimDescription]] = None
+    claims: Option[NonEmptyList[ClaimsDescription]] = None
 ) derives CanEqual
 
 object CredentialMetadata {

@@ -13,9 +13,9 @@ import oauth.jose.*
   * @param zip
   *   when it is missing, the answer is not compressed
   */
-final case class ResponseEncryption(jwk: JsonObject, enc: JweEncryption, zip: Option[JweCompression] = None)
+final case class CredentialResponseEncryption(jwk: JsonObject, enc: JweEncryption, zip: Option[JweCompression] = None)
     derives CanEqual
 
-object ResponseEncryption {
-  given JsonValueCodec[ResponseEncryption] = JsonCodecMaker.make(JsonCodecs.config)
+object CredentialResponseEncryption {
+  given JsonValueCodec[CredentialResponseEncryption] = JsonCodecMaker.make(JsonCodecs.config)
 }

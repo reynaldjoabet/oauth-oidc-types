@@ -30,9 +30,9 @@ final case class CredentialIssuerMetadata(
     nonceEndpoint: Option[HttpsUrl] = None,
     deferredCredentialEndpoint: Option[HttpsUrl] = None,
     notificationEndpoint: Option[HttpsUrl] = None,
-    credentialRequestEncryption: Option[RequestEncryptionSupport] = None,
-    credentialResponseEncryption: Option[ResponseEncryptionSupport] = None,
-    batchCredentialIssuance: Option[BatchIssuance] = None,
+    credentialRequestEncryption: Option[CredentialRequestEncryptionMetadata] = None,
+    credentialResponseEncryption: Option[CredentialResponseEncryptionMetadata] = None,
+    batchCredentialIssuance: Option[BatchCredentialIssuance] = None,
     display: Option[NonEmptyList[IssuerDisplay]] = None
 ) derives CanEqual
 
