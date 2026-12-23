@@ -21,6 +21,12 @@ ThisBuild / scalacOptions := Seq(
 
 lazy val root = (project in file("."))
   .settings(
-    name                        := "oauth-oidc-types",
-    libraryDependencies += munit % Test
+    name := "oauth-oidc-types",
+    libraryDependencies ++= Seq(
+      iron,
+      ironJsoniter,
+      jsoniterCore,
+      jsoniterMacros % "compile-internal,test-internal",
+      munit          % Test
+    )
   )
