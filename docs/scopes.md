@@ -29,6 +29,26 @@ access token is issued (`response_type=id_token`), the claims are in the ID toke
 `openid` asks for no claims about the person. The ID token has claims of its own, such as `iss`, `sub` and `exp`, whatever
 the other scopes are, and `sub` is always in the UserInfo response as well (Core section 5.3.2).
 
+## A claim does not belong to a scope
+
+They are separate things, and a scope is just one way to ask for claims:
+
+- A **scope** is what the client may do or get. The client asks for it, and the access token has what was granted.
+- A **claim** is a statement in a token or a response, such as `"email": "jane@example.com"`.
+
+The four scopes `profile`, `email`, `address` and `phone` ask for claims, and the server may still leave some out. Other
+claims get into a token without a scope that stands for them:
+
+| Claim | How it gets there |
+|---|---|
+| `iss`, `sub`, `aud`, `exp`, `iat` | always in an ID token (Core section 2) |
+| `auth_time` | the client sends `max_age`, or asks for the claim itself |
+| any single claim, and `verified_claims` | the client names it in the `claims` parameter (`ClaimsRequest`) |
+| `groups`, `roles`, `entitlements` | the server decides, see [below](#roles-and-groups) |
+
+It is the same the other way round: many scopes ask for no claims. `tickets:read` and `offline_access` only allow
+something.
+
 ## Claims are not only about users
 
 The claims that these scopes ask for are about the user, but claims in general are not. RFC 7519 (JWT) section 2 defines a
