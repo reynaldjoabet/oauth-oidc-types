@@ -1,8 +1,10 @@
 package oidc.federation
 
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
+import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*
+import io.github.iltotore.iron.jsoniter.given
 import java.nio.charset.StandardCharsets.UTF_8
 import oauth.*
 
@@ -149,6 +151,36 @@ object DomainConstraint extends RefinedSubtype[String, DomainConstraintText] {
         host.length > constraint.length && host.toLowerCase.endsWith(constraint.toLowerCase)
       else host.equalsIgnoreCase(constraint)
   }
+}
+
+/** The `naming_constraints` (section 6.2.2): the hosts that the entities below may have in their names. `excluded` wins
+  * over `permitted`.
+  */
+final case class NamingConstraints(
+    permitted: Option[List[DomainConstraint]] = None,
+    excluded: Option[List[DomainConstraint]] = None
+) derives CanEqual
+
+object NamingConstraints {
+  given JsonValueCodec[NamingConstraints] = JsonCodecMaker.make(JsonCodecs.config)
+}
+
+/** The `constraints` for the entities below (section 6.2).
+  *
+  * @param maxPathLength
+  *   when it is missing, there may be any number of entities in between
+  * @param allowedEntityTypes
+  *   never has `federation_entity`, which is always allowed. An empty list allows only that one, and when it is
+  *   missing, all are allowed
+  */
+final case class Constraints(
+    maxPathLength: Option[PathLength] = None,
+    namingConstraints: Option[NamingConstraints] = None,
+    allowedEntityTypes: Option[List[EntityType]] = None
+) derives CanEqual
+
+object Constraints {
+  given JsonValueCodec[Constraints] = JsonCodecMaker.make(JsonCodecs.config)
 }
 
 // --- Rules ---

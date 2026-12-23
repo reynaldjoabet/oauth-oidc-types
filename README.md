@@ -66,7 +66,10 @@ import oauth.dpop.*
 | `oidc.issuance` | how a wallet gets credentials: offer, issuer metadata, requests and responses |
 
 Packages are named after topics and not after RFCs, because many types have parts from several RFCs, and RFCs get replaced.
-In each one, refined types are in `package.scala` and every class has a file of its own.
+In each one, refined types are in `package.scala` and every class has a file of its own. There are two exceptions:
+
+- `ParameterName`, `ClaimName`, `JoseHeaderName`, `JwkMemberName` and `LanguageTag` are refined types with their own file.
+- `Constraints` and `NamingConstraints` of `oidc.federation` are in `package.scala`, next to `DomainConstraint`.
 
 ## What is covered
 
