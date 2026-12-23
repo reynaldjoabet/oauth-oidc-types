@@ -96,6 +96,16 @@ class OAuthValuesSuite extends TypeSuite {
     assert(!TokenType.DPoP.sameAs(TokenType.Bearer))
   }
 
+  test("JWT types are compared as media types") {
+    assert(JwtType("application/at+jwt").sameAs(JwtType.AccessToken))
+    assert(JwtType.AccessToken.sameAs(JwtType("application/at+jwt")))
+    assert(JwtType("DPoP+JWT").sameAs(JwtType.DpopProof))
+    assert(!JwtType.DpopProof.sameAs(JwtType.AccessToken))
+    assert(!JwtType("JWT").sameAs(JwtType.AccessToken))
+    assert(!JwtType("text/at+jwt").sameAs(JwtType.AccessToken))
+    assert(JwtType.either("").isLeft)
+  }
+
   test("credentials do not print their value") {
     hidesItsValue(
       ClientAssertion.either("s3cr3t.a.b"),

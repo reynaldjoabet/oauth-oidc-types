@@ -6,7 +6,7 @@ import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import JsonCodecs.given
 
-/** The claims of a DPoP proof (RFC 9449 section 4.2). Its `typ` header is [[DpopProofClaims.TokenHeaderType]]. */
+/** The claims of a DPoP proof (RFC 9449 section 4.2). Its `typ` header is [[JwtType.DpopProof]]. */
 final case class DpopProofClaims(
     jti: JwtId,
     htm: HttpMethod,
@@ -20,6 +20,4 @@ final case class DpopProofClaims(
 
 object DpopProofClaims {
   given JsonValueCodec[DpopProofClaims] = JsonCodecMaker.make(JsonCodecs.config)
-
-  inline val TokenHeaderType = "dpop+jwt"
 }

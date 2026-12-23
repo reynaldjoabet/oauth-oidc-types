@@ -29,7 +29,7 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 |---|---|
 | RFC 6749, RFC 6750 | client, scope, state, code, tokens, `GrantType`, `ResponseType`, `ErrorCode`, `TokenResponse`, `ErrorResponse` |
 | RFC 7009, RFC 7662 | `TokenTypeHint`, `IntrospectionResponse` |
-| RFC 7519, RFC 7800, RFC 7638 | JWT claims, `Audience`, `Confirmation`, `JwkThumbprint` |
+| RFC 7519, RFC 7800, RFC 7638 | JWT claims, `JwtType`, `Audience`, `Confirmation`, `JwkThumbprint` |
 | RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption` |
 | RFC 7521, RFC 7523, RFC 8705 | client authentication, `AssertionClaims`, `CertificateThumbprint` |
 | RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse` |

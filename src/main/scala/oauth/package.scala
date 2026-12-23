@@ -399,6 +399,32 @@ object SignedJwt extends RefinedSubtype[String, CompactJws] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
+/** A `typ` in the header of a JWT (RFC 7515 section 4.1.9): the media type of the token, which says what kind it is.
+  * Compare with [[JwtType.sameAs]]: `at+jwt` and `application/at+jwt` are the same type.
+  */
+type JwtType = JwtType.T
+object JwtType extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 9068 section 2.1
+  val AccessToken: JwtType = JwtType("at+jwt")
+  // RFC 9449 section 4.2
+  val DpopProof: JwtType = JwtType("dpop+jwt")
+  // OpenID Connect Back-Channel Logout section 2.4. Only recommended, so a logout token may come without it
+  val LogoutToken: JwtType = JwtType("logout+jwt")
+
+  extension (jwtType: JwtType) {
+
+    /** Whether both are the same type. A type without a `/` means the one that starts with `application/`, and upper
+      * and lower case do not matter (RFC 7515 section 4.1.9).
+      */
+    def sameAs(other: JwtType): Boolean = mediaType(jwtType).equalsIgnoreCase(mediaType(other))
+  }
+
+  private def mediaType(jwtType: JwtType): String =
+    if (jwtType.contains("/")) jwtType else s"application/$jwtType"
+}
+
 /** A `kid`, which names a key (RFC 7517 section 4.5). Its structure is up to whoever made it. */
 type KeyId = KeyId.T
 object KeyId extends RefinedSubtype[String, NonEmpty] {

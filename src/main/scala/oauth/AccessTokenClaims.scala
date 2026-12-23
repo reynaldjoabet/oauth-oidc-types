@@ -6,8 +6,7 @@ import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import JsonCodecs.given
 
-/** The claims of an access token that is a JWT (RFC 9068 section 2.2). Its `typ` header is
-  * [[AccessTokenClaims.TokenHeaderType]].
+/** The claims of an access token that is a JWT (RFC 9068 section 2.2). Its `typ` header is [[JwtType.AccessToken]].
   */
 final case class AccessTokenClaims(
     iss: Issuer,
@@ -28,6 +27,4 @@ final case class AccessTokenClaims(
 
 object AccessTokenClaims {
   given JsonValueCodec[AccessTokenClaims] = JsonCodecMaker.make(JsonCodecs.config)
-
-  inline val TokenHeaderType = "at+jwt"
 }
