@@ -7,6 +7,9 @@ import oauth.dpop.*
 import oauth.device.*
 import oauth.registration.*
 import oauth.metadata.*
+import scala.concurrent.{Await, Promise}
+import scala.concurrent.duration.*
+import scala.util.{Failure, Success}
 
 class OAuthDocumentsSuite extends TypeSuite {
 
@@ -164,10 +167,40 @@ class OAuthDocumentsSuite extends TypeSuite {
     List("[]", "1", "\"a\"", "null", "", "{\"a\"").foreach(json => assert(JsonObject.either(json).isLeft, json))
   }
 
-  test("actors nested as deep as a 64 KB document allows do not overflow the stack") {
-    val depth = 65536 / 8
-    val json  = "{\"act\":" * depth + "{}" + "}" * depth
-    assert(JsonDocument.read[Actor](json).isRight)
+  private def nestedActors(count: Int): String = "{\"act\":" * (count - 1) + "{}" + "}" * (count - 1)
+
+  test("a chain of actors is read up to its limit, and a longer one is refused") {
+    keepsEverything[Actor](nestedActors(Actor.MaxActors))
+    refuses[Actor](nestedActors(Actor.MaxActors + 1), "at most 100 actors")
+  }
+
+  test("a longer chain of actors can still be written") {
+    val chain = (1 to 250).foldLeft(Actor())((actor, _) => Actor(act = Some(actor)))
+    assertEquals(JsonDocument.write(chain), nestedActors(251))
+  }
+
+  test("deeply nested JSON does not overflow a small stack") {
+    val depth = 1000000
+    onSmallStack {
+      refuses[Actor](nestedActors(depth), "at most 100 actors")
+      refuses[AccessTokenClaims](s"""{"act":${nestedActors(depth)}}""", "at most 100 actors")
+      // Members that no class knows are skipped, and a JsonObject is kept as text: neither depends on the depth.
+      assertEquals(JsonDocument.read[Actor](s"""{"other":${"[" * depth}${"]" * depth}}"""), Right(Actor()))
+      assert(JsonDocument.read[JsonObject](nestedActors(depth)).isRight)
+    }
+  }
+
+  /** The default size of a stack depends on the system: 2 MB on a Mac with an ARM chip, 1 MB on Linux x64. */
+  private def onSmallStack(test: => Unit): Unit = {
+    val outcome = Promise[Unit]()
+    // Try does not catch a StackOverflowError
+    def run(): Unit =
+      outcome.complete {
+        try Success(test)
+        catch { case error: Throwable => Failure(error) }
+      }: Unit
+    Thread(null, () => run(), "small-stack", 256 * 1024).start()
+    Await.result(outcome.future, 30.seconds)
   }
 
   test("the common members of an authorization detail, with the example of RFC 9396") {

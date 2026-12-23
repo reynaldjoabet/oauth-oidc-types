@@ -22,6 +22,38 @@ final case class Actor(
 
 object Actor {
 
-  // Nothing limits how deep it can be nested, so limit the size of what is read before reading it.
-  given JsonValueCodec[Actor] = JsonCodecMaker.make(JsonCodecs.config.withAllowRecursiveTypes(true))
+  /** How many actors a chain may have when it is read, the first one included. The RFC has no limit; this one is our
+    * own rule. A longer chain is refused, because reading it could use up the stack.
+    */
+  inline val MaxActors = 100
+
+  private final case class Members(
+      sub: Option[Subject],
+      iss: Option[TokenIssuer],
+      clientId: Option[ClientId],
+      act: Option[Actor]
+  )
+
+  // One codec for each actor of the chain, and at the end one that refuses to read another.
+  private def upTo(actors: Int): JsonValueCodec[Actor] =
+    if (actors == 0) refused
+    else {
+      given JsonValueCodec[Actor]   = upTo(actors - 1)
+      given JsonValueCodec[Members] = JsonCodecMaker.make(JsonCodecs.config)
+      JsonCodecs.checked[Members, Actor](members =>
+        Right(Actor(members.sub, members.iss, members.clientId, members.act))
+      )(actor => Members(actor.sub, actor.iss, actor.clientId, actor.act))
+    }
+
+  // Only reading is limited: what is written comes from our own code.
+  private def refused: JsonValueCodec[Actor] = new JsonValueCodec[Actor] {
+    def nullValue: Actor = null.asInstanceOf[Actor]
+
+    def decodeValue(in: JsonReader, default: Actor): Actor =
+      in.decodeError(s"Should have at most $MaxActors actors in each other")
+
+    def encodeValue(actor: Actor, out: JsonWriter): Unit = codec.encodeValue(actor, out)
+  }
+
+  given codec: JsonValueCodec[Actor] = upTo(MaxActors)
 }
