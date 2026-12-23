@@ -144,4 +144,6 @@ object ParameterName
   val TxCode: ParameterName            = ParameterName("tx_code")
   // OpenID for Verifiable Presentations 1.0, sent to the request_uri (not registered)
   val WalletMetadata: ParameterName = ParameterName("wallet_metadata")
+  // OpenID Connect Native SSO for Mobile Apps 1.0, a draft (not registered)
+  val DeviceSecret: ParameterName = ParameterName("device_secret")
 }

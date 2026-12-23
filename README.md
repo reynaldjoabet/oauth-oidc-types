@@ -58,6 +58,7 @@ import oauth.dpop.*
 | `oidc` | ID token, claims about the person, authentication requests, OpenID Connect's metadata |
 | `oidc.ciba` | login that the client starts and the user confirms on another device |
 | `oidc.logout` | logout token and session id |
+| `oidc.nativesso` | apps of one vendor that share a sign-in on a phone: device secret and token response (a draft) |
 
 Packages are named after topics and not after RFCs, because many types have parts from several RFCs, and RFCs get replaced.
 In each one, refined types are in `package.scala` and every class has a file of its own.
@@ -99,12 +100,13 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
 | Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |
 | JWT Secured Authorization Response Mode (JARM) | `AuthorizationResponseClaims`, its values of `ResponseMode` |
+| Native SSO for Mobile Apps (draft 07) | `DeviceSecret`, `DeviceSecretHash`, `NativeSsoTokenResponse`, `TokenTypeId.DeviceSecret`, `OidcScope.DeviceSso`, and its members of `IdTokenClaims` and the metadata |
 | Relying Party Metadata Choices | its members of `OpenIdClientMetadata` |
 | Federation, Verifiable Presentations, Verifiable Credential Issuance | their constants and metadata members, but not their own documents |
 
 The constants include every value that IANA lists for these types, checked by a test against a copy of its lists of
 2026-12-23. Only `ClaimName` leaves some out: those of other fields, such as telephony, domain registration and hardware
 attestation. Values that published specifications define without registering them are there as well; those of drafts are
-not, except for scopes.
+not, except for scopes and Native SSO.
 
 The requests, which are sent as forms and not as JSON, have types for their values but no class of their own yet.

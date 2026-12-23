@@ -56,7 +56,7 @@ Besides those above, there are:
 | `uma_protection` | an API may register resources and ask for permission tickets | UMA 2.0 Federated Authorization section 1.2 | `ScopeToken.UmaProtection` |
 | `grant_management_query`, `grant_management_revoke` | a client may look at, or revoke, its grants | Grant Management for OAuth 2.0 section 6.1 (draft) | `ScopeToken.GrantManagementQuery`, `GrantManagementRevoke` |
 | `ssf.read`, `ssf.manage` | a receiver of security events may read, or change, its stream | CAEP Interoperability Profile section 2.7.3 (draft) | `ScopeToken.SsfRead`, `SsfManage` |
-| `device_sso` | a secret with which another app on the device can sign the user in | OpenID Connect Native SSO section 3.1 (draft) | `OidcScope.DeviceSso` |
+| `device_sso` | a secret with which another app on the device can sign the user in (`oidc.nativesso`) | OpenID Connect Native SSO section 3.1 (draft) | `OidcScope.DeviceSso` |
 | `doc` | the user's identity documents, together with the `claims` parameter | iGov for OpenID Connect section 4.2 (draft) | `OidcScope.Doc` |
 
 The names in a draft can still change. Names that you see in examples, such as `read`, `write` or `calendar`, are only

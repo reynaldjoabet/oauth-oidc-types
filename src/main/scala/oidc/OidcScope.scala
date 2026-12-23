@@ -36,7 +36,8 @@ object OidcScope {
 
   // OpenID Connect Native SSO for Mobile Apps 1.0 section 3.1, a draft
 
-  /** A `device_secret`, with which another app of the same vendor on the device can sign the user in. */
+  /** A [[oidc.nativesso.DeviceSecret]], with which another app of the same vendor on the device can sign the user in.
+    */
   val DeviceSso: ScopeToken = ScopeToken("device_sso")
 
   // International Government Assurance Profile (iGov) for OpenID Connect 1.0 section 4.2, a draft

@@ -60,18 +60,20 @@ class RegisteredValuesSuite extends FunSuite {
     "issuer_state",
     "pre-authorized_code",
     "tx_code",
-    "wallet_metadata"
+    "wallet_metadata",
+    "device_secret"
   )
   registered("ClaimName", ClaimName)(RegisteredValues.ClaimNames)(
     "urn:openid:params:jwt:claim:auth_req_id",
     "urn:openid:params:jwt:claim:rt_hash",
-    "s_hash"
+    "s_hash",
+    "ds_hash"
   )
   registered("JoseHeaderName", JoseHeaderName)(RegisteredValues.HeaderNames)()
   registered("JwkMemberName", JwkMemberName)(RegisteredValues.KeyMembers)()
   registered("TokenType", TokenType)(RegisteredValues.TokenTypes)()
   registered("TokenTypeHint", TokenTypeHint)(RegisteredValues.TokenTypeHints)()
-  registered("TokenTypeId", TokenTypeId)(RegisteredValues.TokenTypeIds)()
+  registered("TokenTypeId", TokenTypeId)(RegisteredValues.TokenTypeIds)("urn:openid:params:token-type:device-secret")
   registered("ClientAuthenticationMethod", ClientAuthenticationMethod)(RegisteredValues.ClientAuthenticationMethods)()
   registered("CodeChallengeMethod", CodeChallengeMethod)(RegisteredValues.CodeChallengeMethods)()
   registered("Amr", Amr)(RegisteredValues.AuthenticationMethods)()

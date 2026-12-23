@@ -620,6 +620,11 @@ object TokenTypeId extends RefinedSubtype[String, AbsoluteUri] {
 
   /** Any JWT. For a normal access token, which may also be a JWT, use [[AccessToken]]. */
   val Jwt: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:jwt")
+
+  // OpenID Connect Native SSO for Mobile Apps 1.0 section 4.1, a draft
+
+  /** An `oidc.nativesso.DeviceSecret`, sent as the `actor_token`. */
+  val DeviceSecret: TokenTypeId = TokenTypeId("urn:openid:params:token-type:device-secret")
 }
 
 // RFC 6749 section 5.2, the page about an error in an ErrorResponse.

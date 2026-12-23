@@ -135,4 +135,6 @@ object ClaimName extends RefinedSubtype[String, MinLength[1]] {
   val RtHash: ClaimName    = ClaimName("urn:openid:params:jwt:claim:rt_hash")
   // Financial-grade API Security Profile 1.0, Part 2 (not registered)
   val SHash: ClaimName = ClaimName("s_hash")
+  // OpenID Connect Native SSO for Mobile Apps 1.0, a draft (not registered)
+  val DsHash: ClaimName = ClaimName("ds_hash")
 }

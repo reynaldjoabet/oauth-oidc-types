@@ -7,6 +7,7 @@ import java.time.Instant
 import oauth.*
 import oauth.jose.*
 import oidc.logout.*
+import oidc.nativesso.*
 import oauth.JsonCodecs.given
 
 // OpenID Connect Core 1.0.
@@ -30,7 +31,9 @@ import oauth.JsonCodecs.given
   * @param cHash
   *   binds the code to this ID token
   * @param sid
-  *   the session, for logout
+  *   the session, for logout and Native SSO
+  * @param dsHash
+  *   binds the device secret to this ID token
   */
 final case class IdTokenClaims(
     iss: Issuer,
@@ -46,7 +49,9 @@ final case class IdTokenClaims(
     atHash: Option[TokenHash] = None,
     cHash: Option[TokenHash] = None,
     // Front-Channel Logout section 3, Back-Channel Logout section 2.1
-    sid: Option[SessionId] = None
+    sid: Option[SessionId] = None,
+    // Native SSO for Mobile Apps section 3.4.1, a draft
+    dsHash: Option[DeviceSecretHash] = None
 ) derives CanEqual
 
 object IdTokenClaims {

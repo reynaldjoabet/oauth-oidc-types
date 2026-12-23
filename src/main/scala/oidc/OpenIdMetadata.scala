@@ -23,6 +23,8 @@ import oidc.ciba.*
   *   when it is missing: true
   * @param requireRequestUriRegistration
   *   whether each `request_uri` must be registered first. When it is missing: false
+  * @param nativeSsoSupported
+  *   whether apps of one vendor can share a sign-in with a device secret. When it is missing: false
   */
 final case class OpenIdMetadata(
     // OpenID Connect Discovery section 3
@@ -62,7 +64,9 @@ final case class OpenIdMetadata(
     backchannelAuthenticationRequestSigningAlgValuesSupported: Option[List[JwsAlgorithm]] = None,
     backchannelUserCodeParameterSupported: Option[Boolean] = None,
     // Initiating User Registration section 4.1
-    promptValuesSupported: Option[List[Prompt]] = None
+    promptValuesSupported: Option[List[Prompt]] = None,
+    // Native SSO for Mobile Apps section 5, a draft
+    nativeSsoSupported: Option[Boolean] = None
 ) derives CanEqual
 
 object OpenIdMetadata {

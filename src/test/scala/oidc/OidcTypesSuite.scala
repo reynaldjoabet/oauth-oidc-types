@@ -3,6 +3,7 @@ package oidc
 import testkit.TypeSuite
 import oidc.ciba.*
 import oidc.logout.*
+import oidc.nativesso.*
 
 class OidcTypesSuite extends TypeSuite {
 
@@ -92,8 +93,12 @@ class OidcTypesSuite extends TypeSuite {
   )
   rule("LogoutToken", LogoutToken.either)("a.b.c", "a..c.d.e")("a.b.", "a")
 
+  rule("DeviceSecret", DeviceSecret.either)("casdfgarfgasdfg", "a..c.d.e")("", "a\nb", "caf\u00e9")
+  rule("DeviceSecretHash", DeviceSecretHash.either)("77QmUPtjPfzWtF2AnpK9RQ", "any text")("")
+
   test("the other credentials do not print their value") {
     hidesItsValue(
+      DeviceSecret.either("s3cr3t"),
       LogoutToken.either("s3cr3t.a.b"),
       AuthenticationRequestId.either("s3cr3t"),
       ClientNotificationToken.either("s3cr3t"),

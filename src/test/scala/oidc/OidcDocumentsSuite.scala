@@ -5,6 +5,7 @@ import oauth.*
 import oauth.jose.*
 import oidc.ciba.*
 import oidc.logout.*
+import oidc.nativesso.*
 
 class OidcDocumentsSuite extends TypeSuite {
 
@@ -80,6 +81,29 @@ class OidcDocumentsSuite extends TypeSuite {
       )
     )
     refuses[AuthorizationResponseClaims]("""{"iss":"https://x.example","aud":"c","code":"a"}""", "exp")
+  }
+
+  test("NativeSsoTokenResponse, based on the example of the draft") {
+    val exchanged =
+      """"access_token":"2YotnFZFEjr1zCsicMWpAA","token_type":"Bearer","expires_in":3600,
+        |"refresh_token":"tGzv3JOkF0XG5Qx2TlKWIA",
+        |"issued_token_type":"urn:ietf:params:oauth:token-type:access_token"""".stripMargin
+    val withSecret = s"""{$exchanged,"id_token":"a.b.c","device_secret":"casdfgarfgasdfg"}"""
+    keepsEverything[NativeSsoTokenResponse](withSecret)
+    // Both are optional after an exchange
+    keepsEverything[NativeSsoTokenResponse](s"{$exchanged}")
+    assert(!JsonDocument.read[NativeSsoTokenResponse](withSecret).toString.contains("casdfgarfgasdfg"))
+    refuses[NativeSsoTokenResponse]("""{"id_token":"a.b.c","device_secret":"s"}""", "access_token")
+  }
+
+  test("what Native SSO adds to the ID token and to the metadata") {
+    keepsEverything[IdTokenClaims](
+      """{"iss":"https://op.example","sub":"s","aud":"c","exp":2,"iat":1,"sid":"08a5019c","ds_hash":"any text"}"""
+    )
+    keepsEverything[OpenIdMetadata](
+      """{"subject_types_supported":["public"],"id_token_signing_alg_values_supported":["RS256"],
+        |"native_sso_supported":true}""".stripMargin
+    )
   }
 
   test("BackchannelAuthenticationResponse") {
