@@ -35,6 +35,7 @@ granted.includes(required)                                // for two scopes
 For a value without a constant, these answers are `false`, `None` or empty, never a guess.
 
 [docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
+[docs/scopes.md](docs/scopes.md) explains what a scope is, and which ones ask for claims.
 
 ## Packages
 

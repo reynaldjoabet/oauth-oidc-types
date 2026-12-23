@@ -6,8 +6,8 @@ import oauth.jose.*
 /** The scopes that OpenID Connect Core 1.0 defines. They are ordinary [[oauth.ScopeToken]]s. */
 object OidcScope {
 
-  /** Makes a request an OpenID Connect request (section 3.1.2.1). Without it, the specification does not say what
-    * happens.
+  /** Makes a request an OpenID Connect request, so that the client gets an ID token (section 3.1.2.1). Without it, the
+    * specification does not say what happens; usually there is no ID token.
     */
   val OpenId: ScopeToken = ScopeToken("openid")
 
@@ -32,7 +32,9 @@ object OidcScope {
     */
   val OfflineAccess: ScopeToken = ScopeToken("offline_access")
 
-  /** The claims that each scope asks for (section 5.4). The other scopes ask for none. */
+  /** The claims about the person that each scope asks for (section 5.4). The other scopes ask for none. `openid` asks
+    * for an ID token, whose own claims, such as `sub`, do not depend on the scope.
+    */
   val Claims: Map[ScopeToken, Set[ClaimName]] =
     Map(
       Profile -> Set(
