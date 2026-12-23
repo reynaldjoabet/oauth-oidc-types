@@ -140,6 +140,17 @@ object JweEncryption extends RefinedSubtype[String, MinLength[1]] {
   val A256Gcm: JweEncryption      = JweEncryption("A256GCM")
 }
 
+/** How the content of a token is made smaller before it is encrypted: `zip` (RFC 7516 section 4.1.3). Without it, it is
+  * not.
+  */
+type JweCompression = JweCompression.T
+object JweCompression extends RefinedSubtype[String, MinLength[1]] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  /** The DEFLATE algorithm of RFC 1951. */
+  val Deflate: JweCompression = JweCompression("DEF")
+}
+
 // RFC 7519, JSON Web Token (JWT), and RFC 7515, JSON Web Signature (JWS). The hashes at the end are those of RFC 7638
 // and RFC 8705.
 

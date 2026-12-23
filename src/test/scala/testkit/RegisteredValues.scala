@@ -72,6 +72,10 @@ object RegisteredValues {
     A128CBC-HS256 A192CBC-HS384 A256CBC-HS512 A128GCM A192GCM A256GCM
   """)
 
+  val CompressionAlgorithms: Set[String] = words("""
+    DEF
+  """)
+
   val HeaderNames: Set[String] = words("""
     alg jku jwk kid x5u x5c x5t x5t#S256 typ cty crit enc zip epk apu apv iv tag p2s p2c iss sub aud
     b64 ppt url nonce svt iheSSId jwt client_id trust_chain peer_trust_chain ek psk_id

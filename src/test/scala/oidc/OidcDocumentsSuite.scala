@@ -66,6 +66,22 @@ class OidcDocumentsSuite extends TypeSuite {
     assert(check(claims(""","sub":"s""" + "\"", "other")).left.exists(_.startsWith("events should contain")))
   }
 
+  test("AuthorizationResponseClaims, with the examples of the specification") {
+    def claims(more: String) =
+      s"""{"iss":"https://accounts.example.com","aud":"s6BhdRkqt3","exp":1311281970,"state":"S8NJ7uqk5fY4EjNv",$more}"""
+    keepsEverything[AuthorizationResponseClaims](claims(""""code":"PyyFaux2o7Q0YfXBU32jhw.5FXSQpvr8akv9CeRDSd0QA""""))
+    keepsEverything[AuthorizationResponseClaims](
+      claims(""""error":"access_denied","error_description":"d","error_uri":"https://x.example/e"""")
+    )
+    keepsEverything[AuthorizationResponseClaims](
+      claims(
+        """"access_token":"2YotnFZFEjr1zCsicMWpAA","token_type":"Bearer","expires_in":3600,"scope":"openid",
+          |"id_token":"eyJhbGciOiJub25lIn0.e30.c2ln","session_state":"s"""".stripMargin
+      )
+    )
+    refuses[AuthorizationResponseClaims]("""{"iss":"https://x.example","aud":"c","code":"a"}""", "exp")
+  }
+
   test("BackchannelAuthenticationResponse") {
     keepsEverything[BackchannelAuthenticationResponse](
       """{"auth_req_id":"1c266114-a1be-4252-8ad1-04986c5b9ac1","expires_in":120,"interval":2}"""

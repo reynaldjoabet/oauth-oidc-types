@@ -72,17 +72,20 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | All of OAuth | `ParameterName`: the names of request and response parameters |
 | RFC 7009, RFC 7662 | `TokenTypeHint`, `IntrospectionResponse` |
 | RFC 7519, RFC 7800, RFC 7638 | JWT claims, `ClaimName`, `JoseHeaderName`, `JwtType`, `Audience`, `Confirmation`, `JwkThumbprint` |
-| RFC 7517, RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption`, `KeyType`, `KeyCurve`, `KeyUse`, `KeyOperation`, `JwkMemberName` |
+| RFC 7516, RFC 7517, RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption`, `JweCompression`, `KeyType`, `KeyCurve`, `KeyUse`, `KeyOperation`, `JwkMemberName` |
 | RFC 7521, RFC 7523, RFC 8705 | client authentication, `AssertionClaims`, `CertificateThumbprint` |
 | RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse` |
 | RFC 7636 | `CodeVerifier`, `CodeChallenge`, `CodeChallengeMethod` |
 | RFC 8414, RFC 9728 | `AuthorizationServerMetadata`, `ProtectedResourceMetadata` |
 | RFC 8628 | `DeviceAuthorizationResponse` and its codes |
 | RFC 8693 | `TokenTypeId`, `SecurityToken`, `Actor` |
+| RFC 8176, RFC 9470 | `Amr`, `Acr`, and the error code `ErrorCode.InsufficientUserAuthentication` |
 | RFC 8707, RFC 9396 | `ResourceUri`, `AuthorizationDetail`, `AuthorizationDetailFields` |
 | RFC 9068 | `AccessTokenClaims` |
 | RFC 9101, RFC 9126 | `RequestObject`, `RequestUri`, `PushedAuthorizationResponse` |
+| RFC 9207 | `Issuer`, `ParameterName.Iss`, and its member of the metadata |
 | RFC 9449 | `DpopProof`, `DpopProofClaims`, `DpopNonce` |
+| RFC 9701 | `IntrospectionTokenClaims`, and its members of the metadata and registration |
 | RFC 8485, Token Status List | `VectorOfTrust`, `TokenStatus` |
 | RFC 9200 to RFC 9203, RFC 9431 (ACE) | `AceProfile`, and the members of the token and introspection responses |
 | User-Managed Access (UMA) 2.0 | `PersistedClaimsToken`, its constants, and its members of the metadata and responses |
@@ -95,6 +98,7 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | Discovery, Dynamic Client Registration | `OpenIdProviderMetadata`, `OpenIdClientMetadata` |
 | Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
 | Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |
+| JWT Secured Authorization Response Mode (JARM) | `AuthorizationResponseClaims`, its values of `ResponseMode` |
 | Relying Party Metadata Choices | its members of `OpenIdClientMetadata` |
 | Federation, Verifiable Presentations, Verifiable Credential Issuance | their constants and metadata members, but not their own documents |
 

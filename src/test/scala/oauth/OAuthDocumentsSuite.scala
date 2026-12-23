@@ -80,6 +80,19 @@ class OAuthDocumentsSuite extends TypeSuite {
     )
   }
 
+  test("IntrospectionTokenClaims, based on the example of RFC 9701") {
+    keepsEverything[IntrospectionTokenClaims](
+      """{"iss":"https://as.example.com/","aud":"https://rs.example.com/resource","iat":1514797892,
+        |"token_introspection":{"active":true,"scope":"dolphin read write","client_id":"paiB2goo0a","exp":1514797942,
+        |"iat":1514797822,"sub":"Z5O3upPC88QrAjx00dis","aud":"https://rs.example.com/resource",
+        |"iss":"https://as.example.com/","jti":"t1FoCCaZd4Xv4ORJUWVUeTZfsKhW30CQCrWDDjwXy6w"}}""".stripMargin
+    )
+    refuses[IntrospectionTokenClaims](
+      """{"iss":"https://as.example.com/","aud":"https://rs.example.com/resource","iat":1}""",
+      "token_introspection"
+    )
+  }
+
   test("an audience is one text or a list, and not empty") {
     def aud(json: String) = JsonDocument.read[Audience](json)
     assertEquals(aud("\"a\""), Right(Audience(AudienceMember("a"))))

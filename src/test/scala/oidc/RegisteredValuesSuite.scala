@@ -78,6 +78,7 @@ class RegisteredValuesSuite extends FunSuite {
   registered("JwsAlgorithm", JwsAlgorithm)(RegisteredValues.SigningAlgorithms)()
   registered("JweAlgorithm", JweAlgorithm)(RegisteredValues.KeyEncryptionAlgorithms)()
   registered("JweEncryption", JweEncryption)(RegisteredValues.ContentEncryptionAlgorithms)()
+  registered("JweCompression", JweCompression)(RegisteredValues.CompressionAlgorithms)()
   registered("KeyType", KeyType)(RegisteredValues.KeyTypes)()
   registered("KeyCurve", KeyCurve)(RegisteredValues.KeyCurves)()
   registered("KeyUse", KeyUse)(RegisteredValues.KeyUses)()
