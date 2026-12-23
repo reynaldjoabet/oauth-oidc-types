@@ -3,8 +3,9 @@ package oauth
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*
 
-// What the whole package shares: the values of RFC 6749, and after them the rules that the types here and in the other
-// files are made of. Top-level definitions, which replace the package object of Scala 2.
+// The refined types of the package and the credentials of RFC 6749, by specification, and after them the rules that the
+// types here and in the other files are made of. Top-level definitions, which replace the package object of Scala 2.
+// Documents and the other credentials are in files of their own.
 
 // RFC 6749, The OAuth 2.0 Authorization Framework. Its appendix A gives the characters of each value. It allows an empty
 // client id, client secret, user name and password; refusing those is our own rule.
@@ -33,8 +34,6 @@ object RedirectUri
     ] {
   given CanEqual[T, T] = CanEqual.derived
 }
-
-// ScopeToken and Scope are in Scope.scala, ResponseType in ResponseType.scala.
 
 /** The `state` of an authorization request (appendix A.5). */
 type State = State.T
@@ -162,6 +161,414 @@ object ErrorDescription extends RefinedSubtype[String, UnquotedAsciiWithSpaces] 
 /** A length of time in whole seconds, such as `expires_in` (appendix A.14) or `max_age`. */
 type Seconds = Seconds.T
 object Seconds extends RefinedSubtype[Long, NotNegative] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// How the user signed in. The claims come from OpenID Connect, and RFC 9068 and RFC 9470 use them in access tokens.
+
+/** An authentication context class, `acr` (OpenID Connect Core section 2). It has no white space, because `acr_values`
+  * is a list separated by spaces (section 3.1.2.1).
+  */
+type Acr = Acr.T
+object Acr extends RefinedSubtype[String, DescribedAs[Match["\\S+"], "Should not be empty or contain white space"]] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** An authentication method, one of the `amr` (OpenID Connect Core section 2; RFC 8176). IANA keeps the list. */
+type Amr = Amr.T
+object Amr extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 8176 section 2
+  val Face: Amr              = Amr("face")
+  val Fingerprint: Amr       = Amr("fpt")
+  val Location: Amr          = Amr("geo")
+  val HardwareKey: Amr       = Amr("hwk")
+  val Iris: Amr              = Amr("iris")
+  val KnowledgeQuestion: Amr = Amr("kba")
+  val MultipleChannels: Amr  = Amr("mca")
+  val MultipleFactors: Amr   = Amr("mfa")
+  val OneTimePassword: Amr   = Amr("otp")
+  val Pin: Amr               = Amr("pin")
+  val Password: Amr          = Amr("pwd")
+  val RiskBased: Amr         = Amr("rba")
+  val Retina: Amr            = Amr("retina")
+  val SmartCard: Amr         = Amr("sc")
+  val Sms: Amr               = Amr("sms")
+  val SoftwareKey: Amr       = Amr("swk")
+  val Telephone: Amr         = Amr("tel")
+  val UserPresence: Amr      = Amr("user")
+  val Voice: Amr             = Amr("vbm")
+  val WindowsIntegrated: Amr = Amr("wia")
+}
+
+// RFC 8414 section 2 and RFC 9207.
+
+/** The issuer identifier of an authorization server: an https URL without query or fragment. Compared as text,
+  * character by character (RFC 9207 section 2.4), so it is kept as it was written.
+  */
+type Issuer = Issuer.T
+object Issuer extends RefinedSubtype[String, IssuerText] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// How a client proves who it is: RFC 7591 section 2, RFC 7521, RFC 7523 and RFC 8705.
+
+/** A `token_endpoint_auth_method`. IANA keeps the list. */
+type ClientAuthenticationMethod = ClientAuthenticationMethod.T
+object ClientAuthenticationMethod extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 7591 section 2
+  val Public: ClientAuthenticationMethod            = ClientAuthenticationMethod("none")
+  val ClientSecretBasic: ClientAuthenticationMethod = ClientAuthenticationMethod("client_secret_basic")
+  val ClientSecretPost: ClientAuthenticationMethod  = ClientAuthenticationMethod("client_secret_post")
+  // OpenID Connect Core section 9
+  val ClientSecretJwt: ClientAuthenticationMethod = ClientAuthenticationMethod("client_secret_jwt")
+  val PrivateKeyJwt: ClientAuthenticationMethod   = ClientAuthenticationMethod("private_key_jwt")
+  // RFC 8705 sections 2.1.1 and 2.2.1
+  val TlsClientAuth: ClientAuthenticationMethod           = ClientAuthenticationMethod("tls_client_auth")
+  val SelfSignedTlsClientAuth: ClientAuthenticationMethod = ClientAuthenticationMethod("self_signed_tls_client_auth")
+}
+
+/** A `client_assertion_type`: an absolute URI (RFC 7521 section 4.2). */
+type ClientAssertionType = ClientAssertionType.T
+object ClientAssertionType extends RefinedSubtype[String, AbsoluteUri] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 7523 section 2.2
+  val JwtBearer: ClientAssertionType = ClientAssertionType("urn:ietf:params:oauth:client-assertion-type:jwt-bearer")
+  // RFC 7522 section 2.2
+  val Saml2Bearer: ClientAssertionType = ClientAssertionType("urn:ietf:params:oauth:client-assertion-type:saml2-bearer")
+}
+
+// RFC 7591, OAuth 2.0 Dynamic Client Registration Protocol, and RFC 7592, its management protocol.
+
+/** A `software_id` (RFC 7591 section 2), the same for every installation of a client. */
+type SoftwareId = SoftwareId.T
+object SoftwareId extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** A `software_version` (RFC 7591 section 2). Only compared for equality. */
+type SoftwareVersion = SoftwareVersion.T
+object SoftwareVersion extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** One of the `contacts` (RFC 7591 section 2): a way to reach those responsible, usually an e-mail address. */
+type Contact = Contact.T
+object Contact extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP). `jkt` is a [[JwkThumbprint]].
+
+/** The nonce a server asks to have in the next proof, in the `DPoP-Nonce` header (section 8.1). */
+type DpopNonce = DpopNonce.T
+object DpopNonce extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** An `ath`: the SHA-256 hash of the access token sent along with the proof (section 4.2). */
+type AccessTokenHash = AccessTokenHash.T
+object AccessTokenHash extends RefinedSubtype[String, Sha256Text] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** An `htm`: the method of the request (section 4.2), a `token` of RFC 9110 section 5.6.2. Case-sensitive. */
+type HttpMethod = HttpMethod.T
+object HttpMethod
+    extends RefinedSubtype[String, DescribedAs[Match["[A-Za-z0-9!#$%&'*+.^_`|~-]+"], "Should be an HTTP method"]] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** An `htu`: the URL of the request without query and fragment (section 4.2). */
+type HttpTargetUri = HttpTargetUri.T
+object HttpTargetUri extends RefinedSubtype[String, HttpTargetText] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// The algorithms of JOSE. IANA keeps the lists, which grow, so any name is accepted and the common ones are constants. That
+// a name is accepted here does not make it safe to use: choose the ones your server allows.
+
+/** How a token is signed: `alg` (RFC 7518 section 3.1). */
+type JwsAlgorithm = JwsAlgorithm.T
+object JwsAlgorithm extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 7518 section 3.1: public keys
+  val RS256: JwsAlgorithm = JwsAlgorithm("RS256")
+  val RS384: JwsAlgorithm = JwsAlgorithm("RS384")
+  val RS512: JwsAlgorithm = JwsAlgorithm("RS512")
+  val ES256: JwsAlgorithm = JwsAlgorithm("ES256")
+  val ES384: JwsAlgorithm = JwsAlgorithm("ES384")
+  val ES512: JwsAlgorithm = JwsAlgorithm("ES512")
+  val PS256: JwsAlgorithm = JwsAlgorithm("PS256")
+  val PS384: JwsAlgorithm = JwsAlgorithm("PS384")
+  val PS512: JwsAlgorithm = JwsAlgorithm("PS512")
+  // RFC 9864
+  val Ed25519: JwsAlgorithm = JwsAlgorithm("Ed25519")
+  val Ed448: JwsAlgorithm   = JwsAlgorithm("Ed448")
+  // RFC 8037, now deprecated in favour of Ed25519
+  val EdDSA: JwsAlgorithm = JwsAlgorithm("EdDSA")
+  // RFC 7518 section 3.1: a secret shared by both sides
+  val HS256: JwsAlgorithm = JwsAlgorithm("HS256")
+  val HS384: JwsAlgorithm = JwsAlgorithm("HS384")
+  val HS512: JwsAlgorithm = JwsAlgorithm("HS512")
+  // RFC 7518 section 3.6: not signed at all
+  val NoSignature: JwsAlgorithm = JwsAlgorithm("none")
+}
+
+/** How the key of an encrypted token is encrypted: `alg` (RFC 7518 section 4.1). */
+type JweAlgorithm = JweAlgorithm.T
+object JweAlgorithm extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val RsaOaep: JweAlgorithm      = JweAlgorithm("RSA-OAEP")
+  val RsaOaep256: JweAlgorithm   = JweAlgorithm("RSA-OAEP-256")
+  val EcdhEs: JweAlgorithm       = JweAlgorithm("ECDH-ES")
+  val EcdhEsA128Kw: JweAlgorithm = JweAlgorithm("ECDH-ES+A128KW")
+  val EcdhEsA192Kw: JweAlgorithm = JweAlgorithm("ECDH-ES+A192KW")
+  val EcdhEsA256Kw: JweAlgorithm = JweAlgorithm("ECDH-ES+A256KW")
+  val A128Kw: JweAlgorithm       = JweAlgorithm("A128KW")
+  val A192Kw: JweAlgorithm       = JweAlgorithm("A192KW")
+  val A256Kw: JweAlgorithm       = JweAlgorithm("A256KW")
+  val Direct: JweAlgorithm       = JweAlgorithm("dir")
+}
+
+/** How the content of a token is encrypted: `enc` (RFC 7518 section 5.1). */
+type JweEncryption = JweEncryption.T
+object JweEncryption extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val A128CbcHs256: JweEncryption = JweEncryption("A128CBC-HS256")
+  val A192CbcHs384: JweEncryption = JweEncryption("A192CBC-HS384")
+  val A256CbcHs512: JweEncryption = JweEncryption("A256CBC-HS512")
+  val A128Gcm: JweEncryption      = JweEncryption("A128GCM")
+  val A192Gcm: JweEncryption      = JweEncryption("A192GCM")
+  val A256Gcm: JweEncryption      = JweEncryption("A256GCM")
+}
+
+// RFC 7519, JSON Web Token (JWT), and RFC 7515, JSON Web Signature (JWS). The hashes at the end are those of RFC 7638
+// and RFC 8705.
+
+/** Bytes as base64url text (RFC 7515 section 2). Refusing the empty one is our own rule. */
+type Base64Url = Base64Url.T
+object Base64Url extends RefinedSubtype[String, Base64UrlText] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** The name of a claim (RFC 7519 section 2): any string. Refusing the empty one is our own rule. */
+type ClaimName = ClaimName.T
+object ClaimName extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** A `jti`, which names one token (RFC 7519 section 4.1.7). Case-sensitive. */
+type JwtId = JwtId.T
+object JwtId extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** An `iss` (RFC 7519 section 4.1.1). Not always an authorization server: in a client assertion it is the client id.
+  * For an authorization server, see [[Issuer]].
+  */
+type TokenIssuer = TokenIssuer.T
+object TokenIssuer extends RefinedSubtype[String, StringOrUri] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** A `sub` (RFC 7519 section 4.1.2), unique for one issuer. Case-sensitive. */
+type Subject = Subject.T
+object Subject extends RefinedSubtype[String, StringOrUri] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** One recipient in an `aud` (RFC 7519 section 4.1.3). Case-sensitive. */
+type AudienceMember = AudienceMember.T
+object AudienceMember extends RefinedSubtype[String, StringOrUri] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** A signed JWT that is no credential, such as `signed_metadata` or a `software_statement`. Only its shape is checked,
+  * not the signature.
+  */
+type SignedJwt = SignedJwt.T
+object SignedJwt extends RefinedSubtype[String, CompactJws] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** A `kid`, which names a key (RFC 7517 section 4.5). Its structure is up to whoever made it. */
+type KeyId = KeyId.T
+object KeyId extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** The SHA-256 thumbprint of a public key (RFC 7638), as in `jkt` and `dpop_jkt` (RFC 9449 sections 6.1 and 10). */
+type JwkThumbprint = JwkThumbprint.T
+object JwkThumbprint extends RefinedSubtype[String, Sha256Text] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** The SHA-256 thumbprint of a client certificate, `x5t#S256` (RFC 8705 section 3.1). */
+type CertificateThumbprint = CertificateThumbprint.T
+object CertificateThumbprint extends RefinedSubtype[String, Sha256Text] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// RFC 7636, Proof Key for Code Exchange (PKCE).
+
+/** A `code_challenge` (section 4.2), made from a [[CodeVerifier]]. */
+type CodeChallenge = CodeChallenge.T
+object CodeChallenge extends RefinedSubtype[String, PkceText] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** A `code_challenge_method` (section 4.2). IANA keeps the list. */
+type CodeChallengeMethod = CodeChallengeMethod.T
+object CodeChallengeMethod extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val S256: CodeChallengeMethod = CodeChallengeMethod("S256")
+  // The challenge is the verifier itself. Only for a client that cannot compute SHA-256 (section 4.2).
+  val Plain: CodeChallengeMethod = CodeChallengeMethod("plain")
+}
+
+// RFC 9728, OAuth 2.0 Protected Resource Metadata.
+
+/** How a bearer token can be sent to an API: one of the `bearer_methods_supported` (section 2). */
+type BearerMethod = BearerMethod.T
+object BearerMethod extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val Header: BearerMethod = BearerMethod("header")
+  val Body: BearerMethod   = BearerMethod("body")
+  val Query: BearerMethod  = BearerMethod("query")
+}
+
+/** A name for people to read, such as `resource_name` or `client_name`. Another party can choose it, so escape it
+  * before showing it on a page.
+  */
+type DisplayText = DisplayText.T
+object DisplayText extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// RFC 9101, The OAuth 2.0 Authorization Framework: JWT-Secured Authorization Request (JAR).
+
+/** A `request`: the parameters of an authorization request in a signed or encrypted JWT (section 2.1). */
+type RequestObject = RequestObject.T
+object RequestObject extends RefinedSubtype[String, CompactJwt] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// RFC 8707, Resource Indicators for OAuth 2.0.
+
+/** A `resource`: an absolute URI without a fragment (section 2). */
+type ResourceUri = ResourceUri.T
+object ResourceUri extends RefinedSubtype[String, AbsoluteUri] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// The names in a `response_type`, and how the response is sent. ResponseType is in ResponseType.scala.
+
+/** One name in a `response_type`: a `response-name` (RFC 6749 appendix A.3). */
+type ResponseName = ResponseName.T
+object ResponseName
+    extends RefinedSubtype[String, DescribedAs[Match[
+      "[A-Za-z0-9_]+"
+    ], "Should be letters, digits or '_', and not empty"]] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 6749 section 3.1.1
+  val Code: ResponseName  = ResponseName("code")
+  val Token: ResponseName = ResponseName("token")
+  // OAuth 2.0 Multiple Response Type Encoding Practices
+  val IdToken: ResponseName    = ResponseName("id_token")
+  val NoResponse: ResponseName = ResponseName("none")
+}
+
+/** A `response_mode`: how the authorization response reaches the client. */
+type ResponseMode = ResponseMode.T
+object ResponseMode extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  // OAuth 2.0 Multiple Response Type Encoding Practices section 2.1
+  val Query: ResponseMode    = ResponseMode("query")
+  val Fragment: ResponseMode = ResponseMode("fragment")
+  // OAuth 2.0 Form Post Response Mode
+  val FormPost: ResponseMode = ResponseMode("form_post")
+  // JWT Secured Authorization Response Mode (JARM) section 2.3
+  val Jwt: ResponseMode         = ResponseMode("jwt")
+  val QueryJwt: ResponseMode    = ResponseMode("query.jwt")
+  val FragmentJwt: ResponseMode = ResponseMode("fragment.jwt")
+  val FormPostJwt: ResponseMode = ResponseMode("form_post.jwt")
+}
+
+// RFC 9396, OAuth 2.0 Rich Authorization Requests.
+
+/** The `type` of an `authorization_details` entry (section 2), such as `payment_initiation` or a URI. */
+type AuthorizationDetailType = AuthorizationDetailType.T
+object AuthorizationDetailType extends RefinedSubtype[String, NonEmpty] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// The items of a `scope`. Scope is in Scope.scala.
+
+/** One scope, a `scope-token` (RFC 6749 section 3.3). */
+type ScopeToken = ScopeToken.T
+object ScopeToken extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// RFC 8693, OAuth 2.0 Token Exchange. Its response is a [[TokenResponse]] with an `issued_token_type`.
+
+/** What kind of token something is, such as `subject_token_type`: a URI (section 3). */
+type TokenTypeId = TokenTypeId.T
+object TokenTypeId extends RefinedSubtype[String, AbsoluteUri] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val AccessToken: TokenTypeId  = TokenTypeId("urn:ietf:params:oauth:token-type:access_token")
+  val RefreshToken: TokenTypeId = TokenTypeId("urn:ietf:params:oauth:token-type:refresh_token")
+  val IdToken: TokenTypeId      = TokenTypeId("urn:ietf:params:oauth:token-type:id_token")
+  val Saml1: TokenTypeId        = TokenTypeId("urn:ietf:params:oauth:token-type:saml1")
+  val Saml2: TokenTypeId        = TokenTypeId("urn:ietf:params:oauth:token-type:saml2")
+  val Jwt: TokenTypeId          = TokenTypeId("urn:ietf:params:oauth:token-type:jwt")
+}
+
+// RFC 6749 section 5.2, the page about an error in an ErrorResponse.
+
+/** An `error_uri` (RFC 6749 appendix A.9), a page about the error. The RFC also allows a relative one; an absolute http
+  * or https URL is our own rule.
+  */
+type ErrorUri = ErrorUri.T
+object ErrorUri extends RefinedSubtype[String, WebText] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+// RFC 7009, OAuth 2.0 Token Revocation. RFC 7662 (introspection) uses the hint as well.
+
+/** A `token_type_hint` (section 2.1). A server may ignore it. IANA keeps the list. */
+type TokenTypeHint = TokenTypeHint.T
+object TokenTypeHint extends RefinedSubtype[String, UnquotedAscii] {
+  given CanEqual[T, T] = CanEqual.derived
+
+  val AccessToken: TokenTypeHint  = TokenTypeHint("access_token")
+  val RefreshToken: TokenTypeHint = TokenTypeHint("refresh_token")
+}
+
+// The URLs that several specifications use.
+
+/** An https URL with a host and no fragment, such as an endpoint or a `jwks_uri`. */
+type HttpsUrl = HttpsUrl.T
+object HttpsUrl extends RefinedSubtype[String, HttpsText] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** The address of a page or a picture for people: http or https, with an optional fragment. */
+type WebUrl = WebUrl.T
+object WebUrl extends RefinedSubtype[String, WebText] {
   given CanEqual[T, T] = CanEqual.derived
 }
 

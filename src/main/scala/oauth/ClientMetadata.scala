@@ -2,35 +2,7 @@ package oauth
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
-import io.github.iltotore.iron.*
 import io.github.iltotore.iron.jsoniter.given
-import JsonCodecs.given
-import java.time.Instant
-
-// RFC 7591, OAuth 2.0 Dynamic Client Registration Protocol, and RFC 7592, its management protocol.
-
-/** A `software_id` (RFC 7591 section 2), the same for every installation of a client. */
-type SoftwareId = SoftwareId.T
-object SoftwareId extends RefinedSubtype[String, NonEmpty] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
-/** A `software_version` (RFC 7591 section 2). Only compared for equality. */
-type SoftwareVersion = SoftwareVersion.T
-object SoftwareVersion extends RefinedSubtype[String, NonEmpty] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
-/** One of the `contacts` (RFC 7591 section 2): a way to reach those responsible, usually an e-mail address. */
-type Contact = Contact.T
-object Contact extends RefinedSubtype[String, NonEmpty] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
-/** A `registration_access_token` (RFC 7592 section 3), with which a client changes its own registration. */
-final class RegistrationAccessToken private (value: String :| VisibleAscii) extends Credential[VisibleAscii](value)
-object RegistrationAccessToken
-    extends CredentialCompanion[RegistrationAccessToken, VisibleAscii](new RegistrationAccessToken(_))
 
 /** What a client says about itself when it is registered (RFC 7591 section 2), with the members other OAuth
   * specifications add. Those of OpenID Connect are in `oidc.OpenIdClientMetadata`.
@@ -86,27 +58,4 @@ final case class ClientMetadata(
 
 object ClientMetadata {
   given JsonValueCodec[ClientMetadata] = JsonCodecMaker.make(JsonCodecs.config)
-}
-
-/** What the server adds when it registers a client (RFC 7591 section 3.2.1, RFC 7592 section 3). */
-final case class ClientInformation(
-    clientId: ClientId,
-    clientSecret: Option[ClientSecret] = None,
-    clientIdIssuedAt: Option[Instant] = None,
-    // Required with a client secret. 1970-01-01T00:00:00Z means that the secret does not expire.
-    clientSecretExpiresAt: Option[Instant] = None,
-    registrationAccessToken: Option[RegistrationAccessToken] = None,
-    registrationClientUri: Option[HttpsUrl] = None
-) derives CanEqual
-
-object ClientInformation {
-  given JsonValueCodec[ClientInformation] = JsonCodecMaker.make(JsonCodecs.config)
-}
-
-/** The answer to a registration (RFC 7591 section 3.2.1): one JSON object with both. */
-final case class ClientRegistrationResponse(client: ClientInformation, metadata: ClientMetadata) derives CanEqual
-
-object ClientRegistrationResponse {
-  given JsonValueCodec[ClientRegistrationResponse] =
-    JsonCodecs.merged(ClientRegistrationResponse.apply)(response => (response.client, response.metadata))
 }

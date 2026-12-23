@@ -2,17 +2,10 @@ package oauth
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
-import io.github.iltotore.iron.*
 import io.github.iltotore.iron.jsoniter.given
 import java.nio.charset.StandardCharsets.UTF_8
 
 // RFC 9396, OAuth 2.0 Rich Authorization Requests.
-
-/** The `type` of an `authorization_details` entry (section 2), such as `payment_initiation` or a URI. */
-type AuthorizationDetailType = AuthorizationDetailType.T
-object AuthorizationDetailType extends RefinedSubtype[String, NonEmpty] {
-  given CanEqual[T, T] = CanEqual.derived
-}
 
 /** An entry of `authorization_details` (section 2): its type, and the whole object, whose other members depend on it.
   */

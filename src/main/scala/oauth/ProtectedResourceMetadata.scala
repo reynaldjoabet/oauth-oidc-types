@@ -32,21 +32,3 @@ final case class ProtectedResourceMetadata(
 object ProtectedResourceMetadata {
   given JsonValueCodec[ProtectedResourceMetadata] = JsonCodecMaker.make(JsonCodecs.config)
 }
-
-/** How a bearer token can be sent to an API: one of the `bearer_methods_supported` (section 2). */
-type BearerMethod = BearerMethod.T
-object BearerMethod extends RefinedSubtype[String, UnquotedAscii] {
-  given CanEqual[T, T] = CanEqual.derived
-
-  val Header: BearerMethod = BearerMethod("header")
-  val Body: BearerMethod   = BearerMethod("body")
-  val Query: BearerMethod  = BearerMethod("query")
-}
-
-/** A name for people to read, such as `resource_name` or `client_name`. Another party can choose it, so escape it
-  * before showing it on a page.
-  */
-type DisplayText = DisplayText.T
-object DisplayText extends RefinedSubtype[String, NonEmpty] {
-  given CanEqual[T, T] = CanEqual.derived
-}

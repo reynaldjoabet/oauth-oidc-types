@@ -1,9 +1,6 @@
 package oauth
 
-import com.github.plokhotnyuk.jsoniter_scala.core.*
-import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.*
-import io.github.iltotore.iron.jsoniter.given
 
 // RFC 9126, OAuth 2.0 Pushed Authorization Requests.
 
@@ -23,14 +20,4 @@ object RequestUriReference extends CredentialCompanion[RequestUriReference, Base
     /** The whole `request_uri`, which cannot fail: the reference has only characters a URI can have. */
     def requestUri: RequestUri = RequestUri.of(reference)
   }
-}
-
-/** The answer to a pushed authorization request (section 2.2). */
-final case class PushedAuthorizationResponse(
-    requestUri: RequestUri,
-    expiresIn: Seconds
-) derives CanEqual
-
-object PushedAuthorizationResponse {
-  given JsonValueCodec[PushedAuthorizationResponse] = JsonCodecMaker.make(JsonCodecs.config)
 }
