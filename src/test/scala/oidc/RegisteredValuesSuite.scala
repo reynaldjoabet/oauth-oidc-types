@@ -1,8 +1,10 @@
 package oidc
 
 import munit.FunSuite
-import oauth.*
 import testkit.RegisteredValues
+import oauth.*
+import oauth.jose.*
+import oauth.pkce.*
 
 /** Compares the constants with the lists of IANA, in both directions: none is missing, and none is misspelt. */
 class RegisteredValuesSuite extends FunSuite {

@@ -1,6 +1,8 @@
 package oidc
 
 import testkit.TypeSuite
+import oidc.ciba.*
+import oidc.logout.*
 
 class OidcTypesSuite extends TypeSuite {
 

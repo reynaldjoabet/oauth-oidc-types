@@ -1,10 +1,11 @@
-package oauth
+package oauth.registration
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
-import JsonCodecs.given
+import oauth.*
+import oauth.JsonCodecs.given
 
 /** What the server adds when it registers a client (RFC 7591 section 3.2.1, RFC 7592 section 3).
   *

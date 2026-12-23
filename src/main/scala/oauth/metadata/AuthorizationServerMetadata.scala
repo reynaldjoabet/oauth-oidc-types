@@ -1,8 +1,12 @@
-package oauth
+package oauth.metadata
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.*
+import oauth.jose.*
+import oauth.pkce.*
+import oauth.registration.*
 
 /** What an authorization server says about itself at `/.well-known/oauth-authorization-server` (RFC 8414 section 2),
   * with the members other OAuth specifications add. Those of OpenID Connect are in `oidc.OpenIdProviderMetadata`.

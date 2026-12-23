@@ -14,7 +14,7 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 
 - **A type accepts what its specification allows.** Where a rule is our own, the comment on the type says so.
 - **Values from outside have a longest length**, which the specifications rarely give. The limits are the defaults of
-  Keycloak and Duende IdentityServer, whichever is larger; `package.scala` lists them under "Rules".
+  Keycloak and Duende IdentityServer, whichever is larger; `oauth/package.scala` lists them under "Rules".
 - **Credentials hide their value.** Tokens, codes and passwords print as `AccessToken([redacted])`; `.value` is the text.
 - **Lists that can grow stay open.** Error codes, algorithms, grant types and the like accept any well-formed value, with
   constants for the common ones, because extensions add their own.
@@ -35,6 +35,31 @@ granted.includes(required)                                // for two scopes
 For a value without a constant, these answers are `false`, `None` or empty, never a guess.
 
 [docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
+
+## Packages
+
+General types are in `oauth` and `oidc`. A topic with types of its own has its own package, which is imported as well:
+
+```scala
+import oauth.*
+import oauth.dpop.*
+```
+
+| Package | What is in it |
+|---|---|
+| `oauth` | client, scope, tokens, codes, grant and response types, errors, token and introspection responses, reading JSON |
+| `oauth.jose` | algorithms, keys, and the values and claims of a JWT |
+| `oauth.pkce` | code verifier and challenge |
+| `oauth.dpop` | the DPoP proof and its claims |
+| `oauth.device` | login on another device: its codes and response |
+| `oauth.registration` | what a client says about itself, and the answer when it is registered |
+| `oauth.metadata` | what a server or an API says about itself |
+| `oidc` | ID token, claims about the person, authentication requests, OpenID Connect's metadata |
+| `oidc.ciba` | login that the client starts and the user confirms on another device |
+| `oidc.logout` | logout token and session id |
+
+Packages are named after topics and not after RFCs, because many types have parts from several RFCs, and RFCs get replaced.
+In each one, refined types are in `package.scala` and every class has a file of its own.
 
 ## What is covered
 

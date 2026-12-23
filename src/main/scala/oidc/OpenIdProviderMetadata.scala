@@ -2,6 +2,7 @@ package oidc
 
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import oauth.*
+import oauth.metadata.*
 
 /** What an OpenID provider says about itself at `/.well-known/openid-configuration` (OpenID Connect Discovery section
   * 3): one JSON object with both.

@@ -3,7 +3,7 @@ package testkit
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import munit.FunSuite
-import oauth.JsonDocument
+import oauth.*
 
 /** Checks a rule by the values it accepts and refuses. */
 abstract class TypeSuite extends FunSuite {

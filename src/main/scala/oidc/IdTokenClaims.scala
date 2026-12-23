@@ -5,6 +5,8 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import oauth.*
+import oauth.jose.*
+import oidc.logout.*
 import oauth.JsonCodecs.given
 
 // OpenID Connect Core 1.0.

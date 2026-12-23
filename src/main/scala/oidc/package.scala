@@ -59,30 +59,6 @@ object LoginHint extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
-// OpenID Connect Client-Initiated Backchannel Authentication Flow (CIBA) Core 1.0: the user signs in on another device
-// than the one the client runs on.
-
-/** A `binding_message` (section 7.1), shown on both devices so that the user can see that they belong together. */
-type BindingMessage = BindingMessage.T
-object BindingMessage extends RefinedSubtype[String, MinLength[1] & MaxLength[4000]] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
-/** A `backchannel_token_delivery_mode` (section 5). */
-type TokenDeliveryMode = TokenDeliveryMode.T
-object TokenDeliveryMode extends RefinedSubtype[String, UnquotedAscii] {
-  given CanEqual[T, T] = CanEqual.derived
-
-  /** The client asks the token endpoint again and again. */
-  val Poll: TokenDeliveryMode = TokenDeliveryMode("poll")
-
-  /** The server tells the client when to ask the token endpoint. */
-  val Ping: TokenDeliveryMode = TokenDeliveryMode("ping")
-
-  /** The server sends the tokens to the client. */
-  val Push: TokenDeliveryMode = TokenDeliveryMode("push")
-}
-
 // OpenID Connect Core 1.0: the values in an ID token.
 
 /** The `nonce` of an authentication request, repeated in the ID token (section 2). Case-sensitive. */
@@ -146,23 +122,6 @@ object ClaimType extends RefinedSubtype[String, UnquotedAscii] {
 
   /** Another party states the claim, and the provider says where to fetch it. */
   val Distributed: ClaimType = ClaimType("distributed")
-}
-
-// OpenID Connect Session Management 1.0, Front-Channel Logout 1.0 and Back-Channel Logout 1.0.
-
-/** A `sid`, which names a session to the relying party. Its syntax is that of a client id (Front-Channel Logout section
-  * 3). It appears in logout URLs, so it is not a credential: having it must give no access.
-  */
-type SessionId = SessionId.T
-object SessionId extends RefinedSubtype[String, VisibleAscii] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
-/** A `session_state` (Session Management section 3): the state of the login, which a client compares. No spaces. */
-type SessionState = SessionState.T
-object SessionState
-    extends RefinedSubtype[String, DescribedAs[Match["[^ ]+"], "Should not be empty or contain a space"]] {
-  given CanEqual[T, T] = CanEqual.derived
 }
 
 // OpenID Connect Core 1.0 section 5.1, the claims about a person. The section says little about their characters, so
@@ -259,17 +218,6 @@ object Locale
 }
 
 // --- Rules ---
-
-/** At most what Keycloak accepts for a request parameter. */
-type CibaUserCodeText = MinLength[1] & MaxLength[4000]
-
-/** Letters, digits, `.`, `-` and `_` (section 7.3). */
-type AuthenticationRequestIdText =
-  MaxLength[4000] & DescribedAs[Match["[A-Za-z0-9._-]+"], "Should be letters, digits, '.', '-' or '_', and not empty"]
-
-/** At most 1024 characters of a bearer token (section 7.1). */
-type ClientNotificationTokenText =
-  DescribedAs[MaxLength[1024] & Token68, "Should be a bearer token of at most 1024 characters"]
 
 /** `local-part "@" domain` of RFC 5322 section 3.4.1, each a dot-atom or its quoted form. */
 type EmailAddress =

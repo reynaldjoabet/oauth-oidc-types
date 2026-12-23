@@ -1,12 +1,14 @@
-package oauth
+package oauth.dpop
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
-import JsonCodecs.given
+import oauth.*
+import oauth.jose.*
+import oauth.JsonCodecs.given
 
-/** The claims of a DPoP proof (RFC 9449 section 4.2). Its `typ` header is [[JwtType.DpopProof]].
+/** The claims of a DPoP proof (RFC 9449 section 4.2). Its `typ` header is [[oauth.jose.JwtType.DpopProof]].
   *
   * @param jti
   *   names this proof, so that a server can refuse to take it twice

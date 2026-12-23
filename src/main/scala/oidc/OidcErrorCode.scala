@@ -1,6 +1,6 @@
 package oidc
 
-import oauth.ErrorCode
+import oauth.*
 
 /** The error codes that the specifications of the OpenID Foundation add to those of OAuth. They are ordinary
   * [[oauth.ErrorCode]]s.
@@ -57,7 +57,8 @@ object OidcErrorCode {
   /** The binding message is not valid or not acceptable here. */
   val InvalidBindingMessage: ErrorCode = ErrorCode("invalid_binding_message")
 
-  /** Something unexpected went wrong. Only for clients that get their tokens with [[TokenDeliveryMode.Push]]. */
+  /** Something unexpected went wrong. Only for clients that get their tokens with [[oidc.ciba.TokenDeliveryMode.Push]].
+    */
   val TransactionFailed: ErrorCode = ErrorCode("transaction_failed")
 
   // OpenID Federation section 8.9

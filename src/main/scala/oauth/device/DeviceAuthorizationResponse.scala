@@ -1,8 +1,9 @@
-package oauth
+package oauth.device
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.*
 
 // RFC 8628, OAuth 2.0 Device Authorization Grant.
 

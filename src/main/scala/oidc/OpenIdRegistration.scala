@@ -4,6 +4,8 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.*
+import oauth.jose.*
+import oidc.ciba.*
 
 /** The members that OpenID Connect adds to the registration of a client.
   *

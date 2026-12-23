@@ -4,7 +4,8 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
-import JsonCodecs.given
+import oauth.jose.*
+import oauth.JsonCodecs.given
 
 /** The claims of a JWT that authenticates a client or is an authorization grant (RFC 7523 section 3). For client
   * authentication, `iss` and `sub` are both the client id.

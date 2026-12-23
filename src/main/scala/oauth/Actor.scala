@@ -3,6 +3,7 @@ package oauth
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.jose.*
 
 // RFC 8693, OAuth 2.0 Token Exchange.
 

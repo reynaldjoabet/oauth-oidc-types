@@ -1,6 +1,7 @@
-package oauth
+package oauth.pkce
 
 import io.github.iltotore.iron.*
+import oauth.*
 
 // RFC 7636, Proof Key for Code Exchange (PKCE).
 

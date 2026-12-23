@@ -1,7 +1,8 @@
-package oauth
+package oauth.jose
 
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*
+import oauth.*
 
 /** The name of a header parameter of a JWT, signed or encrypted (RFC 7515 section 4, RFC 7516 section 4). The constants
   * are all names in the registry of IANA, read on 2026-12-23.

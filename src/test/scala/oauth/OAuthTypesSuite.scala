@@ -1,6 +1,8 @@
 package oauth
 
 import testkit.TypeSuite
+import oauth.jose.*
+import oauth.pkce.*
 
 class OAuthTypesSuite extends TypeSuite {
 

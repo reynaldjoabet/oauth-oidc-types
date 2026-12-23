@@ -4,9 +4,11 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
-import JsonCodecs.given
+import oauth.jose.*
+import oauth.JsonCodecs.given
 
-/** The claims of an access token that is a JWT (RFC 9068 section 2.2). Its `typ` header is [[JwtType.AccessToken]].
+/** The claims of an access token that is a JWT (RFC 9068 section 2.2). Its `typ` header is
+  * [[oauth.jose.JwtType.AccessToken]].
   *
   * @param aud
   *   the APIs that the token is for. Each checks that it is one of them

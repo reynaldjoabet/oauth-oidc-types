@@ -1,17 +1,19 @@
-package oidc
+package oidc.logout
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import oauth.*
+import oauth.jose.*
+import oidc.*
 import oauth.JsonCodecs.given
 
 // OpenID Connect Back-Channel Logout 1.0.
 
 /** The claims of a logout token (Back-Channel Logout section 2.4). It needs a `sub`, a `sid` or both, and must not have
   * a `nonce`: [[LogoutTokenClaims.check]] checks the rules that concern more than one claim. Its `typ` header should be
-  * [[oauth.JwtType.LogoutToken]].
+  * [[oauth.jose.JwtType.LogoutToken]].
   */
 final case class LogoutTokenClaims(
     iss: Issuer,

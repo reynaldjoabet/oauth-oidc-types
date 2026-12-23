@@ -1,4 +1,4 @@
-package oidc
+package oidc.logout
 
 import io.github.iltotore.iron.*
 import oauth.*

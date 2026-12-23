@@ -1,6 +1,10 @@
 package oauth
 
 import testkit.{RegisteredValues, TypeSuite}
+import oauth.jose.*
+import oauth.dpop.*
+import oauth.device.*
+import oauth.registration.*
 
 /** The values of the extensions of OAuth 2.0. */
 class OAuthValuesSuite extends TypeSuite {

@@ -1,6 +1,7 @@
 package oidc
 
-import oauth.{ClaimName, Scope, ScopeToken}
+import oauth.*
+import oauth.jose.*
 
 /** The scopes that OpenID Connect Core 1.0 defines. They are ordinary [[oauth.ScopeToken]]s. */
 object OidcScope {

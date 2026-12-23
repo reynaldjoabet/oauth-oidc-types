@@ -1,8 +1,10 @@
-package oauth
+package oauth.registration
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.*
+import oauth.jose.*
 
 /** What a client says about itself when it is registered (RFC 7591 section 2), with the members other OAuth
   * specifications add. Those of OpenID Connect are in `oidc.OpenIdClientMetadata`.
@@ -10,8 +12,8 @@ import io.github.iltotore.iron.jsoniter.given
   * @param tokenEndpointAuthMethod
   *   when it is missing: `client_secret_basic`
   * @param grantTypes
-  *   when it is missing: `authorization_code`. [[ResponseType.requiredGrantTypes]] says which ones a response type
-  *   needs
+  *   when it is missing: `authorization_code`. [[oauth.ResponseType.requiredGrantTypes]] says which ones a response
+  *   type needs
   * @param responseTypes
   *   when it is missing: `code`
   * @param clientName

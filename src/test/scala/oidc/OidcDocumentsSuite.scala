@@ -1,7 +1,10 @@
 package oidc
 
-import oauth.{ClaimName, JsonDocument, JsonValue, Scope}
 import testkit.{RegisteredMembers, TypeSuite}
+import oauth.*
+import oauth.jose.*
+import oidc.ciba.*
+import oidc.logout.*
 
 class OidcDocumentsSuite extends TypeSuite {
 

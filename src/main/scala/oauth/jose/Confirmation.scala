@@ -1,8 +1,9 @@
-package oauth
+package oauth.jose
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.*
 
 /** A `cnf` (RFC 7800 section 3.1): the key the holder of a token must prove to have.
   *

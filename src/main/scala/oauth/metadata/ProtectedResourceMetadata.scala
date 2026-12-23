@@ -1,9 +1,12 @@
-package oauth
+package oauth.metadata
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.*
+import oauth.jose.*
+import oauth.registration.*
 
 // RFC 9728, OAuth 2.0 Protected Resource Metadata.
 

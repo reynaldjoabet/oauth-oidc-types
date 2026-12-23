@@ -1,4 +1,4 @@
-package oauth
+package oauth.jose
 
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*

@@ -1,6 +1,7 @@
-package oauth
+package oauth.device
 
 import io.github.iltotore.iron.*
+import oauth.*
 
 // RFC 8628, OAuth 2.0 Device Authorization Grant.
 

@@ -1,6 +1,7 @@
-package oauth
+package oauth.registration
 
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
+import oauth.*
 
 /** The answer to a registration (RFC 7591 section 3.2.1): one JSON object with both. */
 final case class ClientRegistrationResponse(client: ClientInformation, metadata: ClientMetadata) derives CanEqual

@@ -1,7 +1,8 @@
-package oauth
+package oauth.jose
 
 import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*
+import oauth.*
 
 /** The name of a claim (RFC 7519 section 2): any string. Refusing the empty one is our own rule. The constants are the
   * claims of OAuth, OpenID Connect and the specifications they use, from the JSON Web Token Claims registry of IANA,

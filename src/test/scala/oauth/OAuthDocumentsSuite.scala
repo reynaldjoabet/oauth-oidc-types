@@ -2,6 +2,11 @@ package oauth
 
 import java.time.Instant
 import testkit.{RegisteredMembers, TypeSuite}
+import oauth.jose.*
+import oauth.dpop.*
+import oauth.device.*
+import oauth.registration.*
+import oauth.metadata.*
 
 class OAuthDocumentsSuite extends TypeSuite {
 

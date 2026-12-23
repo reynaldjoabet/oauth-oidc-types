@@ -3,6 +3,7 @@ package oidc
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import oauth.*
+import oauth.jose.*
 
 // OpenID Connect Core 1.0 section 5.5.
 

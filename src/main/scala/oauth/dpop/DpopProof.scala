@@ -1,6 +1,7 @@
-package oauth
+package oauth.dpop
 
 import io.github.iltotore.iron.*
+import oauth.*
 
 // RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP).
 
