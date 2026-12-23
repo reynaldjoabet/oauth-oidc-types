@@ -29,5 +29,5 @@ final case class AccessTokenClaims(
 object AccessTokenClaims {
   given JsonValueCodec[AccessTokenClaims] = JsonCodecMaker.make(JsonCodecs.config)
 
-  val TokenHeaderType: String = "at+jwt"
+  inline val TokenHeaderType = "at+jwt"
 }

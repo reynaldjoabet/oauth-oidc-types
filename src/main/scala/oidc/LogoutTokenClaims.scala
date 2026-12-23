@@ -28,7 +28,7 @@ object LogoutTokenClaims {
   given JsonValueCodec[LogoutTokenClaims] = JsonCodecMaker.make(JsonCodecs.config)
 
   /** The member that `events` must have. */
-  val LogoutEvent: String = "http://schemas.openid.net/event/backchannel-logout"
+  inline val LogoutEvent = "http://schemas.openid.net/event/backchannel-logout"
 
   /** What makes these claims no logout token, if anything. The signature, times, issuer and audience are not checked.
     */

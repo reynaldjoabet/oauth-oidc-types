@@ -19,6 +19,8 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 - **Nothing here is verified beyond its shape.** Signatures, expiry times, issuers and audiences are for the code that uses
   the types.
 
+[docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
+
 ## What is covered
 
 `oauth`:

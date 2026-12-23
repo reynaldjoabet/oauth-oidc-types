@@ -21,5 +21,5 @@ final case class DpopProofClaims(
 object DpopProofClaims {
   given JsonValueCodec[DpopProofClaims] = JsonCodecMaker.make(JsonCodecs.config)
 
-  val TokenHeaderType: String = "dpop+jwt"
+  inline val TokenHeaderType = "dpop+jwt"
 }

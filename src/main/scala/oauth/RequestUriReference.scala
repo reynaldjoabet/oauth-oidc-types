@@ -9,7 +9,7 @@ import io.github.iltotore.iron.*
   */
 final class RequestUriReference private (value: String :| Base64UrlText) extends Credential[Base64UrlText](value)
 object RequestUriReference extends CredentialCompanion[RequestUriReference, Base64UrlText](new RequestUriReference(_)) {
-  val Prefix: String = "urn:ietf:params:oauth:request_uri:"
+  inline val Prefix = "urn:ietf:params:oauth:request_uri:"
 
   /** The reference in a whole `request_uri`. */
   def fromRequestUri(uri: RequestUri): Either[String, RequestUriReference] =
