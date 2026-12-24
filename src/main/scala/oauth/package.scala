@@ -746,6 +746,9 @@ object TokenStatus extends RefinedSubtype[Int, Positive0] {
 // - 4000: Keycloak's other request parameters, and Duende's DPoP proof
 // - 51200: Duende's JWT. Keycloak has 20000 for tokens in a request
 
+/** For a [[NonEmptyList]]: iron's own rule, with a message that suits a list. */
+type AtLeastOneItem = DescribedAs[MinLength[1], "Should have at least one item"]
+
 /** A secret or code that a client sends. */
 type SecretText = MaxLength[4000] & VisibleAscii
 
