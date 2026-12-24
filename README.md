@@ -36,6 +36,7 @@ For a value without a constant, these answers are `false`, `None` or empty, neve
 
 [docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
 [docs/scopes.md](docs/scopes.md) explains what a scope is, which ones ask for claims, and what claims can be about.
+[docs/path-dependent-type.md](docs/path-dependent-type.md) explains why two refined types never mix, with examples.
 
 ## Packages
 
