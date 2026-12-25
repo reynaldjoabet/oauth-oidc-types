@@ -3,12 +3,14 @@
 A path-dependent type is a type that belongs to one particular value. It is written `value.Type`, and the value is the
 **path**. `north.Account` and `south.Account` are different types if `north` and `south` are different values.
 
+A **dependent type** is any type that depends on a value. A path-dependent type is the kind where that value is a path.
+
 ## What makes a type path-dependent
 
 1. The type is declared **inside** a class, trait or object.
 2. It is reached **through a value** of it: `north.Account`.
-3. The value is **stable**: a `val`, an `object`, or a parameter. With a `var` the compiler could not know which value is
-   meant.
+3. The value is **stable**: a `val`, an `object`, or a parameter. With a `var` the compiler could not know which value
+   is meant.
 
 | Written | Meaning |
 |---|---|
@@ -17,6 +19,28 @@ A path-dependent type is a type that belongs to one particular value. It is writ
 | `north.type` | the type that only the value `north` has |
 
 ## 1. A class inside a class
+
+A class can have another class as a member. The inner class then belongs to the outer **object**, not
+to the outer class:
+
+```scala
+class Foo {
+  class Bar
+}
+
+val foo1 = Foo()
+val foo2 = Foo()
+
+val bar1: foo1.Bar = foo1.Bar()
+val bar2: foo2.Bar = foo2.Bar()
+
+val mixed: foo1.Bar = foo2.Bar() // does not compile: Found: foo2.Bar, Required: foo1.Bar
+```
+
+`Bar` is written once, but `foo1.Bar` and `foo2.Bar` are two types. Only the compiler sees the difference: when the
+program runs, both objects have the same class, and `getClass.getName` gives `Foo$Bar` for each.
+
+This is useful when the inner objects must stay with the outer one that made them:
 
 ```scala
 class Bank(name: String) {
@@ -59,6 +83,47 @@ val opened: bank.Account = bank.open("Ada")
 
 ## 3. A result that depends on the argument
 
+A trait can have a **type member**, a type that each implementation fills in:
+
+```scala
+trait Input {
+  type Output
+  val value: Output
+}
+
+object Answer extends Input {
+  type Output = Int
+  val value: Int = 42
+}
+
+object Greeting extends Input {
+  type Output = String
+  val value: String = "hello"
+}
+```
+
+The type of `value` is `Output`, so it is different for each `Input`. A method can use that in its result type. It is
+then called a **dependent method**, because its result type depends on its argument:
+
+```scala
+def dependentFunc(i: Input): i.Output = i.value
+
+val number: Int  = dependentFunc(Answer)
+val text: String = dependentFunc(Greeting)
+
+val wrong: String = dependentFunc(Answer) // does not compile: Found: Answer.Output, Required: String
+```
+
+A path-dependent type can also be the argument of another type, such as `List`:
+
+```scala
+def twice(i: Input): List[i.Output] = List(i.value, i.value)
+
+val numbers: List[Int] = twice(Answer)
+```
+
+The same idea, for reading settings from text:
+
 ```scala
 trait Setting {
   type Value
@@ -75,7 +140,7 @@ object Host extends Setting {
   def read(text: String): String = text
 }
 
-def get(setting: Setting)(text: String): setting.Value = setting.read(text)
+inline def get(setting: Setting)(text: String): setting.Value = setting.read(text)
 
 val port: Int    = get(Port)("8080")
 val host: String = get(Host)("localhost")
@@ -151,7 +216,7 @@ object Summary {
   }
 }
 
-def total[A](items: List[A])(using summary: Summary[A]): summary.Total = summary.total(items)
+inline def total[A](items: List[A])(using summary: Summary[A]): summary.Total = summary.total(items)
 
 val sum: Long      = total(List(1, 2, 3))
 val joined: String = total(List("a", "b"))
@@ -166,9 +231,9 @@ Libraries use this to compute one type from another. Scala's own `Mirror`, behin
 trait Id {
   opaque type T = Long
 
-  def apply(value: Long): T = value
+  inline def apply(value: Long): T = value
 
-  extension (id: T) def value: Long = id
+  extension (id: T) inline def value: Long = id
 }
 
 object UserId  extends Id
@@ -241,6 +306,153 @@ val text: String       = clientId
 `RefinedSubtype`s: their `T` has an upper bound (`<:`), so each is also a `String`. See
 [refined-types.md](refined-types.md).
 
+## More uses
+
+The idea is always the same: something that came from one value can only be used with that same value.
+
+### Proof that something was checked
+
+An index that was checked for one list cannot be used on another, so it is never out of range:
+
+```scala
+class Checked[A](items: Vector[A]) {
+  opaque type Index = Int
+
+  def index(i: Int): Option[Index] = Option.when(items.indices.contains(i))(i)
+  def apply(i: Index): A           = items(i)
+}
+
+val names  = Checked(Vector("Ada", "Bo"))
+val scores = Checked(Vector(10))
+
+val second = names.index(1).map(i => names(i))
+val mixed  = names.index(1).map(i => scores(i)) // does not compile: Found: names.Index, Required: scores.Index
+```
+
+### Things that belong to one transaction
+
+```scala
+class Transaction {
+  class Row(val id: Long)
+
+  def load(id: Long): Row    = Row(id)
+  def save(row: Row): String = s"saved ${row.id}"
+}
+
+def transact[A](work: (tx: Transaction) => A): A = work(Transaction())
+
+val saved = transact(tx => tx.save(tx.load(1L)))
+val other = transact(tx => transact(other => other.save(tx.load(1L)))) // does not compile: Found: tx.Row, Required: other.Row
+```
+
+### Hiding what an implementation uses
+
+Each storage has its own kind of connection, and code that uses a storage does not need to know which:
+
+```scala
+trait Storage {
+  type Connection
+  def connect(): Connection
+  def load(connection: Connection, id: Long): String
+}
+
+object InMemory extends Storage {
+  type Connection = Map[Long, String]
+  def connect(): Connection                          = Map(1L -> "Ada")
+  def load(connection: Connection, id: Long): String = connection.getOrElse(id, "unknown")
+}
+
+def firstUser(storage: Storage): String = storage.load(storage.connect(), 1L)
+
+val user = firstUser(InMemory)
+```
+
+With a type parameter it would be `Storage[Connection]`, and all code in between would have to carry that parameter.
+
+### Events with the right content
+
+```scala
+trait Event { type Payload }
+object UserCreated  extends Event { type Payload = String }
+object OrderShipped extends Event { type Payload = Long }
+
+class Message(val event: Event)(val payload: event.Payload)
+
+val shipped = Message(OrderShipped)(42L)
+val invalid = Message(OrderShipped)("42") // does not compile: Found: String, Required: OrderShipped.Payload
+```
+
+### Macros
+
+Every type of Scala's reflection API belongs to one `Quotes`, so parts of two different ones cannot be mixed:
+
+```scala
+import scala.quoted.*
+
+def isLiteral(expr: Expr[Any])(using quotes: Quotes): Boolean = {
+  import quotes.reflect.*
+  val term: quotes.reflect.Term = expr.asTerm
+  term match {
+    case Literal(_) => true
+    case _          => false
+  }
+}
+```
+
+## More examples
+
+- [Banking](path-dependent-type-banking.md): money, exchange rates, accounts, approvals, refunds, webhooks, loans and more.
+- [Other production code](path-dependent-type-production.md): trading, tenants, encryption, locks, database tables and API clients.
+- [Ideas from Hearth and Kindlings](path-dependent-type-hearth-kindlings.md): what two macro libraries do with type members, in plain Scala.
+
+Which one to start with:
+
+| Mistake to prevent | Examples |
+|---|---|
+| using something of another customer or tenant | [accounts](path-dependent-type-banking.md#accounts-customers-can-only-pay-from-their-own), [open banking](path-dependent-type-banking.md#open-banking-read-only-what-the-customer-agreed-to), [loans](path-dependent-type-banking.md#loans-decide-with-the-report-of-the-same-applicant), [tenants](path-dependent-type-production.md#software-for-several-customers-ids-stay-with-their-tenant) |
+| using a check or an approval for something else | [approvals](path-dependent-type-banking.md#approvals-for-one-payment-only), [sanctions lists](path-dependent-type-banking.md#sanctions-lists-a-check-counts-only-for-the-list-it-used), [trading](path-dependent-type-production.md#trading-a-price-belongs-to-one-instrument), [locks](path-dependent-type-production.md#locks-change-something-only-while-its-own-lock-is-held) |
+| skipping a check | [webhooks](path-dependent-type-banking.md#webhooks-handle-only-messages-with-a-checked-signature), [bookkeeping](path-dependent-type-banking.md#bookkeeping-only-balanced-entries-and-in-the-right-month) |
+| undoing something in the wrong place | [holds](path-dependent-type-banking.md#holds-release-money-only-where-it-was-reserved), [refunds](path-dependent-type-banking.md#refunds-only-for-the-payment-that-was-taken) |
+| mixing values that look the same | [money](path-dependent-type-banking.md#money-never-add-euros-to-dollars), [funds](path-dependent-type-banking.md#funds-units-price-and-currency-fit-together), [encryption](path-dependent-type-production.md#encryption-decrypt-with-the-key-that-encrypted), [tables](path-dependent-type-production.md#database-tables-a-query-uses-its-own-columns) |
+| repeating code for each kind of message | [payment methods](path-dependent-type-banking.md#payment-methods-each-with-its-own-details-and-receipt), [API clients](path-dependent-type-production.md#api-clients-the-response-fits-the-request) |
+
+## iron or your own path-dependent type?
+
+The examples `ada.OwnAccount`, `rent.Approval` and `EUR.T` are in [banking](path-dependent-type-banking.md), and `Instrument` is in
+[production code](path-dependent-type-production.md).
+
+| The rule is about | Use | Example |
+|---|---|---|
+| the value itself: not negative, not empty, a valid URL | iron | `Cents`, `ClientId` |
+| which object it belongs to: this customer, this payment | your own class or opaque type inside that object | `ada.OwnAccount`, `rent.Approval` |
+| both | an abstract class that extends iron's `RefinedType` | `EUR.T`, `USD.T` |
+
+iron's rule has to be known while compiling. A rule that needs the data of one object, such as the price step of an
+`Instrument`, needs your own type.
+
+## When to make the methods inline
+
+`inline` copies the body of a method to the place where it is called. The path-dependent types stay the same, and
+mistakes are still refused. In the examples here, in [banking](path-dependent-type-banking.md) and in
+[production code](path-dependent-type-production.md):
+
+| Method | `inline`? | Why |
+|---|---|---|
+| `apply` and `value` of `Id` | yes | they only return their argument, so nothing is left to call |
+| `get`, `total`, `pay` | yes | they only pass the call on |
+| `plus` and `minus` of `Currency` | yes | one short line each |
+| iron's own `apply` | it has to be | the compiler must see the `-1L` to refuse `EUR(-1L)` |
+| `Rate.convert`, `DataKey.encrypt` | no | the body is long and would be copied to every call |
+| `Settings.get`, `Stock.take`, `ApiClient.call` | no | they use private fields, which should stay inside the class |
+
+- **Do not expect more speed from a short method.** The JVM inlines it by itself: `plus` took about 0.5 ns with and
+  without `inline`.
+- **An abstract method that is called through its trait gains nothing.** `setting.read` inside `get` could be any
+  setting, so the methods that each `Setting`, `Rail` and `Endpoint` implements are ordinary ones.
+- **An `inline` method cannot be overridden.**
+- **Callers must be compiled again** when the body changes. In a published library, that is a reason to use an ordinary
+  method.
+
 ## Common mistakes
 
 **The type gets lost.** With the wider type `Setting`, the compiler no longer knows which setting it is:
@@ -285,3 +497,9 @@ sameBankTwice(north, north)
 | a type parameter, `List[A]` | the **user** of the type chooses it, and it should be visible everywhere |
 | a type member, `setting.Value` | the **value** itself decides it, and most code does not need to name it |
 | a class or opaque type inside another | things of one instance must not be mixed with those of another |
+
+## When not to use them
+
+- **Two values of the same kind have to work together**, such as two amounts of money. They need the same type.
+- **The value comes out of a list or from JSON.** The path is lost there, and getting it back needs casts or checks.
+- **A type parameter is enough.** It is easier to read, and so are its error messages.
