@@ -69,6 +69,7 @@ class OAuthValuesSuite extends TypeSuite {
     "a.b.c.d",
     "a b.c.d"
   )
+  rule("EncryptedJwk", EncryptedJwk.either)("a.b.c.d.e", "a..c.d.e")("", "a.b.c", "a.b.c.d", "a.b.c.d.", "a.b.c.d.e.f")
   rule("DpopNonce", DpopNonce.either)("eyJ7S_zG.eyJH0-Z.HX4w-7v")("", "a b", "a\"b")
   rule("HttpMethod", HttpMethod.either)("GET", "M-SEARCH")("", "GET ", "a/b")
   rule("LanguageTag", LanguageTag.either)("en", "fr-CA", "zh-Hant-TW", "de-DE-1996")(
@@ -83,6 +84,7 @@ class OAuthValuesSuite extends TypeSuite {
     "jwt"
   )
   rule("Seconds", text => text.toLongOption.toRight("").flatMap(Seconds.either))("0", "3600")("-1")
+  rule("PositiveSeconds", text => text.toLongOption.toRight("").flatMap(PositiveSeconds.either))("1", "3600")("0", "-1")
 
   test("the order of scopes and response types does not matter") {
     assertEquals(Scope.either("b a"), Scope.either("a b"))
@@ -227,6 +229,13 @@ class OAuthValuesSuite extends TypeSuite {
     assertEquals(all.filter(_.usesClientSecret), List(ClientSecretBasic, ClientSecretPost, ClientSecretJwt))
     assertEquals(all.filter(_.usesAssertion), List(ClientSecretJwt, PrivateKeyJwt))
     assertEquals(all.filter(_.usesCertificate), List(TlsClientAuth, SelfSignedTlsClientAuth))
+  }
+
+  test("FAPI 2.0 allows PS256, ES256 and EdDSA, also under its newer name") {
+    import JwsAlgorithm.*
+    val signing = RegisteredValues.SigningAlgorithms.flatMap(JwsAlgorithm.either(_).toOption)
+    assertEquals(signing.filter(_.isAllowedByFapi2), Set(PS256, ES256, EdDSA, Ed25519))
+    assert(!JwsAlgorithm("x").isAllowedByFapi2)
   }
 
   test("every registered algorithm uses a shared secret or a public key, and not both") {

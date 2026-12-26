@@ -23,6 +23,18 @@ type HttpMethod = HttpMethod.T
 object HttpMethod
     extends RefinedSubtype[String, DescribedAs[Match["[A-Za-z0-9!#$%&'*+.^_`|~-]+"], "Should be an HTTP method"]] {
   given CanEqual[T, T] = CanEqual.derived
+
+  // RFC 9110 section 9.1. Others can be registered, so any well-formed name is accepted
+  val Get: HttpMethod     = HttpMethod("GET")
+  val Head: HttpMethod    = HttpMethod("HEAD")
+  val Post: HttpMethod    = HttpMethod("POST")
+  val Put: HttpMethod     = HttpMethod("PUT")
+  val Delete: HttpMethod  = HttpMethod("DELETE")
+  val Connect: HttpMethod = HttpMethod("CONNECT")
+  val Options: HttpMethod = HttpMethod("OPTIONS")
+  val Trace: HttpMethod   = HttpMethod("TRACE")
+  // RFC 5789
+  val Patch: HttpMethod = HttpMethod("PATCH")
 }
 
 /** An `htu`: the URL of the request without query and fragment (section 4.2). */

@@ -46,6 +46,7 @@ object JwsAlgorithm extends RefinedSubtype[String, MinLength[1]] {
   private val publicKey: Set[JwsAlgorithm]    =
     Set(RS256, RS384, RS512, ES256, ES384, ES512, PS256, PS384, PS512, Ed25519, Ed448, EdDSA, ES256K) ++
       Set(MlDsa44, MlDsa65, MlDsa87)
+  private val fapi2: Set[JwsAlgorithm] = Set(PS256, ES256, EdDSA, Ed25519)
 
   extension (algorithm: JwsAlgorithm) {
 
@@ -61,6 +62,12 @@ object JwsAlgorithm extends RefinedSubtype[String, MinLength[1]] {
       * attacker can use a public key as the secret of `HS256`.
       */
     def usesPublicKey: Boolean = publicKey.contains(algorithm)
+
+    /** Whether the FAPI 2.0 Security Profile allows it for JWTs (section 5.4.1): `PS256`, `ES256`, and `EdDSA` with an
+      * Ed25519 key. The name `EdDSA` does not say which curve the key has, so check that as well. The profile does not
+      * list `Ed25519`, the newer name of the same algorithm (RFC 9864): counting it is our own reading.
+      */
+    def isAllowedByFapi2: Boolean = fapi2.contains(algorithm)
   }
 }
 
@@ -193,6 +200,12 @@ object AudienceMember extends RefinedSubtype[String, StringOrUri] {
   */
 type SignedJwt = SignedJwt.T
 object SignedJwt extends RefinedSubtype[String, CompactJws] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
+/** An encrypted JSON Web Key, as in the `jwe` of a `cnf` (RFC 7800 section 3.3). Only its shape is checked. */
+type EncryptedJwk = EncryptedJwk.T
+object EncryptedJwk extends RefinedSubtype[String, CompactJwe] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
