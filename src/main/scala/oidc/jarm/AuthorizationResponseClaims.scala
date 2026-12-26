@@ -1,4 +1,4 @@
-package oidc
+package oidc.jarm
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
@@ -8,6 +8,7 @@ import oauth.*
 import oauth.jose.*
 import oauth.JsonCodecs.given
 import oidc.logout.*
+import oidc.*
 
 // JWT Secured Authorization Response Mode for OAuth 2.0 (JARM).
 

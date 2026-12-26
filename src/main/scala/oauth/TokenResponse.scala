@@ -5,6 +5,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
 import oauth.grants.GrantId
 import oauth.jose.*
+import oauth.uma.*
 
 /** The answer to a token request (RFC 6749 section 5.1). With OpenID Connect, see `oidc.OpenIdTokenResponse`.
   *

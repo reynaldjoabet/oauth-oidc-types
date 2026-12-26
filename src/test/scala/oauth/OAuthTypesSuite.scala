@@ -3,6 +3,8 @@ package oauth
 import testkit.TypeSuite
 import oauth.jose.*
 import oauth.pkce.*
+import oauth.jar.*
+import oauth.par.*
 
 class OAuthTypesSuite extends TypeSuite {
 

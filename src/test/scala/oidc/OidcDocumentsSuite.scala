@@ -6,6 +6,7 @@ import oauth.jose.*
 import oidc.ciba.*
 import oidc.logout.*
 import oidc.nativesso.*
+import oidc.jarm.*
 
 class OidcDocumentsSuite extends TypeSuite {
 

@@ -10,6 +10,8 @@ import oauth.metadata.*
 import scala.concurrent.{Await, Promise}
 import scala.concurrent.duration.*
 import scala.util.{Failure, Success}
+import oauth.introspection.*
+import oauth.par.*
 
 class OAuthDocumentsSuite extends TypeSuite {
 

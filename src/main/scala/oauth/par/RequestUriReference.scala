@@ -1,6 +1,8 @@
-package oauth
+package oauth.par
 
 import io.github.iltotore.iron.*
+import oauth.*
+import oauth.jar.*
 
 // RFC 9126, OAuth 2.0 Pushed Authorization Requests.
 

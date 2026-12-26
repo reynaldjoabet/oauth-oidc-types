@@ -1,4 +1,4 @@
-package oauth
+package oauth.introspection
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
@@ -6,6 +6,7 @@ import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import oauth.jose.*
 import oauth.JsonCodecs.given
+import oauth.*
 
 // RFC 7662, OAuth 2.0 Token Introspection.
 

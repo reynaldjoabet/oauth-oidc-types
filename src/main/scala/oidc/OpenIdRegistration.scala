@@ -7,6 +7,7 @@ import oauth.*
 import oauth.jose.*
 import oidc.assurance.AssuranceIdentifier
 import oidc.ciba.*
+import oauth.jar.*
 
 /** The members that OpenID Connect adds to the registration of a client.
   *

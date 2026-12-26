@@ -1,4 +1,4 @@
-package oauth
+package oauth.introspection
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
@@ -6,6 +6,7 @@ import io.github.iltotore.iron.jsoniter.given
 import java.time.Instant
 import oauth.jose.*
 import oauth.JsonCodecs.given
+import oauth.*
 
 /** The claims of an introspection response that is a signed JWT (RFC 9701 section 5). Its `typ` header is
   * [[oauth.jose.JwtType.TokenIntrospection]]. It is not an access token, and must not be accepted as one.

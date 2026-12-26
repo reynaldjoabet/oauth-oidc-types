@@ -172,6 +172,14 @@ object ErrorCode extends RefinedSubtype[String, UnquotedAsciiWithSpaces] {
   /** The owner of the resource has to decide first. The client asks again later with the new ticket. Status 403. */
   val RequestSubmitted: ErrorCode = ErrorCode("request_submitted")
 
+  // User-Managed Access (UMA) 2.0 Federated Authorization sections 3.2 and 4.3
+
+  /** The server does not offer this HTTP method for resources. Status 405. */
+  val UnsupportedMethodType: ErrorCode = ErrorCode("unsupported_method_type")
+
+  /** One of the resources that an API asked permission for is not registered. */
+  val InvalidResourceId: ErrorCode = ErrorCode("invalid_resource_id")
+
   // Grant Management for OAuth 2.0 section 5.4, a draft
 
   /** The `grant_id` is unknown or malformed, or belongs to another user. */
@@ -472,14 +480,6 @@ object DisplayText extends RefinedSubtype[String, MinLength[1]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
-// RFC 9101, The OAuth 2.0 Authorization Framework: JWT-Secured Authorization Request (JAR).
-
-/** A `request`: the parameters of an authorization request in a signed or encrypted JWT (section 2.1). */
-type RequestObject = RequestObject.T
-object RequestObject extends RefinedSubtype[String, JwtText] {
-  given CanEqual[T, T] = CanEqual.derived
-}
-
 // RFC 8707, Resource Indicators for OAuth 2.0.
 
 /** A `resource`: an absolute URI without a fragment (section 2). */
@@ -694,15 +694,6 @@ object WebUrl extends RefinedSubtype[String, WebText] {
 
 // Values of specifications that extend several of the documents.
 
-/** A `request_uri_method` (OpenID for Verifiable Presentations section 5.1). Case-sensitive. */
-type RequestUriMethod = RequestUriMethod.T
-object RequestUriMethod extends RefinedSubtype[String, UnquotedAscii] {
-  given CanEqual[T, T] = CanEqual.derived
-
-  val Get: RequestUriMethod  = RequestUriMethod("get")
-  val Post: RequestUriMethod = RequestUriMethod("post")
-}
-
 /** An `ace_profile`: how a constrained device and an API protect their messages (RFC 9200 section 5.8.4.3). IANA keeps
   * the list.
   */
@@ -768,12 +759,6 @@ type TokenText = MaxLength[51200] & VisibleAscii
 
 /** A JWT that is sent as a token. */
 type JwtText = MaxLength[51200] & CompactJwt
-
-/** A `request_uri`. */
-type RequestUriText = MaxLength[512] & UriText
-
-/** The random part of a `request_uri`: with its prefix of 34 characters, it still fits in [[RequestUriText]]. */
-type RequestUriReferenceText = MaxLength[478] & Base64UrlText
 
 /** `1*VSCHAR` of RFC 6749 appendix A: printable ASCII and spaces. */
 type VisibleAscii = DescribedAs[Match["[\\x20-\\x7E]+"], "Should be printable ASCII, and not empty"]

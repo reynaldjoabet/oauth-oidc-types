@@ -5,6 +5,9 @@ import oauth.jose.*
 import oauth.dpop.*
 import oauth.device.*
 import oauth.registration.*
+import oauth.jar.*
+import oauth.par.*
+import oauth.uma.*
 
 /** The values of the extensions of OAuth 2.0. */
 class OAuthValuesSuite extends TypeSuite {

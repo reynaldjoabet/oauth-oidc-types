@@ -1,8 +1,10 @@
-package oauth
+package oauth.par
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import io.github.iltotore.iron.jsoniter.given
+import oauth.*
+import oauth.jar.*
 
 // RFC 9126, OAuth 2.0 Pushed Authorization Requests.
 
