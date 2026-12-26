@@ -14,7 +14,7 @@ JsonDocument.write(ErrorResponse(ErrorCode.InvalidGrant))
 
 - **A type accepts what its specification allows.** Where a rule is our own, the comment on the type says so.
 - **Values from outside have a longest length**, which the specifications rarely give. The limits are the defaults of
-  Keycloak and Duende IdentityServer, whichever is larger; `oauth/package.scala` lists them under "Rules".
+  Keycloak and Duende IdentityServer, whichever is larger; `package.scala` of `oauth` lists them under "Rules".
 - **Credentials hide their value.** Tokens, codes and passwords print as `AccessToken([redacted])`; `.value` is the text.
 - **Lists that can grow stay open.** Error codes, algorithms, grant types and the like accept any well-formed value, with
   constants for the common ones, because extensions add their own.
@@ -65,6 +65,28 @@ and its answer is in `oauth.par`. Native SSO uses
 from [banking](docs/path-dependent-type-banking.md) and [other production code](docs/path-dependent-type-production.md), and to
 [ideas from Hearth and Kindlings](docs/path-dependent-type-hearth-kindlings.md).
 
+An API that refuses a request says why in the `WWW-Authenticate` header, once for each scheme that it supports:
+
+```scala
+import oauth.challenge.*
+
+val refused = TokenChallenge(error = Some(ErrorCode.InsufficientScope), scope = Some(Scope(ScopeToken("tickets:read"))))
+WwwAuthenticate.write(Challenge.Bearer(refused)) // Right(Bearer scope="tickets:read", error="insufficient_scope")
+refused.status                                   // 403
+WwwAuthenticate.read(header)                     // the challenges, for a client
+```
+
+## Modules
+
+| Module | What is in it | Who needs it |
+|---|---|---|
+| `oauth-oidc-types-core` | tokens and their claims, `jose`, DPoP, introspection, attestation, errors and challenges, the metadata of an API, reading JSON and forms | an API that checks tokens |
+| `oauth-oidc-types-protocol` | the requests and responses of clients and authorization servers, registration, the metadata of a server, and all of `oidc`. It includes `core` | a client, an authorization server |
+
+There is no module for each side, because nearly every message has two: a client writes a `TokenRequest`, and the
+authorization server reads it. The packages are the same in both. `oauth`, `oauth.metadata` and `oauth.uma` have types in
+each: `core` has what an API uses. Its `ErrorCode`, `GrantType` and `ParameterName` still name the values of all of OAuth.
+
 ## Packages
 
 General types are in `oauth` and `oidc`. A topic with types of its own has its own package, which is imported as well:
@@ -74,30 +96,31 @@ import oauth.*
 import oauth.dpop.*
 ```
 
-| Package | What is in it |
-|---|---|
-| `oauth` | client, scope, tokens, codes, grant and response types, errors, authorization and token requests and responses, reading JSON and forms |
-| `oauth.jose` | algorithms, keys, and the values and claims of a JWT |
-| `oauth.pkce` | code verifier and challenge |
-| `oauth.par` | sending the authorization request to the server first: the response, and its `request_uri` |
-| `oauth.jar` | an authorization request that is a JWT, or that is behind a `request_uri` |
-| `oauth.dpop` | the DPoP proof and its claims |
-| `oauth.device` | login on another device: its codes and response |
-| `oauth.introspection` | asking the server about a token: request, response, and the response as a JWT |
-| `oauth.revocation` | ending a token |
-| `oauth.registration` | what a client says about itself, at registration or at the URL that is its client id, and SPIFFE IDs |
-| `oauth.metadata` | what a server or an API says about itself |
-| `oauth.grants` | reading, changing and revoking what a user agreed to (a draft) |
-| `oauth.attestation` | an app that proves with a key from its vendor that it is genuine (a draft) |
-| `oauth.uma` | access that the owner of a resource gives to others: tickets, permissions, registered resources |
-| `oidc` | ID token, claims about the person, authentication requests and responses, OpenID Connect's metadata |
-| `oidc.jarm` | an authorization response that is a JWT |
-| `oidc.ciba` | login that the client starts and the user confirms on another device |
-| `oidc.logout` | logout requests, logout token and session id |
-| `oidc.nativesso` | apps of one vendor that share a sign-in on a phone: device secret and token response (a draft) |
-| `oidc.assurance` | claims that were checked, how, and with which evidence |
-| `oidc.federation` | parties that trust each other through others: entity statements, trust marks, policies |
-| `oidc.issuance` | how a wallet gets credentials: offer, issuer metadata, requests and responses |
+| Package | Module | What is in it |
+|---|---|---|
+| `oauth` | both | client, scope, tokens, codes, grant and response types, errors, authorization and token requests and responses, reading JSON and forms |
+| `oauth.jose` | `core` | algorithms, keys, and the values and claims of a JWT |
+| `oauth.pkce` | `protocol` | code verifier and challenge |
+| `oauth.par` | `protocol` | sending the authorization request to the server first: the response, and its `request_uri` |
+| `oauth.jar` | `protocol` | an authorization request that is a JWT, or that is behind a `request_uri` |
+| `oauth.dpop` | `core` | the DPoP proof and its claims |
+| `oauth.device` | `protocol` | login on another device: its codes and response |
+| `oauth.challenge` | `core` | the `WWW-Authenticate` header: why an API refuses a request, and what it needs |
+| `oauth.introspection` | `core` | asking the server about a token: request, response, and the response as a JWT |
+| `oauth.revocation` | `protocol` | ending a token |
+| `oauth.registration` | `protocol` | what a client says about itself, at registration or at the URL that is its client id, and SPIFFE IDs |
+| `oauth.metadata` | both | what a server or an API says about itself |
+| `oauth.grants` | `protocol` | reading, changing and revoking what a user agreed to (a draft) |
+| `oauth.attestation` | `core` | an app that proves with a key from its vendor that it is genuine (a draft) |
+| `oauth.uma` | both | access that the owner of a resource gives to others: tickets, permissions, registered resources |
+| `oidc` | `protocol` | ID token, claims about the person, authentication requests and responses, OpenID Connect's metadata |
+| `oidc.jarm` | `protocol` | an authorization response that is a JWT |
+| `oidc.ciba` | `protocol` | login that the client starts and the user confirms on another device |
+| `oidc.logout` | `protocol` | logout requests, logout token and session id |
+| `oidc.nativesso` | `protocol` | apps of one vendor that share a sign-in on a phone: device secret and token response (a draft) |
+| `oidc.assurance` | `protocol` | claims that were checked, how, and with which evidence |
+| `oidc.federation` | `protocol` | parties that trust each other through others: entity statements, trust marks, policies |
+| `oidc.issuance` | `protocol` | how a wallet gets credentials: offer, issuer metadata, requests and responses |
 
 Packages are named after topics and not after RFCs, because many types have parts from several RFCs, and RFCs get replaced.
 A type that several topics use stays in `oauth` or `oidc`, whichever RFC defines it: `TokenTypeId`, `TokenTypeHint` and
@@ -114,6 +137,7 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | Specification | Types |
 |---|---|
 | RFC 6749, RFC 6750 | client, scope, state, code, tokens, `GrantType`, `ResponseType`, `ErrorCode`, `AuthorizationRequest`, `AuthorizationResponse`, `TokenRequest`, `TokenResponse`, `ErrorResponse` |
+| RFC 6750, RFC 9110, RFC 9449, RFC 9470, RFC 9728, UMA 2.0 | `WwwAuthenticate`, `Challenge`, `TokenChallenge`, `AuthScheme`: the challenges of an API |
 | All of OAuth | `ParameterName`: the names of request and response parameters |
 | RFC 7009, RFC 7662 | `TokenTypeHint`, `RevocationRequest`, `IntrospectionRequest`, `IntrospectionResponse` |
 | RFC 7519, RFC 7800, RFC 7638 | JWT claims, `ClaimName`, `JoseHeaderName`, `JwtType`, `Audience`, `Confirmation`, `SenderConstraint`, `EncryptedJwk`, `JwkThumbprint` |
@@ -161,6 +185,5 @@ The constants include every value that IANA lists for these types, checked by a 
 attestation. Values that published specifications define without registering them are there as well; those of drafts are
 not, except for scopes and the drafts named in these tables.
 
-Not covered yet: the claims of a signed request (RFC 9101, and CIBA) as a class, the `WWW-Authenticate` header, SD-JWT
-credentials with their disclosures and issuer metadata, transformed claims of Identity Assurance, and the documents of
-Verifiable Presentations.
+Not covered yet: the claims of a signed request (RFC 9101, and CIBA) as a class, SD-JWT credentials with their
+disclosures and issuer metadata, transformed claims of Identity Assurance, and the documents of Verifiable Presentations.
