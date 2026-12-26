@@ -17,4 +17,15 @@ object Dependencies {
   lazy val jsoniterMacros = "com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros" % Version.jsoniter
 
   lazy val munit = "org.scalameta" %% "munit" % Version.munit
+
+  /** The libraries that every module with types uses. */
+  lazy val typesSettings: Seq[Setting[?]] = Seq(
+    Keys.libraryDependencies ++= Seq(
+      iron,
+      ironJsoniter,
+      jsoniterCore,
+      jsoniterMacros % "compile-internal,test-internal",
+      munit          % Test
+    )
+  )
 }
