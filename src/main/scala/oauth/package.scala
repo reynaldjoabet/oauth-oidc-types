@@ -307,6 +307,14 @@ object Seconds extends RefinedSubtype[Long, Positive0] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
+/** A length of time in whole seconds that cannot be zero, where a specification says so: the `expires_in` of a pushed
+  * authorization request (RFC 9126 section 2.2), and the `expires_in` and `interval` of CIBA.
+  */
+type PositiveSeconds = PositiveSeconds.T
+object PositiveSeconds extends RefinedSubtype[Long, Positive] {
+  given CanEqual[T, T] = CanEqual.derived
+}
+
 // How the user signed in. The claims come from OpenID Connect, and RFC 9068 and RFC 9470 use them in access tokens.
 
 /** An authentication context class, `acr` (OpenID Connect Core section 2). It has no white space, because `acr_values`
@@ -843,6 +851,15 @@ type Sha256Text = DescribedAs[Match["[A-Za-z0-9_-]{43}"], "Should be a SHA-256 h
   */
 type CompactJws =
   DescribedAs[Match["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"], "Should be a signed JWT in compact form"]
+
+/** An encrypted value in compact form (RFC 7516 section 7.1): five base64url parts. The second is empty for some
+  * algorithms.
+  */
+type CompactJwe =
+  DescribedAs[
+    Match["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+){3}"],
+    "Should be an encrypted value in compact form"
+  ]
 
 /** A JWT in compact form: signed, in three parts, or encrypted, in five (RFC 7516 section 7.1), whose second part is
   * empty for some algorithms.
