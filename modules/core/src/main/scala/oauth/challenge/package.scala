@@ -43,4 +43,6 @@ object Realm extends RefinedSubtype[String, VisibleAscii] {
 
 /** A `token` of RFC 9110 section 5.6.2. */
 type HttpToken =
-  DescribedAs[Match["[A-Za-z0-9!#$%&'*+.^_`|~-]+"], "Should be letters, digits or !#$%&'*+-.^_`|~, and not empty"]
+  DescribedAs[CompiledMatch[
+    "[A-Za-z0-9!#$%&'*+.^_`|~-]+"
+  ], "Should be letters, digits or !#$%&'*+-.^_`|~, and not empty"]

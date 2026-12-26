@@ -62,7 +62,7 @@ object EvidenceTime extends RefinedSubtype[String, EvidenceTimeText] {
   */
 type CountryCode = CountryCode.T
 object CountryCode
-    extends RefinedSubtype[String, DescribedAs[Match["[A-Z]{1,3}"], "Should be one to three capital letters"]] {
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch["[A-Z]{1,3}"], "Should be one to three capital letters"]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -88,12 +88,12 @@ object Base64 extends RefinedSubtype[String, Base64Text] {
 
 /** `YYYY-MM-DD`. */
 type EvidenceDateText =
-  DescribedAs[Match["\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])"], "Should be a date: YYYY-MM-DD"]
+  DescribedAs[CompiledMatch["\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])"], "Should be a date: YYYY-MM-DD"]
 
 /** `YYYY-MM-DDThh:mm[:ss]TZD`. A fraction of a second is accepted as well: that is our own rule. */
 type EvidenceTimeText =
   DescribedAs[
-    Match[
+    CompiledMatch[
       "\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d(?::(?:[0-5]\\d|60)(?:\\.\\d+)?)?(?:Z|[+-](?:[01]\\d|2[0-3]):?[0-5]\\d)"
     ],
     "Should be a time with its time zone: YYYY-MM-DDThh:mm:ssZ, where the seconds may be missing"
@@ -104,6 +104,6 @@ type EvidenceTimeText =
   */
 type Base64Text =
   DescribedAs[
-    Match["(?=.)(?:[A-Za-z0-9+/]{4})*+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"],
+    CompiledMatch["(?=.)(?:[A-Za-z0-9+/]{4})*+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"],
     "Should be base64 with padding, and not empty"
   ]

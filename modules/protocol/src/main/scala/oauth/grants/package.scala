@@ -20,7 +20,7 @@ type GrantId = GrantId.T
 object GrantId
     extends RefinedSubtype[
       String,
-      MaxLength[4000] & DescribedAs[Match["[A-Za-z0-9._~-]+"], "Should be URL safe text, and not empty"]
+      MaxLength[4000] & DescribedAs[CompiledMatch["[A-Za-z0-9._~-]+"], "Should be URL safe text, and not empty"]
     ] {
   given CanEqual[T, T] = CanEqual.derived
 }

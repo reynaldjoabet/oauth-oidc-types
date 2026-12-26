@@ -30,4 +30,4 @@ object CodeChallengeMethod extends RefinedSubtype[String, UnquotedAscii] {
 
 /** `43*128unreserved` (RFC 7636 sections 4.1 and 4.2). */
 type PkceText =
-  DescribedAs[Match["[A-Za-z0-9._~-]{43,128}"], "Should be 43 to 128 letters, digits, '-', '.', '_' or '~'"]
+  DescribedAs[CompiledMatch["[A-Za-z0-9._~-]{43,128}"], "Should be 43 to 128 letters, digits, '-', '.', '_' or '~'"]

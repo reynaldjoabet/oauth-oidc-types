@@ -353,6 +353,6 @@ object KeyOperation extends RefinedSubtype[String, MinLength[1]] {
   */
 type StringOrUri =
   DescribedAs[
-    Match["[^:]+|(?i)[a-z][a-z0-9+.-]*+:(?:[a-z0-9._~:/?#@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch["[^:]+|(?i)[a-z][a-z0-9+.-]*+:(?:[a-z0-9._~:/?#@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"],
     "Should not be empty, and should be a URI if it contains ':'"
   ]

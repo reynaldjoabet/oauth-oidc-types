@@ -35,7 +35,8 @@ type CibaUserCodeText = MinLength[1] & MaxLength[4000]
 
 /** Letters, digits, `.`, `-` and `_` (section 7.3). */
 type AuthenticationRequestIdText =
-  MaxLength[4000] & DescribedAs[Match["[A-Za-z0-9._-]+"], "Should be letters, digits, '.', '-' or '_', and not empty"]
+  MaxLength[4000] &
+    DescribedAs[CompiledMatch["[A-Za-z0-9._-]+"], "Should be letters, digits, '.', '-' or '_', and not empty"]
 
 /** At most 1024 characters of a bearer token (section 7.1). */
 type ClientNotificationTokenText =

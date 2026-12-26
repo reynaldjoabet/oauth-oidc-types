@@ -9,7 +9,7 @@ import io.github.iltotore.iron.constraint.all.*
   */
 type ParameterName = ParameterName.T
 object ParameterName
-    extends RefinedSubtype[String, DescribedAs[Match[
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
       "[A-Za-z0-9._-]+"
     ], "Should be letters, digits, '-', '.' or '_', and not empty"]] {
   given CanEqual[T, T] = CanEqual.derived

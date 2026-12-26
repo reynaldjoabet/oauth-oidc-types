@@ -24,6 +24,6 @@ object LogoutHint extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] 
 /** A `session_state` (Session Management section 3): the state of the login, which a client compares. No spaces. */
 type SessionState = SessionState.T
 object SessionState
-    extends RefinedSubtype[String, DescribedAs[Match["[^ ]+"], "Should not be empty or contain a space"]] {
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch["[^ ]+"], "Should not be empty or contain a space"]] {
   given CanEqual[T, T] = CanEqual.derived
 }

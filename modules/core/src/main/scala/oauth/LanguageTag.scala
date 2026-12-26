@@ -8,7 +8,7 @@ import io.github.iltotore.iron.constraint.all.*
   */
 type LanguageTag = LanguageTag.T
 object LanguageTag
-    extends RefinedSubtype[String, DescribedAs[Match[
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
       "[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*+"
     ], "Should be a language tag such as en or fr-CA"]] {
   given CanEqual[T, T] = CanEqual.derived

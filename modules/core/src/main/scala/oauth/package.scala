@@ -25,7 +25,7 @@ object RedirectUri
       String,
       MaxLength[4000] & AbsoluteUri &
         DescribedAs[Not[
-          Match["(?i)(?:javascript|data|vbscript):.*"]
+          CompiledMatch["(?i)(?:javascript|data|vbscript):.*"]
         ], "Should not be a javascript, data or vbscript URI"]
     ] {
   given CanEqual[T, T] = CanEqual.derived
@@ -329,7 +329,8 @@ object PositiveSeconds extends RefinedSubtype[Long, Positive] {
   * is a list separated by spaces (section 3.1.2.1).
   */
 type Acr = Acr.T
-object Acr extends RefinedSubtype[String, DescribedAs[Match["\\S+"], "Should not be empty or contain white space"]] {
+object Acr
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch["\\S+"], "Should not be empty or contain white space"]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // OpenID Connect Extended Authentication Profile (EAP) ACR Values section 2
@@ -493,7 +494,7 @@ object ResourceUri extends RefinedSubtype[String, MaxLength[4000] & AbsoluteUri]
 /** One name in a `response_type`: a `response-name` (RFC 6749 appendix A.3). */
 type ResponseName = ResponseName.T
 object ResponseName
-    extends RefinedSubtype[String, DescribedAs[Match[
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
       "[A-Za-z0-9_]+"
     ], "Should be letters, digits or '_', and not empty"]] {
   given CanEqual[T, T] = CanEqual.derived
@@ -769,26 +770,26 @@ type TokenText = MaxLength[51200] & VisibleAscii
 type JwtText = MaxLength[51200] & CompactJwt
 
 /** `1*VSCHAR` of RFC 6749 appendix A: printable ASCII and spaces. */
-type VisibleAscii = DescribedAs[Match["[\\x20-\\x7E]+"], "Should be printable ASCII, and not empty"]
+type VisibleAscii = DescribedAs[CompiledMatch["[\\x20-\\x7E]+"], "Should be printable ASCII, and not empty"]
 
 /** `1*NQCHAR` of RFC 6749 appendix A. */
 type UnquotedAscii =
   DescribedAs[
-    Match["[\\x21\\x23-\\x5B\\x5D-\\x7E]+"],
+    CompiledMatch["[\\x21\\x23-\\x5B\\x5D-\\x7E]+"],
     "Should be printable ASCII without spaces, quotes or backslashes, and not empty"
   ]
 
 /** `1*NQSCHAR` of RFC 6749 appendix A. */
 type UnquotedAsciiWithSpaces =
   DescribedAs[
-    Match["[\\x20\\x21\\x23-\\x5B\\x5D-\\x7E]+"],
+    CompiledMatch["[\\x20\\x21\\x23-\\x5B\\x5D-\\x7E]+"],
     "Should be printable ASCII without quotes or backslashes, and not empty"
   ]
 
 /** `1*UNICODECHARNOCRLF` of RFC 6749 appendix A: any text on one line, without control characters below U+0080. */
 type OneLine =
   DescribedAs[
-    Match["[\\x09\\x20-\\x7E\\x{80}-\\x{D7FF}\\x{E000}-\\x{FFFD}\\x{10000}-\\x{10FFFF}]+"],
+    CompiledMatch["[\\x09\\x20-\\x7E\\x{80}-\\x{D7FF}\\x{E000}-\\x{FFFD}\\x{10000}-\\x{10FFFF}]+"],
     "Should be one line of text, and not empty"
   ]
 
@@ -797,7 +798,7 @@ type OneLine =
   */
 type Base64UrlText =
   DescribedAs[
-    Match["(?=.)(?:[A-Za-z0-9_-]{4})*+(?:[A-Za-z0-9_-]{2,3})?"],
+    CompiledMatch["(?=.)(?:[A-Za-z0-9_-]{4})*+(?:[A-Za-z0-9_-]{2,3})?"],
     "Should be base64url without padding, and not empty"
   ]
 
@@ -807,50 +808,57 @@ type Base64UrlText =
   */
 type AbsoluteUri =
   DescribedAs[
-    Match["(?i)(?!https?:(?!//[^/?@:]))[a-z][a-z0-9+.-]*+:(?:[a-z0-9._~:/?@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch[
+      "(?i)(?!https?:(?!//[^/?@:]))[a-z][a-z0-9+.-]*+:(?:[a-z0-9._~:/?@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"
+    ],
     "Should be an absolute URI without a fragment"
   ]
 
 /** An https URL with a host and no fragment. It checks the characters, not where in the URL each one is. */
 type HttpsText =
   DescribedAs[
-    Match["(?i)https://(?![/?:@])(?:[a-z0-9._~:/?@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch["(?i)https://(?![/?:@])(?:[a-z0-9._~:/?@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"],
     "Should be an https URL with a host and no fragment"
   ]
 
 /** An https URL with a host, and no query or fragment. */
 type IssuerText =
   DescribedAs[
-    Match["(?i)https://(?![/:@])(?:[a-z0-9._~:/@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch["(?i)https://(?![/:@])(?:[a-z0-9._~:/@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"],
     "Should be an https URL with a host and no query or fragment"
   ]
 
 /** An http or https URL with a host. It may have a fragment. */
 type WebText =
   DescribedAs[
-    Match["(?i)https?://(?![/?#:@])(?:[a-z0-9._~:/?#@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch["(?i)https?://(?![/?#:@])(?:[a-z0-9._~:/?#@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"],
     "Should be an http or https URL with a host"
   ]
 
 /** `b64token` of RFC 6750 section 2.1, what fits in an `Authorization: Bearer` header. */
 type Token68 =
-  DescribedAs[Match["[A-Za-z0-9._~+/-]+=*"], "Should be letters, digits, '-', '.', '_', '~', '+' or '/', then only '='"]
+  DescribedAs[CompiledMatch[
+    "[A-Za-z0-9._~+/-]+=*"
+  ], "Should be letters, digits, '-', '.', '_', '~', '+' or '/', then only '='"]
 
 /** A SHA-256 hash, 32 bytes, as base64url text without padding (RFC 7515 section 2). */
-type Sha256Text = DescribedAs[Match["[A-Za-z0-9_-]{43}"], "Should be a SHA-256 hash in base64url: 43 characters"]
+type Sha256Text =
+  DescribedAs[CompiledMatch["[A-Za-z0-9_-]{43}"], "Should be a SHA-256 hash in base64url: 43 characters"]
 
 /** A signed JWT in compact form (RFC 7515 section 7.1): three base64url parts. The signature is empty with the
   * algorithm `none`, and such a JWT is refused.
   */
 type CompactJws =
-  DescribedAs[Match["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"], "Should be a signed JWT in compact form"]
+  DescribedAs[CompiledMatch[
+    "[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"
+  ], "Should be a signed JWT in compact form"]
 
 /** An encrypted value in compact form (RFC 7516 section 7.1): five base64url parts. The second is empty for some
   * algorithms.
   */
 type CompactJwe =
   DescribedAs[
-    Match["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+){3}"],
+    CompiledMatch["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+){3}"],
     "Should be an encrypted value in compact form"
   ]
 
@@ -859,13 +867,17 @@ type CompactJwe =
   */
 type CompactJwt =
   DescribedAs[
-    Match["[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+){3}"],
+    CompiledMatch[
+      "[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+){3}"
+    ],
     "Should be a signed or encrypted JWT in compact form"
   ]
 
 /** An absolute URI, with or without a fragment. Like [[AbsoluteUri]] otherwise. */
 type UriText =
   DescribedAs[
-    Match["(?i)(?!https?:(?!//[^/?#@:]))[a-z][a-z0-9+.-]*+:(?:[a-z0-9._~:/?#@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch[
+      "(?i)(?!https?:(?!//[^/?#@:]))[a-z][a-z0-9+.-]*+:(?:[a-z0-9._~:/?#@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"
+    ],
     "Should be an absolute URI"
   ]

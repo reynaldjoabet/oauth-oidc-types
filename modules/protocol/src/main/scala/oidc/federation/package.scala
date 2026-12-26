@@ -191,6 +191,6 @@ object Constraints {
 /** Names of letters, digits, `-` and `_`, separated by dots, with or without a dot in front. */
 type DomainConstraintText =
   DescribedAs[
-    Match["\\.?[A-Za-z0-9_-]{1,63}(?:\\.[A-Za-z0-9_-]{1,63})*+"],
+    CompiledMatch["\\.?[A-Za-z0-9_-]{1,63}(?:\\.[A-Za-z0-9_-]{1,63})*+"],
     "Should be a host name, or a domain with a dot in front"
   ]

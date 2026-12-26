@@ -87,8 +87,8 @@ object SpiffeIdPattern extends RefinedSubtype[String, SpiffeIdPatternText] {
 type ClientIdUrlText =
   MaxLength[2048] &
     DescribedAs[
-      Match[
-        "(?i)https://(?!/)(?![^/?]*@)(?:[a-z0-9._~:!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++(?=/[^?])(?![^?]*/(?:\\.|%2e){1,2}(?:[/?]|$))(?:[a-z0-9._~:/?@!$&'()*+,;=-]|%[0-9a-f]{2})++"
+      CompiledMatch[
+        "(?i)https://(?!/)(?![^/?]*@)(?:[a-z0-9._~:!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++(?=/[^?])(?![^?]*/(?:\\.|%2e){1,2}(?:[/?]|$))(?:[a-z0-9._~:/?@!$&'()*+,;=-]++|%[0-9a-f]{2})++"
       ],
       "Should be an https URL with a host and a path, and no user, fragment, '.' or '..'"
     ]
@@ -97,7 +97,7 @@ type ClientIdUrlText =
 type SpiffeIdText =
   MaxLength[2048] &
     DescribedAs[
-      Match["spiffe://[a-z0-9._-]{1,255}(?:/(?!\\.{1,2}(?:/|$))[A-Za-z0-9._-]++)*+"],
+      CompiledMatch["spiffe://[a-z0-9._-]{1,255}(?:/(?!\\.{1,2}(?:/|$))[A-Za-z0-9._-]++)*+"],
       "Should be a SPIFFE ID such as spiffe://example.org/client"
     ]
 
@@ -105,6 +105,6 @@ type SpiffeIdText =
 type SpiffeIdPatternText =
   MaxLength[2048] &
     DescribedAs[
-      Match["spiffe://[a-z0-9._-]{1,255}(?:/(?!\\.{1,2}(?:/|$))[A-Za-z0-9._-]++)*+(?:/\\*)?"],
+      CompiledMatch["spiffe://[a-z0-9._-]{1,255}(?:/(?!\\.{1,2}(?:/|$))[A-Za-z0-9._-]++)*+(?:/\\*)?"],
       "Should be a SPIFFE ID, which may end with /*"
     ]

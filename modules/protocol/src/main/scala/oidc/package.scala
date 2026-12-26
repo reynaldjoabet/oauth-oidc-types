@@ -72,7 +72,9 @@ object Nonce extends RefinedSubtype[String, MinLength[1] & MaxLength[4000]] {
   */
 type SubjectIdentifier = SubjectIdentifier.T
 object SubjectIdentifier
-    extends RefinedSubtype[String, DescribedAs[Match["\\p{ASCII}{1,255}"], "Should be 1 to 255 ASCII characters"]] {
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
+      "\\p{ASCII}{1,255}"
+    ], "Should be 1 to 255 ASCII characters"]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -167,7 +169,7 @@ object PhoneNumber extends RefinedSubtype[String, MinLength[1]] {
   */
 type Birthdate = Birthdate.T
 object Birthdate
-    extends RefinedSubtype[String, DescribedAs[Match[
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
       "[0-9]{4}(?:-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01]))?"
     ], "Should be YYYY-MM-DD or YYYY"]] {
   given CanEqual[T, T] = CanEqual.derived
@@ -211,7 +213,7 @@ object ZoneInfo extends RefinedSubtype[String, MinLength[1]] {
 /** A `locale`: a language tag. It may have `_` instead of `-`, as some servers write it. */
 type Locale = Locale.T
 object Locale
-    extends RefinedSubtype[String, DescribedAs[Match[
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
       "[A-Za-z]{1,8}(?:[-_][A-Za-z0-9]{1,8})*+"
     ], "Should be a language tag such as en-US"]] {
   given CanEqual[T, T] = CanEqual.derived
@@ -222,7 +224,7 @@ object Locale
 /** `local-part "@" domain` of RFC 5322 section 3.4.1, each a dot-atom or its quoted form. */
 type EmailAddress =
   DescribedAs[
-    Match[
+    CompiledMatch[
       "(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++)*+|\"(?:[\\x20\\x09\\x21\\x23-\\x5B\\x5D-\\x7E]|\\\\[\\x20-\\x7E\\x09])*+\")@(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++)*+|\\[[\\x21-\\x5A\\x5E-\\x7E]*+\\])"
     ],
     "Should be an e-mail address"

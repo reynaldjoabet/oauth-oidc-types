@@ -21,7 +21,9 @@ object AccessTokenHash extends RefinedSubtype[String, Sha256Text] {
 /** An `htm`: the method of the request (section 4.2), a `token` of RFC 9110 section 5.6.2. Case-sensitive. */
 type HttpMethod = HttpMethod.T
 object HttpMethod
-    extends RefinedSubtype[String, DescribedAs[Match["[A-Za-z0-9!#$%&'*+.^_`|~-]+"], "Should be an HTTP method"]] {
+    extends RefinedSubtype[String, DescribedAs[CompiledMatch[
+      "[A-Za-z0-9!#$%&'*+.^_`|~-]+"
+    ], "Should be an HTTP method"]] {
   given CanEqual[T, T] = CanEqual.derived
 
   // RFC 9110 section 9.1. Others can be registered, so any well-formed name is accepted
@@ -51,6 +53,6 @@ type ProofText = MaxLength[4000] & CompactJws
 /** An http or https URL with a host, and no query or fragment. */
 type HttpTargetText =
   DescribedAs[
-    Match["(?i)https?://(?![/:@])(?:[a-z0-9._~:/@!$&'()*+,;=\\[\\]-]|%[0-9a-f]{2})++"],
+    CompiledMatch["(?i)https?://(?![/:@])(?:[a-z0-9._~:/@!$&'()*+,;=\\[\\]-]++|%[0-9a-f]{2})++"],
     "Should be an http or https URL with a host and no query or fragment"
   ]
