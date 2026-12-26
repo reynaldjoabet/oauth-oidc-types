@@ -19,8 +19,8 @@ import oauth.*
   */
 final case class BackchannelAuthenticationResponse(
     authReqId: AuthenticationRequestId,
-    expiresIn: Seconds,
-    interval: Option[Seconds] = None
+    expiresIn: PositiveSeconds,
+    interval: Option[PositiveSeconds] = None
 ) derives CanEqual
 
 object BackchannelAuthenticationResponse {

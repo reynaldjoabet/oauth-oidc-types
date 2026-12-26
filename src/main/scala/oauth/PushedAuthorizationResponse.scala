@@ -15,7 +15,7 @@ import io.github.iltotore.iron.jsoniter.given
   */
 final case class PushedAuthorizationResponse(
     requestUri: RequestUri,
-    expiresIn: Seconds
+    expiresIn: PositiveSeconds
 ) derives CanEqual
 
 object PushedAuthorizationResponse {
