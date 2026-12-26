@@ -15,6 +15,7 @@ object SessionId extends RefinedSubtype[String, VisibleAscii] {
 }
 
 /** A `logout_hint` (RP-Initiated Logout section 2): who is logging out. Like a [[oidc.LoginHint]], it can be anything.
+  * That it has the same longest length is our own rule.
   */
 type LogoutHint = LogoutHint.T
 object LogoutHint extends RefinedSubtype[String, MinLength[1] & MaxLength[255]] {

@@ -7,9 +7,12 @@ import oauth.*
 // OpenID Connect Client-Initiated Backchannel Authentication Flow (CIBA) Core 1.0: the user signs in on another device
 // than the one the client runs on.
 
-/** A `binding_message` (section 7.1), shown on both devices so that the user can see that they belong together. */
+/** A `binding_message` (section 7.1), shown on both devices so that the user can see that they belong together. It
+  * should be short; at most 100 characters is our own rule. A server may accept less: Keycloak has 50, and only
+  * letters, digits and some signs, without spaces.
+  */
 type BindingMessage = BindingMessage.T
-object BindingMessage extends RefinedSubtype[String, MinLength[1] & MaxLength[4000]] {
+object BindingMessage extends RefinedSubtype[String, MinLength[1] & MaxLength[100]] {
   given CanEqual[T, T] = CanEqual.derived
 }
 

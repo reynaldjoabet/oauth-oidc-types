@@ -746,9 +746,10 @@ object TokenStatus extends RefinedSubtype[Int, Positive0] {
 // The rules that several types share, with the names the RFCs give them where there is one.
 
 // The specifications give most values no longest length. The limits here are our own rule, taken from the defaults of
-// Keycloak (commit 7557281) and Duende IdentityServer (commit b40bb61). Where both have one, it is the larger. A type
+// Keycloak (commit ce60841) and Duende IdentityServer (commit b40bb61). Where both have one, it is the larger. A type
 // without a limit has none in either, or only one that values of other servers can exceed.
 //
+// - 100: Duende's `binding_message`. Keycloak has 50
 // - 255: Keycloak's columns for a client id and the id of a revoked token, its user profile, and its `login_hint`
 // - 512: Keycloak's `request_uri`
 // - 4000: Keycloak's other request parameters, and Duende's DPoP proof

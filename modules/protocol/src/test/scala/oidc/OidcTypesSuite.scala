@@ -49,7 +49,8 @@ class OidcTypesSuite extends TypeSuite {
       }
     longest(255, LoginHint.either, GivenName.either, FamilyName.either, PreferredUsername.either)("a" * _)
     longest(255, Email.either)(length => "a" * (length - 12) + "@example.com")
-    longest(4000, Nonce.either, BindingMessage.either, CibaUserCode.either, AuthenticationRequestId.either)("a" * _)
+    longest(100, BindingMessage.either)("a" * _)
+    longest(4000, Nonce.either, CibaUserCode.either, AuthenticationRequestId.either)("a" * _)
     longest(51200, IdToken.either, LogoutToken.either)(length => "a.b." + "c" * (length - 4))
   }
 
