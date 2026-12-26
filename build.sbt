@@ -21,7 +21,7 @@ ThisBuild / scalacOptions := Seq(
 
 // The types that an API needs, and everything that the other module shares with them: tokens and their claims, DPoP,
 // introspection, errors, the metadata of an API, and reading and writing JSON and forms.
-lazy val core = (project in file("core"))
+lazy val core = (project in file("modules/core"))
   .settings(
     name := "oauth-oidc-types-core",
     typesSettings
@@ -29,7 +29,7 @@ lazy val core = (project in file("core"))
 
 // What clients and authorization servers send each other: requests and responses, registration, the metadata of a
 // server, and OpenID Connect.
-lazy val protocol = (project in file("protocol"))
+lazy val protocol = (project in file("modules/protocol"))
   .dependsOn(core % "compile->compile;test->test")
   .settings(
     name := "oauth-oidc-types-protocol",
