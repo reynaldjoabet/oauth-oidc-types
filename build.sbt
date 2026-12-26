@@ -15,8 +15,7 @@ ThisBuild / scalacOptions := Seq(
   "-Wvalue-discard",
   "-Wnonunit-statement",
   "-language:strictEquality",
-  "-Xcheck-macros",
-  "-Xmax-inlines:64"
+  "-Xcheck-macros"
 )
 
 // The types that an API needs, and everything that the other module shares with them: tokens and their claims, DPoP,

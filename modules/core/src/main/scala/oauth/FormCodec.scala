@@ -1,5 +1,7 @@
 package oauth
 
+import java.util.Locale
+import scala.annotation.implicitNotFound
 import scala.compiletime.{constValueTuple, summonAll}
 import scala.deriving.Mirror
 
@@ -35,10 +37,15 @@ object FormCodec {
     *
     * A field whose type has a [[FormCodec]] stands for all the parameters of that class. `inline`, because the fields
     * are only known where it is called.
+    *
+    * Throws an `IllegalArgumentException` when two fields have the same parameter name: a reader would refuse what is
+    * written, because a parameter is sent once.
     */
   inline def derived[A](using mirror: Mirror.ProductOf[A]): FormCodec[A] = derivedWith[A]()
 
-  /** The same, for parameters whose name is not the one of the field: `derivedWith("txCode" -> "tx_code")`. */
+  /** The same, for parameters whose name is not the one of the field: `derivedWith("txCode" -> "tx_code")`. Throws an
+    * `IllegalArgumentException` for a name that is not a field, which would otherwise have no effect.
+    */
   inline def derivedWith[A](renamed: (String, String)*)(using mirror: Mirror.ProductOf[A]): FormCodec[A] =
     product[A](
       constValueTuple[mirror.MirroredElemLabels].toList.map(_.toString),
@@ -53,8 +60,14 @@ object FormCodec {
       build: List[Any] => A,
       renamed: Map[String, String]
   ): FormCodec[A] = {
-    val named = labels.map(label => renamed.getOrElse(label, snakeCase(label))).zip(fields)
-    FormCodec(named.flatMap((name, field) => field.names(name)).toSet) { parameters =>
+    val named   = labels.map(label => renamed.getOrElse(label, snakeCase(label))).zip(fields)
+    val names   = named.flatMap((name, field) => field.names(name))
+    val twice   = names.diff(names.distinct).distinct
+    val unknown = renamed.keySet -- labels
+    require(twice.isEmpty, s"More than one field is sent as ${twice.mkString(", ")}")
+    require(unknown.isEmpty, s"Renamed, but not a field: ${unknown.mkString(", ")}")
+
+    FormCodec(names.toSet) { parameters =>
       named
         .foldRight[Either[String, List[Any]]](Right(Nil)) { case ((name, field), values) =>
           for { value <- field.read(name, parameters); rest <- values } yield value :: rest
@@ -66,11 +79,18 @@ object FormCodec {
     }
   }
 
-  private def snakeCase(label: String): String =
-    label.flatMap(char => if (char.isUpper) s"_${char.toLower}" else char.toString)
+  /** The names that jsoniter gives the members of a JSON document (`enforce_snake_case`), so that a field is called the
+    * same in both: `jwksURI` is `jwks_uri`, and `sha256Hash` is `sha_256_hash`. Written again here, because jsoniter's
+    * is in its macros, which are not there at run time.
+    */
+  private[oauth] def snakeCase(label: String): String =
+    label.replaceAll("(?<=[a-z])(?=[A-Z0-9])|(?<=[A-Z0-9_])(?=[A-Z0-9][a-z])", "_").toLowerCase(Locale.ROOT)
 }
 
 /** How one field of a class is sent. See [[FormCodec.derived]]. */
+@implicitNotFound(
+  "A field of type ${A} cannot be sent as a parameter: it needs a FormValue, or a FormCodec if it stands for several parameters"
+)
 trait FormField[A] {
   def names(name: String): Set[String]
   def read(name: String, parameters: FormParameters): Either[String, A]
