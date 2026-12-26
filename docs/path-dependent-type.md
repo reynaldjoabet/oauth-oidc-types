@@ -5,6 +5,128 @@ A path-dependent type is a type that belongs to one particular value. It is writ
 
 A **dependent type** is any type that depends on a value. A path-dependent type is the kind where that value is a path.
 
+## Values and types
+
+A program has two levels: values, such as `42`, and types, such as `Int`. Every value has a type. A function takes
+something and gives something back, and each of the two can be on either level. That makes four kinds:
+
+| Takes | Gives | Name | In Scala |
+|---|---|---|---|
+| a value | a value | an ordinary function | a method |
+| a type | a value | a generic function (polymorphism) | a method with a type parameter |
+| a type | a type | a type-level function; Haskell has type families | `List`, a type alias with a parameter, a match type |
+| a value | a type | a **dependent type** | a path-dependent type |
+
+### A value from a value
+
+The result changes with the input, but its type is always the same:
+
+```scala
+def fee(cents: Long): Long = cents / 100
+
+def isExpired(expiresAt: Long, now: Long): Boolean = now >= expiresAt
+
+def greet(name: String): String = s"Hello, $name"
+```
+
+### A value from a type
+
+The caller, or the compiler, chooses the type `A`. With a `given`, the type also decides what the method does:
+
+```scala
+def first[A](items: List[A]): Option[A] = items.headOption
+
+// Which Ordering is used depends on A
+def largest[A: Ordering](items: List[A]): A = items.max
+
+// zero[Int] is 0, and zero[Double] is 0.0
+def zero[A](using numbers: Numeric[A]): A = numbers.zero
+```
+
+### A type from a type
+
+The compiler works these out, and nothing is left of them when the program runs:
+
+```scala
+// A type alias with a parameter: Result[Int] is Either[String, Int]
+type Result[A] = Either[String, A]
+
+// A match type: what is inside a container
+type Element[C] = C match {
+  case String    => Char
+  case List[a]   => a
+  case Option[a] => a
+}
+
+val letter: Element[String]    = 'a'
+val number: Element[List[Int]] = 42
+
+// Each request has its own type of response
+final case class GetBalance(account: String)
+final case class GetOwner(account: String)
+
+type Response[Request] = Request match {
+  case GetBalance => Long
+  case GetOwner   => String
+}
+
+val balance: Response[GetBalance] = 12500L
+val owner: Response[GetOwner]     = 1L // does not compile: it has to be a String
+```
+
+### A type from a value
+
+The type of the result depends on which value was passed in:
+
+```scala
+// The account belongs to the bank that opened it
+class Bank(val name: String) {
+  class Account(val owner: String)
+}
+
+def open(bank: Bank, owner: String): bank.Account = bank.Account(owner)
+
+val north = Bank("North")
+val south = Bank("South")
+
+val ada: north.Account = open(north, "Ada")
+val bo: north.Account  = open(south, "Bo") // does not compile: it is a south.Account
+
+// Each setting decides the type of its value
+trait Setting {
+  type Value
+  def default: Value
+}
+
+object Port extends Setting { type Value = Int; def default: Int = 8080 }
+object Host extends Setting { type Value = String; def default: String = "localhost" }
+
+def read(setting: Setting): setting.Value = setting.default
+
+val port: Int    = read(Port)
+val host: String = read(Host)
+
+// The result has the type that only this value has
+def same(text: String): text.type = text
+
+val code             = "abc"
+val again: code.type = same(code)
+```
+
+### How to tell the last two apart
+
+Look at what decides the type. In `Response[GetOwner]` it is a type, in square brackets. In `read(Port)` it is a value,
+in round brackets.
+
+### How far Scala goes
+
+A type from a value is what this page is about. Scala has only a part of it: the type can depend on a stable value, such
+as a `val` or a parameter, but not on any calculation. In a language with full dependent types, such as Idris, the type
+of a list can contain its length, calculated by an ordinary function.
+
+A literal can also be a type of its own: `"[a-z]+"` is a value, and in `Match["[a-z]+"]` it is a type. That is how iron
+puts a rule into a type.
+
 ## What makes a type path-dependent
 
 1. The type is declared **inside** a class, trait or object.
