@@ -35,6 +35,8 @@ abstract class CredentialCompanion[C <: Credential[Rule], Rule](build: (String :
     */
   given JsonValueCodec[C] = JsonCodecs.text(either)(_.value)
 
+  given FormValue[C] = FormValue(either)(_.value)
+
   /** The credential, or what is wrong with it. The message does not repeat the value. */
   def either(value: String): Either[String, C] =
     Either.cond(rule.test(value), build(value.assume[Rule]), rule.message)

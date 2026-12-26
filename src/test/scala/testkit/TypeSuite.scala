@@ -63,4 +63,24 @@ abstract class TypeSuite extends FunSuite {
       case Left(found) => assert(found.contains(message), found)
       case Right(_)    => fail(s"accepted: $json")
     }
+
+  /** Reads a form and writes it again: no parameter may be lost or changed. Their order does not matter. */
+  protected def keepsForm[A: FormCodec](form: String)(using munit.Location): Unit = {
+    val sent = parameters(form)
+    FormDocument.read[A](sent) match {
+      case Left(message)   => fail(message)
+      case Right(document) =>
+        assertEquals(parameters(FormDocument.write(document)).entries.sorted, sent.entries.sorted)
+    }
+  }
+
+  protected def refusesForm[A: FormCodec](form: String, message: String)(using munit.Location): Unit =
+    FormDocument.read[A](parameters(form)) match {
+      case Left(found) => assert(found.contains(message), found)
+      case Right(_)    => fail(s"accepted: $form")
+    }
+
+  /** Line breaks are only there for reading. */
+  protected def parameters(form: String): FormParameters =
+    FormParameters.either(form.filterNot(_.isWhitespace)).fold(message => fail(message), identity)
 }

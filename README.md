@@ -1,7 +1,7 @@
 # oauth-oidc-types
 
-Scala 3 types for OAuth 2.0 and OpenID Connect, checked with [iron](https://github.com/Iltotore/iron). Only types and
-their JSON: no client, no server, no cryptography.
+Scala 3 types for OAuth 2.0 and OpenID Connect, checked with [iron](https://github.com/Iltotore/iron). Only types,
+and reading and writing them as JSON and as forms: no client, no server, no cryptography.
 
 ```scala
 import oauth.*
@@ -34,6 +34,30 @@ granted.includes(required)                                 // for two scopes
 
 For a value without a constant, these answers are `false`, `None` or empty, never a guess.
 
+## Requests and responses
+
+Most requests are sent as a form, in a body or in a URL. `FormDocument` reads and writes those, as `JsonDocument` does for
+JSON. What proves who the client is can come with any of them, so it is a class of its own, `ClientAuthentication`:
+
+```scala
+FormDocument.read[TokenRequest](body) match {
+  case Right(TokenRequest.AuthorizationCode(code, redirectUri, codeVerifier, _, _)) => ???
+  case Right(TokenRequest.Other(grantType, parameters))                             => ??? // a grant type without a case
+  case Right(_)                                                                     => ???
+  case Left(message)                                                                => ??? // "code: Is missing"
+}
+FormDocument.read[ClientAuthentication](body)
+
+FormDocument.write(TokenRequest.ClientCredentials(), ClientAuthentication.ClientIdOnly(ClientId("s6BhdRkqt3")))
+```
+
+A parameter sent twice is refused, except where its specification allows it. One that is empty counts as not sent, and one
+that the class does not know is skipped. An error names the parameter and never repeats its value.
+
+A pushed request (RFC 9126) is an `AuthorizationRequest` or an `IndirectAuthorizationRequest.ByValue` (in `oauth.jar`),
+and its answer is in `oauth.par`. Native SSO uses
+`TokenRequest.TokenExchange`. Endpoints without parameters of their own have no request class.
+
 [docs/refined-types.md](docs/refined-types.md) explains when a value needs `.value`, and why.
 [docs/scopes.md](docs/scopes.md) explains what a scope is, which ones ask for claims, and what claims can be about.
 [docs/federation.md](docs/federation.md) explains how federated SSO and OpenID Federation differ.
@@ -52,24 +76,32 @@ import oauth.dpop.*
 
 | Package | What is in it |
 |---|---|
-| `oauth` | client, scope, tokens, codes, grant and response types, errors, token and introspection responses, reading JSON |
+| `oauth` | client, scope, tokens, codes, grant and response types, errors, authorization and token requests and responses, reading JSON and forms |
 | `oauth.jose` | algorithms, keys, and the values and claims of a JWT |
 | `oauth.pkce` | code verifier and challenge |
+| `oauth.par` | sending the authorization request to the server first: the response, and its `request_uri` |
+| `oauth.jar` | an authorization request that is a JWT, or that is behind a `request_uri` |
 | `oauth.dpop` | the DPoP proof and its claims |
 | `oauth.device` | login on another device: its codes and response |
+| `oauth.introspection` | asking the server about a token: request, response, and the response as a JWT |
+| `oauth.revocation` | ending a token |
 | `oauth.registration` | what a client says about itself, at registration or at the URL that is its client id, and SPIFFE IDs |
 | `oauth.metadata` | what a server or an API says about itself |
 | `oauth.grants` | reading, changing and revoking what a user agreed to (a draft) |
 | `oauth.attestation` | an app that proves with a key from its vendor that it is genuine (a draft) |
-| `oidc` | ID token, claims about the person, authentication requests, OpenID Connect's metadata |
+| `oauth.uma` | access that the owner of a resource gives to others: tickets, permissions, registered resources |
+| `oidc` | ID token, claims about the person, authentication requests and responses, OpenID Connect's metadata |
+| `oidc.jarm` | an authorization response that is a JWT |
 | `oidc.ciba` | login that the client starts and the user confirms on another device |
-| `oidc.logout` | logout token and session id |
+| `oidc.logout` | logout requests, logout token and session id |
 | `oidc.nativesso` | apps of one vendor that share a sign-in on a phone: device secret and token response (a draft) |
 | `oidc.assurance` | claims that were checked, how, and with which evidence |
 | `oidc.federation` | parties that trust each other through others: entity statements, trust marks, policies |
 | `oidc.issuance` | how a wallet gets credentials: offer, issuer metadata, requests and responses |
 
 Packages are named after topics and not after RFCs, because many types have parts from several RFCs, and RFCs get replaced.
+A type that several topics use stays in `oauth` or `oidc`, whichever RFC defines it: `TokenTypeId`, `TokenTypeHint` and
+`AuthorizationDetail`, for example.
 In each one, refined types are in `package.scala` and every class has a file of its own. There are two exceptions:
 
 - `ParameterName`, `ClaimName`, `JoseHeaderName`, `JwkMemberName` and `LanguageTag` are refined types with their own file.
@@ -81,21 +113,21 @@ In each one, refined types are in `package.scala` and every class has a file of 
 
 | Specification | Types |
 |---|---|
-| RFC 6749, RFC 6750 | client, scope, state, code, tokens, `GrantType`, `ResponseType`, `ErrorCode`, `TokenResponse`, `ErrorResponse` |
+| RFC 6749, RFC 6750 | client, scope, state, code, tokens, `GrantType`, `ResponseType`, `ErrorCode`, `AuthorizationRequest`, `AuthorizationResponse`, `TokenRequest`, `TokenResponse`, `ErrorResponse` |
 | All of OAuth | `ParameterName`: the names of request and response parameters |
-| RFC 7009, RFC 7662 | `TokenTypeHint`, `IntrospectionResponse` |
+| RFC 7009, RFC 7662 | `TokenTypeHint`, `RevocationRequest`, `IntrospectionRequest`, `IntrospectionResponse` |
 | RFC 7519, RFC 7800, RFC 7638 | JWT claims, `ClaimName`, `JoseHeaderName`, `JwtType`, `Audience`, `Confirmation`, `SenderConstraint`, `EncryptedJwk`, `JwkThumbprint` |
 | RFC 7516, RFC 7517, RFC 7518 | `JwsAlgorithm`, `JweAlgorithm`, `JweEncryption`, `JweCompression`, `KeyType`, `KeyCurve`, `KeyUse`, `KeyOperation`, `JwkMemberName` |
-| RFC 7521, RFC 7523, RFC 8705, RFC 10070 | client authentication, `AssertionClaims`, `CertificateThumbprint`, `JwtType.ClientAuthentication` |
-| RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse` |
+| RFC 7521, RFC 7523, RFC 8705, RFC 10070 | `ClientAuthentication`, `TokenRequest.JwtBearer`, `AssertionClaims`, `CertificateThumbprint`, `JwtType.ClientAuthentication` |
+| RFC 7591, RFC 7592 | `ClientMetadata`, `ClientInformation`, `ClientRegistrationResponse`, `ClientUpdateRequest` |
 | RFC 7636 | `CodeVerifier`, `CodeChallenge`, `CodeChallengeMethod` |
 | RFC 8414, RFC 9728 | `AuthorizationServerMetadata`, `ProtectedResourceMetadata` |
-| RFC 8628 | `DeviceAuthorizationResponse` and its codes |
-| RFC 8693 | `TokenTypeId`, `SecurityToken`, `Actor` |
+| RFC 8628 | `DeviceAuthorizationRequest`, `DeviceAuthorizationResponse` and its codes, `TokenRequest.DeviceCode` |
+| RFC 8693 | `TokenRequest.TokenExchange`, `TokenTypeId`, `SecurityToken`, `ActorToken`, `Actor` |
 | RFC 8176, RFC 9470 | `Amr`, `Acr`, and the error code `ErrorCode.InsufficientUserAuthentication` |
 | RFC 8707, RFC 9396 | `ResourceUri`, `AuthorizationDetail`, `AuthorizationDetailFields` |
 | RFC 9068 | `AccessTokenClaims` |
-| RFC 9101, RFC 9126 | `RequestObject`, `RequestUri`, `PushedAuthorizationResponse` |
+| RFC 9101, RFC 9126 | `IndirectAuthorizationRequest`, `RequestObject`, `RequestUri`, `PushedAuthorizationResponse` |
 | RFC 9207 | `Issuer`, `ParameterName.Iss`, and its member of the metadata |
 | RFC 9449 | `DpopProof`, `DpopProofClaims`, `DpopNonce`, `HttpMethod` |
 | RFC 9701 | `IntrospectionTokenClaims`, and its members of the metadata and registration |
@@ -106,22 +138,22 @@ In each one, refined types are in `package.scala` and every class has a file of 
 | Attestation-Based Client Authentication (draft 12) | `ClientAttestation`, `ClientAttestationProof`, their claims, `AttestationChallengeResponse`, and its members of the metadata and registration |
 | Client ID Metadata Document (draft 03) | `ClientIdUrl`, `ClientIdMetadataDocument`, and its member of the metadata |
 | SPIFFE Client Authentication (draft 03) | `SpiffeId`, `SpiffeIdPattern`, its values of `ClientAuthenticationMethod` and `ClientAssertionType`, and its members of the registration |
-| User-Managed Access (UMA) 2.0 | `PersistedClaimsToken`, its constants, and its members of the metadata and responses |
+| User-Managed Access (UMA) 2.0 | `TokenRequest.UmaTicket`, `PermissionTicket`, `PersistedClaimsToken`, `ClaimsInteractionRequest`, `PermissionRequest`, `ResourceDescription`, `GrantedPermission`, and its members of the metadata, responses and errors |
 
 `oidc`:
 
 | Specification | Types |
 |---|---|
-| Core | `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `ClaimsRequest`, `Prompt`, `Display`, `StandardScope`, `OidcErrorCode` |
+| Core | `OpenIdAuthenticationRequest`, `OpenIdAuthorizationResponse`, `LoginInitiationRequest`, `IdToken`, `IdTokenClaims`, `StandardClaims`, `UserInfoResponse`, `ClaimsRequest`, `Prompt`, `Display`, `StandardScope`, `OidcErrorCode` |
 | Discovery, Dynamic Client Registration | `OpenIdProviderMetadata`, `OpenIdClientMetadata` |
-| Session Management, Front-Channel and Back-Channel Logout | `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
-| Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationResponse` and its values |
-| JWT Secured Authorization Response Mode (JARM) | `AuthorizationResponseClaims`, its values of `ResponseMode` |
+| Session Management, RP-Initiated, Front-Channel and Back-Channel Logout | `LogoutRequest`, `LogoutResponse`, `FrontchannelLogoutRequest`, `BackchannelLogoutRequest`, `SessionId`, `SessionState`, `LogoutToken`, `LogoutTokenClaims` |
+| Client-Initiated Backchannel Authentication (CIBA) | `BackchannelAuthenticationRequest`, `SignedBackchannelAuthenticationRequest`, `BackchannelAuthenticationResponse`, `CibaTokenRequest`, `PingCallback`, `PushCallback`, `PushErrorCallback` |
+| JWT Secured Authorization Response Mode (JARM) | `JwtAuthorizationResponse`, `AuthorizationResponseJwt`, `AuthorizationResponseClaims`, its values of `ResponseMode` |
 | Native SSO for Mobile Apps (draft 07) | `DeviceSecret`, `DeviceSecretHash`, `NativeSsoTokenResponse`, `TokenTypeId.DeviceSecret`, `StandardScope.DeviceSso`, and its members of `IdTokenClaims` and the metadata |
 | Relying Party Metadata Choices | its members of `OpenIdClientMetadata` |
 | Identity Assurance, its Schema Definition and Claims Registration, Attachments | `VerifiedClaims`, `Verification`, `Evidence`, `Attachment`, `IdentityAssuranceClaims`, `VerifiedClaimsRequest`, and their members of the metadata |
-| Federation | `EntityStatementClaims`, `EntityType`, `FederationEntityMetadata`, `MetadataPolicy`, `Constraints`, `TrustMarkClaims`, and the answers of its endpoints |
-| Verifiable Credential Issuance | `CredentialOffer`, `CredentialIssuerMetadata`, `CredentialRequest`, `CredentialResponse`, `NotificationRequest`, and the claims of key proofs and key attestations |
+| Federation | `EntityStatementClaims`, `EntityType`, `FederationEntityMetadata`, `MetadataPolicy`, `Constraints`, `TrustMarkClaims`, and the requests and answers of its endpoints |
+| Verifiable Credential Issuance | `CredentialOffer`, `CredentialOfferRequest`, `CredentialAuthorizationRequest`, `PreAuthorizedCodeTokenRequest`, `CredentialIssuerMetadata`, `CredentialRequest`, `CredentialResponse`, `NotificationRequest`, and the claims of key proofs and key attestations |
 | Verifiable Presentations | its constants and metadata members, but not its own documents |
 
 The constants include every value that IANA lists for these types, checked by a test against a copy of its lists of
@@ -129,4 +161,6 @@ The constants include every value that IANA lists for these types, checked by a 
 attestation. Values that published specifications define without registering them are there as well; those of drafts are
 not, except for scopes and the drafts named in these tables.
 
-The requests, which are sent as forms and not as JSON, have types for their values but no class of their own yet.
+Not covered yet: the claims of a signed request (RFC 9101, and CIBA) as a class, the `WWW-Authenticate` header, SD-JWT
+credentials with their disclosures and issuer metadata, transformed claims of Identity Assurance, and the documents of
+Verifiable Presentations.

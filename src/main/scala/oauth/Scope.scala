@@ -25,4 +25,5 @@ object Scope {
     SpaceSeparated.parse(value)(ScopeToken.either).map(tokens => new Scope(tokens.toSet))
 
   given JsonValueCodec[Scope] = JsonCodecs.text(either)(_.render)
+  given FormValue[Scope]      = FormValue(either)(_.render)
 }

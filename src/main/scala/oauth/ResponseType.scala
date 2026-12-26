@@ -60,4 +60,5 @@ object ResponseType {
     SpaceSeparated.parse(value)(ResponseName.either).map(names => new ResponseType(names.toSet))
 
   given JsonValueCodec[ResponseType] = JsonCodecs.text(either)(_.render)
+  given FormValue[ResponseType]      = FormValue(either)(_.render)
 }

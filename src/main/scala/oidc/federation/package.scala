@@ -20,6 +20,9 @@ import oauth.*
 type EntityId = EntityId.T
 object EntityId extends RefinedSubtype[String, IssuerText] {
   given CanEqual[T, T] = CanEqual.derived
+
+  /** The answer to a [[SubordinateListRequest]] (section 8.2.2) or a [[TrustMarkedListRequest]] (section 8.5.2). */
+  given list: JsonValueCodec[List[EntityId]] = JsonCodecMaker.make
 }
 
 /** What an entity does (section 5.1). An entity can have several types. Other specifications add their own. */

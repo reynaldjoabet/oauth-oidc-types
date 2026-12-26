@@ -53,6 +53,9 @@ object AuthorizationDetail {
       .readNested[TypeOnly](content.json.getBytes(UTF_8))
       .map(found => new AuthorizationDetail(found.detailType, content))
 
+  /** `authorization_details` in a request. An empty list asks for nothing, and refusing it is our own rule. */
+  given FormValue[NonEmptyList[AuthorizationDetail]] = FormValue.json(using JsonCodecs.nonEmptyList)
+
   given (using objects: JsonValueCodec[JsonObject]): JsonValueCodec[AuthorizationDetail] =
     new JsonValueCodec[AuthorizationDetail] {
       def nullValue: AuthorizationDetail = null.asInstanceOf[AuthorizationDetail]

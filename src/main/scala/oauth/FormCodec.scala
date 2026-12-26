@@ -1,0 +1,122 @@
+package oauth
+
+import scala.compiletime.{constValueTuple, summonAll}
+import scala.deriving.Mirror
+
+/** How a class is sent as parameters. */
+trait FormCodec[A] {
+
+  /** The parameters it knows. */
+  def names: Set[String]
+  def read(parameters: FormParameters): Either[String, A]
+  def write(document: A): FormParameters
+
+  /** The same with a check that the class alone cannot express. */
+  final def checked(check: FormParameters => Either[String, Unit]): FormCodec[A] =
+    FormCodec(names)(parameters => check(parameters).flatMap(_ => read(parameters)))(write)
+}
+
+object FormCodec {
+  def apply[A](known: Set[String])(reads: FormParameters => Either[String, A])(
+      writes: A => FormParameters
+  ): FormCodec[A] = new FormCodec[A] {
+    def names: Set[String]                                  = known
+    def read(parameters: FormParameters): Either[String, A] = reads(parameters)
+    def write(document: A): FormParameters                  = writes(document)
+  }
+
+  /** The codec of a case class. Names are in snake_case, as the specifications write them. The type of a field says how
+    * often its parameter may be there:
+    *
+    *   - `A`: once
+    *   - `Option[A]`: once or not at all
+    *   - `List[A]`: any number of times, such as `resource`. `Option[NonEmptyList[A]]` is something else: one parameter
+    *     with spaces in between
+    *
+    * A field whose type has a [[FormCodec]] stands for all the parameters of that class. `inline`, because the fields
+    * are only known where it is called.
+    */
+  inline def derived[A](using mirror: Mirror.ProductOf[A]): FormCodec[A] = derivedWith[A]()
+
+  /** The same, for parameters whose name is not the one of the field: `derivedWith("txCode" -> "tx_code")`. */
+  inline def derivedWith[A](renamed: (String, String)*)(using mirror: Mirror.ProductOf[A]): FormCodec[A] =
+    product[A](
+      constValueTuple[mirror.MirroredElemLabels].toList.map(_.toString),
+      summonAll[Tuple.Map[mirror.MirroredElemTypes, FormField]].toList.asInstanceOf[List[FormField[Any]]],
+      values => mirror.fromProduct(Tuple.fromArray(values.toArray)),
+      renamed.toMap
+    )
+
+  private def product[A](
+      labels: List[String],
+      fields: List[FormField[Any]],
+      build: List[Any] => A,
+      renamed: Map[String, String]
+  ): FormCodec[A] = {
+    val named = labels.map(label => renamed.getOrElse(label, snakeCase(label))).zip(fields)
+    FormCodec(named.flatMap((name, field) => field.names(name)).toSet) { parameters =>
+      named
+        .foldRight[Either[String, List[Any]]](Right(Nil)) { case ((name, field), values) =>
+          for { value <- field.read(name, parameters); rest <- values } yield value :: rest
+        }
+        .map(build)
+    } { document =>
+      val values = document.asInstanceOf[Product].productIterator.toList
+      FormParameters(named.zip(values).flatMap { case ((name, field), value) => field.write(name, value) }*)
+    }
+  }
+
+  private def snakeCase(label: String): String =
+    label.flatMap(char => if (char.isUpper) s"_${char.toLower}" else char.toString)
+}
+
+/** How one field of a class is sent. See [[FormCodec.derived]]. */
+trait FormField[A] {
+  def names(name: String): Set[String]
+  def read(name: String, parameters: FormParameters): Either[String, A]
+  def write(name: String, value: A): List[(String, String)]
+}
+
+object FormField {
+  private def apply[A](
+      reads: (String, FormParameters) => Either[String, A]
+  )(writes: (String, A) => List[(String, String)]): FormField[A] = new FormField[A] {
+    def names(name: String): Set[String]                                  = Set(name)
+    def read(name: String, parameters: FormParameters): Either[String, A] = reads(name, parameters)
+    def write(name: String, value: A): List[(String, String)]             = writes(name, value)
+  }
+
+  private def parse[A](name: String, text: String)(using value: FormValue[A]): Either[String, A] =
+    value.parse(text).left.map(message => s"$name: $message")
+
+  given required: [A: FormValue as value] => FormField[A] =
+    FormField((name, parameters) => parameters.single(name).flatMap(_.toRight(s"$name: Is missing")))((name, sent) =>
+      List(name -> value.render(sent))
+    )
+
+  given optional: [A: FormValue as value] => FormField[Option[A]] =
+    FormField((name, parameters) => parameters.single(name))((name, sent) =>
+      sent.map(found => name -> value.render(found)).toList
+    )
+
+  given repeated: [A: FormValue as value] => FormField[List[A]] =
+    FormField((name, parameters) =>
+      parameters.values(name).foldRight[Either[String, List[A]]](Right(Nil)) { (text, items) =>
+        for { item <- parse(name, text); rest <- items } yield item :: rest
+      }
+    )((name, sent) => sent.map(item => name -> value.render(item)))
+
+  given group: [A: FormCodec as codec] => FormField[A] = new FormField[A] {
+    def names(name: String): Set[String]                                  = codec.names
+    def read(name: String, parameters: FormParameters): Either[String, A] = codec.read(parameters)
+    def write(name: String, value: A): List[(String, String)]             = codec.write(value).entries
+  }
+
+  /** Parameters that belong together: none of them, or all that the class requires. */
+  given optionalGroup: [A: FormCodec as codec] => FormField[Option[A]] = new FormField[Option[A]] {
+    def names(name: String): Set[String]                                          = codec.names
+    def read(name: String, parameters: FormParameters): Either[String, Option[A]] =
+      if (codec.names.exists(parameters.contains)) codec.read(parameters).map(Some(_)) else Right(None)
+    def write(name: String, value: Option[A]): List[(String, String)] = value.toList.flatMap(codec.write(_).entries)
+  }
+}
