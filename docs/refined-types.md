@@ -45,9 +45,31 @@ trait RefinedSubtype[A, C] extends Refined[A, C] {
 |---|---|---|
 | Use the value as a `String` | with `.value`, also in the companion | directly, everywhere |
 | Use a `String` as the value | no: `apply`, `either`, `option` or `assume` | the same |
+| Use a `ClientId` as a `State` | refused | refused |
+| Compare a `ClientId` with a `State` | refused | **compiles** |
+| Compare two `ClientId`s | needs a `CanEqual[ClientId, ClientId]` | works |
+| Add two numbers | refused | **compiles** |
+| Print the value, as in `s"$id"` | **compiles** | **compiles** |
+
+The rows about comparing are for code compiled with `-language:strictEquality`, as this library is.
 
 The refined types here are client ids, URLs, scopes and the like, which go straight to HTTP and JSON libraries, so they
-are `RefinedSubtype`s and need no `.value`.
+are `RefinedSubtype`s and need no `.value`. The most common mistake, passing one kind of value where another is
+expected, is refused either way. Only a few of the types are numbers, such as seconds and lengths, and adding those does
+no harm.
+
+The price is that `issuer == clientId` compiles. Sometimes that is what you want: in a JWT that authenticates a client,
+`iss` and `sub` are both the client id (OpenID Connect Core section 9). When it is a mistake, the compiler does not find
+it.
+
+## When `RefinedType` is the better choice
+
+Use it in an application where a mix-up is expensive and the plain value is needed in few places: amounts of money,
+rates, quantities, and the ids of accounts and orders. With a subtype, `amount + quantity` compiles. With a
+`RefinedType` it does not, and the companion defines the operations that make sense. For examples, see
+[Path-dependent types: banking examples](path-dependent-type-banking.md).
+
+## Secrets are neither
 
 Credentials are not refined types. A refined type prints its value, so tokens, codes and passwords are classes that
 extend `Credential`, and their `.value` is an ordinary field.
