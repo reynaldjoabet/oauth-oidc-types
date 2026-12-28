@@ -152,7 +152,7 @@ object MiddleName extends RefinedSubtype[String, MinLength[1]] {
   * address exists is not checked.
   */
 type Email = Email.T
-object Email extends RefinedSubtype[String, MaxLength[255] & EmailAddress] {
+object Email extends RefinedSubtype[String, MaxLength[255] & EmailAddressText] {
   given CanEqual[T, T] = CanEqual.derived
 }
 
@@ -222,7 +222,7 @@ object Locale
 // --- Rules ---
 
 /** `local-part "@" domain` of RFC 5322 section 3.4.1, each a dot-atom or its quoted form. */
-type EmailAddress =
+type EmailAddressText =
   DescribedAs[
     CompiledMatch[
       "(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++)*+|\"(?:[\\x20\\x09\\x21\\x23-\\x5B\\x5D-\\x7E]|\\\\[\\x20-\\x7E\\x09])*+\")@(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]++)*+|\\[[\\x21-\\x5A\\x5E-\\x7E]*+\\])"
