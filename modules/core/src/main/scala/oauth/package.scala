@@ -843,7 +843,7 @@ type Token68 =
   ], "Should be letters, digits, '-', '.', '_', '~', '+' or '/', then only '='"]
 
 /** A SHA-256 hash, 32 bytes, as base64url text without padding (RFC 7515 section 2). */
-type Sha256Text =
+type SHA256Text =
   DescribedAs[CompiledMatch["[A-Za-z0-9_-]{43}"], "Should be a SHA-256 hash in base64url: 43 characters"]
 
 /** A signed JWT in compact form (RFC 7515 section 7.1): three base64url parts. The signature is empty with the

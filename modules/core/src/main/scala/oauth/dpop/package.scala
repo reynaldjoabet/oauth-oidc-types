@@ -14,7 +14,7 @@ object DpopNonce extends RefinedSubtype[String, UnquotedAscii] {
 
 /** An `ath`: the SHA-256 hash of the access token sent along with the proof (section 4.2). */
 type AccessTokenHash = AccessTokenHash.T
-object AccessTokenHash extends RefinedSubtype[String, Sha256Text] {
+object AccessTokenHash extends RefinedSubtype[String, SHA256Text] {
   given CanEqual[T, T] = CanEqual.derived
 }
 

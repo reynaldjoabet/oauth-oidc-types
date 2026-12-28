@@ -19,7 +19,7 @@ class ChallengeSuite extends TypeSuite {
     assert(found.left.exists(_.contains(message)), found)
   }
 
-  private val es256AndPs256 = NonEmptyList.either(List(JwsAlgorithm.ES256, JwsAlgorithm.PS256)).toOption
+  private val es256AndPS256 = NonEmptyList.either(List(JwsAlgorithm.ES256, JwsAlgorithm.PS256)).toOption
 
   private def described(error: ErrorCode, description: ErrorDescription): TokenChallenge =
     TokenChallenge(error = Some(error), errorDescription = Some(description))
@@ -47,7 +47,7 @@ class ChallengeSuite extends TypeSuite {
   }
 
   test("DPoP: the examples of RFC 9449 sections 7.1 and 9") {
-    keeps("""DPoP algs="ES256 PS256"""")(Challenge.Dpop(algs = es256AndPs256))
+    keeps("""DPoP algs="ES256 PS256"""")(Challenge.Dpop(algs = es256AndPS256))
     keeps("""DPoP error="use_dpop_nonce", error_description="Resource server requires nonce in DPoP proof"""")(
       Challenge.Dpop(
         described(ErrorCode.UseDpopNonce, ErrorDescription("Resource server requires nonce in DPoP proof"))
@@ -58,14 +58,14 @@ class ChallengeSuite extends TypeSuite {
   test("several challenges in one header: the examples of RFC 9449 section 7.2") {
     assertEquals(
       read("""Bearer, DPoP algs="ES256 PS256""""),
-      Right(List(Challenge.Bearer(), Challenge.Dpop(algs = es256AndPs256)))
+      Right(List(Challenge.Bearer(), Challenge.Dpop(algs = es256AndPS256)))
     )
     assertEquals(
       read("""Bearer error="invalid_token", error_description="Invalid token", DPoP algs="ES256 PS256""""),
       Right(
         List(
           Challenge.Bearer(described(ErrorCode.InvalidToken, ErrorDescription("Invalid token"))),
-          Challenge.Dpop(algs = es256AndPs256)
+          Challenge.Dpop(algs = es256AndPS256)
         )
       )
     )
@@ -76,7 +76,7 @@ class ChallengeSuite extends TypeSuite {
           | DPoP algs="ES256 PS256", error="invalid_request",
           | error_description="Multiple methods used to include access token"""".stripMargin.replace("\n", "")
       ),
-      Right(List(Challenge.Bearer(both), Challenge.Dpop(both, es256AndPs256)))
+      Right(List(Challenge.Bearer(both), Challenge.Dpop(both, es256AndPS256)))
     )
   }
 
