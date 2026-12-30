@@ -61,10 +61,10 @@ jobs:
       - name: Cache scalafmt and sbt jars
         uses: actions/cache@v6
         with:
-          path: |
+          path: &jar-cache-paths |
             ~/.cache/coursier
             ~/.ivy2/cache
-            ~/.sbt
+            ~/.sbt/boot
           key: sbt-lint-${{ runner.os }}-${{ steps.hash-build-files.outputs.build-files-hash }}-${{ hashFiles('.scalafmt.conf') }}
           restore-keys: sbt-lint-${{ runner.os }}-
 
@@ -105,13 +105,11 @@ jobs:
           disk-cache: false
 
       # Jars do not depend on the JDK, so all matrix legs share this entry.
-      - name: Cache dependencies
-        uses: actions/cache@v6
+      - name: Restore dependencies
+        id: restore-dependency-cache
+        uses: actions/cache/restore@v6
         with:
-          path: |
-            ~/.cache/coursier
-            ~/.ivy2/cache
-            ~/.sbt
+          path: *jar-cache-paths
           key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-files-hash }}
           restore-keys: sbt-deps-${{ runner.os }}-
 
@@ -130,6 +128,18 @@ jobs:
       # plain `test` would skip suites that already passed with the same inputs.
       - name: Compile and test
         run: sbt -v "Test/compile; testFull"
+
+      # Only one matrix job publishes the shared dependency cache.
+      - name: Save dependencies
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          matrix.java-distribution == 'temurin' &&
+          matrix.java-version == '21' &&
+          steps.restore-dependency-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: *jar-cache-paths
+          key: ${{ steps.restore-dependency-cache.outputs.cache-primary-key }}
 
       # Pull requests can read main's entries, so only main needs to save them.
       - name: Save build cache
