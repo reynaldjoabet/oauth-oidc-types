@@ -23,7 +23,7 @@ ThisBuild / scalacOptions := Seq(
 lazy val core = (project in file("modules/core"))
   .settings(
     name := "oauth-oidc-types-core",
-    typesSettings
+    sharedDependencySettings
   )
 
 // What clients and authorization servers send each other: requests and responses, registration, the metadata of a
@@ -32,7 +32,7 @@ lazy val protocol = (project in file("modules/protocol"))
   .dependsOn(core % "compile->compile;test->test")
   .settings(
     name := "oauth-oidc-types-protocol",
-    typesSettings
+    sharedDependencySettings
   )
 
 // Only runs the tasks of the two modules together. It has no code, so it is not published.

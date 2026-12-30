@@ -19,7 +19,7 @@ object Dependencies {
   lazy val munit = "org.scalameta" %% "munit" % Version.munit
 
   /** The libraries that every module with types uses. */
-  lazy val typesSettings: Seq[Setting[?]] = Seq(
+  lazy val sharedDependencySettings: Seq[Setting[?]] = Seq(
     Keys.libraryDependencies ++= Seq(
       iron,
       ironJsoniter,
