@@ -15,7 +15,11 @@ final case class SignedBackchannelAuthenticationRequest(request: SignedJwt) deri
 object SignedBackchannelAuthenticationRequest {
   given FormCodec[SignedBackchannelAuthenticationRequest] =
     FormCodec.derived[SignedBackchannelAuthenticationRequest].checked { parameters =>
-      val outside = summon[FormCodec[BackchannelAuthenticationRequest]].names.filter(parameters.contains)
-      Either.cond(outside.isEmpty, (), s"Should only be in the request: ${outside.toList.sorted.mkString(", ")}")
+      val parametersOutsideJwt = summon[FormCodec[BackchannelAuthenticationRequest]].names.filter(parameters.contains)
+      Either.cond(
+        parametersOutsideJwt.isEmpty,
+        (),
+        s"Should only be in the request: ${parametersOutsideJwt.toList.sorted.mkString(", ")}"
+      )
     }
 }

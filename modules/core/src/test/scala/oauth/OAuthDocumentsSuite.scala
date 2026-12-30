@@ -94,11 +94,11 @@ class OAuthDocumentsSuite extends TypeSuite {
   }
 
   test("a missing list is not an empty one") {
-    val none  = JsonDocument.read[ProtectedResourceMetadata]("""{"resource":"https://api.example"}""")
-    val empty = JsonDocument.read[ProtectedResourceMetadata](
+    val metadataWithoutMethods = JsonDocument.read[ProtectedResourceMetadata]("""{"resource":"https://api.example"}""")
+    val empty                  = JsonDocument.read[ProtectedResourceMetadata](
       """{"resource":"https://api.example","bearer_methods_supported":[]}"""
     )
-    assertEquals(none.map(_.bearerMethodsSupported), Right(None))
+    assertEquals(metadataWithoutMethods.map(_.bearerMethodsSupported), Right(None))
     assertEquals(empty.map(_.bearerMethodsSupported), Right(Some(Nil)))
     assert(empty.map(JsonDocument.write).exists(_.contains("bearer_methods_supported")))
   }
@@ -175,8 +175,8 @@ class OAuthDocumentsSuite extends TypeSuite {
     val own = JsonDocument.read[AuthorizationDetail]("""{"type":"t","actions":"read","amount":1}""")
     assert(own.exists(_.fields.isLeft), own)
     assertEquals(own.map(JsonDocument.write), Right("""{"type":"t","actions":"read","amount":1}"""))
-    val none = JsonDocument.read[AuthorizationDetail]("""{"type":"t","amount":1}""")
-    assertEquals(none.flatMap(_.fields), Right(AuthorizationDetailFields()))
+    val detailWithoutStandardFields = JsonDocument.read[AuthorizationDetail]("""{"type":"t","amount":1}""")
+    assertEquals(detailWithoutStandardFields.flatMap(_.fields), Right(AuthorizationDetailFields()))
   }
 
   test("JsonValue keeps any JSON value, and nothing else") {

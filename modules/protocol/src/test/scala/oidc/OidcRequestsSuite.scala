@@ -28,11 +28,11 @@ class OidcRequestsSuite extends TypeSuite {
   }
 
   test("OpenIdAuthenticationRequest: what is refused") {
-    val start = "client_id=x&response_type=code"
+    val baseRequest = "client_id=x&response_type=code"
     refusesForm[OpenIdAuthenticationRequest]("response_type=code&nonce=a", "client_id: Is missing")
-    refusesForm[OpenIdAuthenticationRequest](s"$start&nonce=a&nonce=b", "nonce: ")
-    refusesForm[OpenIdAuthenticationRequest](s"$start&claims=a", "claims: ")
-    refusesForm[OpenIdAuthenticationRequest](s"$start&request=a.b.c", "IndirectAuthorizationRequest")
+    refusesForm[OpenIdAuthenticationRequest](s"$baseRequest&nonce=a&nonce=b", "nonce: ")
+    refusesForm[OpenIdAuthenticationRequest](s"$baseRequest&claims=a", "claims: ")
+    refusesForm[OpenIdAuthenticationRequest](s"$baseRequest&request=a.b.c", "IndirectAuthorizationRequest")
   }
 
   test("authorization responses: the examples of Core and JARM") {
@@ -87,13 +87,13 @@ class OidcRequestsSuite extends TypeSuite {
 
   test("the grant types outside of TokenRequest are read from its Other") {
     val ciba = "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&auth_req_id=1c266114-a1be-4252-8ad1-04986c5b9ac1"
-    val code = """grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code
+    val preAuthorizedCodeForm = """grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code
       &pre-authorized_code=SplxlOBeZQQYbYS6WxSbIA&tx_code=493536"""
     keepsForm[CibaTokenRequest](ciba)
-    keepsForm[PreAuthorizedCodeTokenRequest](code)
-    FormDocument.read[TokenRequest](parameters(code)) match {
-      case Right(TokenRequest.Other(GrantType.PreAuthorizedCode, sent)) =>
-        assert(FormDocument.read[PreAuthorizedCodeTokenRequest](sent).isRight)
+    keepsForm[PreAuthorizedCodeTokenRequest](preAuthorizedCodeForm)
+    FormDocument.read[TokenRequest](parameters(preAuthorizedCodeForm)) match {
+      case Right(TokenRequest.Other(GrantType.PreAuthorizedCode, grantParameters)) =>
+        assert(FormDocument.read[PreAuthorizedCodeTokenRequest](grantParameters).isRight)
       case other => fail(other.toString)
     }
     refusesForm[CibaTokenRequest]("grant_type=password&auth_req_id=a", "grant_type: Should be urn:openid")
@@ -105,32 +105,34 @@ class OidcRequestsSuite extends TypeSuite {
   }
 
   test("what CIBA sends to the client (sections 10.2, 10.3.1 and 12)") {
-    val id = """"auth_req_id": "1c266114-a1be-4252-8ad1-04986c5b9ac1""""
-    keepsEverything[PingCallback](s"{$id}")
+    val authRequestIdMember = """"auth_req_id": "1c266114-a1be-4252-8ad1-04986c5b9ac1""""
+    keepsEverything[PingCallback](s"{$authRequestIdMember}")
     keepsEverything[PushCallback](
-      s"""{$id, "access_token": "G5kXH2wHvUra0sHlDy1iTkDJgsgUO1bN", "token_type": "Bearer",
+      s"""{$authRequestIdMember, "access_token": "G5kXH2wHvUra0sHlDy1iTkDJgsgUO1bN", "token_type": "Bearer",
          | "refresh_token": "4bwc0ESC_IAhflf-ACC_vjD_ltc11ne-8gFPfA2Kx16", "expires_in": 120,
          | "id_token": "eyJ.eyJ.sig"}""".stripMargin
     )
-    keepsEverything[PushErrorCallback](s"""{"error": "expired_token", "error_description": "Too late", $id}""")
-    refuses[PushCallback](s"""{$id, "access_token": "a", "token_type": "Bearer"}""", "id_token")
+    keepsEverything[PushErrorCallback](
+      s"""{"error": "expired_token", "error_description": "Too late", $authRequestIdMember}"""
+    )
+    refuses[PushCallback](s"""{$authRequestIdMember, "access_token": "a", "token_type": "Bearer"}""", "id_token")
   }
 
   test("the requests of a federation (OpenID Federation section 8)") {
-    val mark = "trust_mark_type=https%3A%2F%2Fwww.spid.gov.it%2Fcertification%2Frp"
+    val trustMarkTypeParameter = "trust_mark_type=https%3A%2F%2Fwww.spid.gov.it%2Fcertification%2Frp"
     keepsForm[SubordinateStatementRequest]("sub=https%3A%2F%2Fsunet%2Ese")
     keepsForm[SubordinateListRequest]("")
     keepsForm[SubordinateListRequest](
-      s"entity_type=openid_provider&entity_type=openid_relying_party&trust_marked=true&intermediate=false&$mark"
+      s"entity_type=openid_provider&entity_type=openid_relying_party&trust_marked=true&intermediate=false&$trustMarkTypeParameter"
     )
     refusesForm[SubordinateListRequest]("intermediate=yes", "intermediate: ")
     keepsForm[ResolveRequest]("""sub=https%3A%2F%2Fop.example.it%2Fspid&entity_type=openid_provider
       &trust_anchor=https%3A%2F%2Fswamid.se""")
     refusesForm[ResolveRequest]("sub=https%3A%2F%2Fop.example.it", "trust_anchor: Is missing")
     keepsForm[TrustMarkStatusRequest]("trust_mark=eyJ0eXAi.a.b")
-    keepsForm[TrustMarkedListRequest](mark)
-    keepsForm[TrustMarkRequest](s"$mark&sub=https%3A%2F%2Frp.example.it%2Fspid")
-    refusesForm[TrustMarkRequest](mark, "sub: Is missing")
+    keepsForm[TrustMarkedListRequest](trustMarkTypeParameter)
+    keepsForm[TrustMarkRequest](s"$trustMarkTypeParameter&sub=https%3A%2F%2Frp.example.it%2Fspid")
+    refusesForm[TrustMarkRequest](trustMarkTypeParameter, "sub: Is missing")
     assertEquals(
       JsonDocument.read[List[EntityId]]("""["https://ntnu.andreas.labs.uninett.no"]"""),
       Right(List(EntityId("https://ntnu.andreas.labs.uninett.no")))

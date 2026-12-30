@@ -128,8 +128,8 @@ object TokenRequest {
     */
   def grant[A](grantType: GrantType, others: FormCodec[A]): FormCodec[A] =
     FormCodec(others.names + ParameterName.GrantType) { parameters =>
-      grantTypeOf(parameters).flatMap { found =>
-        if (found == grantType) others.read(parameters) else Left(s"grant_type: Should be $grantType")
+      grantTypeOf(parameters).flatMap { submittedGrantType =>
+        if (submittedGrantType == grantType) others.read(parameters) else Left(s"grant_type: Should be $grantType")
       }
     }(request => FormParameters((ParameterName.GrantType: String) -> grantType).and(others.write(request)))
 
@@ -137,7 +137,7 @@ object TokenRequest {
     parameters.read[GrantType](ParameterName.GrantType).flatMap(_.toRight("grant_type: Is missing"))
 
   given FormCodec[TokenRequest] = {
-    val byType: Map[GrantType, FormCodec[? <: TokenRequest]] = Map(
+    val codecsByGrantType: Map[GrantType, FormCodec[? <: TokenRequest]] = Map(
       GrantType.AuthorizationCode -> authorizationCode,
       GrantType.RefreshToken      -> refreshToken,
       GrantType.ClientCredentials -> clientCredentials,
@@ -147,9 +147,9 @@ object TokenRequest {
       GrantType.TokenExchange     -> tokenExchange,
       GrantType.UmaTicket         -> umaTicket
     )
-    FormCodec[TokenRequest](byType.values.flatMap(_.names).toSet) { parameters =>
+    FormCodec[TokenRequest](codecsByGrantType.values.flatMap(_.names).toSet) { parameters =>
       grantTypeOf(parameters).flatMap { grantType =>
-        byType.get(grantType).fold(Right(Other(grantType, parameters)))(_.read(parameters))
+        codecsByGrantType.get(grantType).fold(Right(Other(grantType, parameters)))(_.read(parameters))
       }
     } {
       case request: AuthorizationCode => authorizationCode.write(request)

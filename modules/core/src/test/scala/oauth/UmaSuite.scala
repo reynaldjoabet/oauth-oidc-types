@@ -61,11 +61,11 @@ class UmaSuite extends TypeSuite {
   }
 
   test("the permissions of an introspection response (Federated Authorization section 5.1.1)") {
-    val permission = """{"resource_id":"112210f47de98100","resource_scopes":["view"],"exp":1419356238}"""
-    val found      = JsonDocument
+    val permission         = """{"resource_id":"112210f47de98100","resource_scopes":["view"],"exp":1419356238}"""
+    val decodedPermissions = JsonDocument
       .read[IntrospectionResponse](s"""{"active":true,"permissions":[$permission]}""")
       .map(_.permissions.toList.flatten.map(_.json))
-    assertEquals(found, Right(List(permission)))
+    assertEquals(decodedPermissions, Right(List(permission)))
     keepsEverything[GrantedPermission](permission)
   }
 }

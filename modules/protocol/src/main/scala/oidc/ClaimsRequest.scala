@@ -53,14 +53,14 @@ object ClaimsRequest {
     JsonDocument.readNested[A](value.json.getBytes(UTF_8))
 
   private def split(members: Option[Map[ClaimName, JsonValue]]): Either[String, (Claims, Verified)] = {
-    val all    = members.getOrElse(Map.empty)
-    val others = all.removed(ClaimName.VerifiedClaims)
+    val claimMembers         = members.getOrElse(Map.empty)
+    val ordinaryClaimMembers = claimMembers.removed(ClaimName.VerifiedClaims)
     for {
-      claims <- others.foldLeft[Either[String, Map[ClaimName, ClaimRequest]]](Right(Map.empty)) {
-        case (found, (name, value)) =>
-          for { claims <- found; request <- read[ClaimRequest](value) } yield claims.updated(name, request)
+      claims <- ordinaryClaimMembers.foldLeft[Either[String, Map[ClaimName, ClaimRequest]]](Right(Map.empty)) {
+        case (decodedSoFar, (name, value)) =>
+          for { claims <- decodedSoFar; request <- read[ClaimRequest](value) } yield claims.updated(name, request)
       }
-      verified <- all.get(ClaimName.VerifiedClaims) match {
+      verified <- claimMembers.get(ClaimName.VerifiedClaims) match {
         case Some(value) => read[NonEmptyList[VerifiedClaimsRequest]](value).map(Some(_))
         case None        => Right(None)
       }

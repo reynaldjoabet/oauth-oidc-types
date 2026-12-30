@@ -197,13 +197,19 @@ class OAuthValuesSuite extends TypeSuite {
 
   test("every registered algorithm uses a shared secret or a public key, and not both") {
     val signing = RegisteredValues.SigningAlgorithms.flatMap(JwsAlgorithm.either(_).toOption)
-    assertEquals(signing.filter(a => a.usesSharedSecret == a.usesPublicKey), Set(JwsAlgorithm.NoSignature))
+    assertEquals(
+      signing.filter(algorithm => algorithm.usesSharedSecret == algorithm.usesPublicKey),
+      Set(JwsAlgorithm.NoSignature)
+    )
     assertEquals(signing.filter(_.usesSharedSecret), Set(JwsAlgorithm.HS256, JwsAlgorithm.HS384, JwsAlgorithm.HS512))
     assert(!JwsAlgorithm.NoSignature.usesPublicKey && !JwsAlgorithm("x").usesPublicKey)
 
     val encryption = RegisteredValues.KeyEncryptionAlgorithms.flatMap(JweAlgorithm.either(_).toOption)
-    assertEquals(encryption.filter(a => a.usesSharedSecret == a.usesPublicKey), Set.empty[JweAlgorithm])
-    val asymmetric = encryption.filter(_.usesPublicKey).map(a => a: String)
+    assertEquals(
+      encryption.filter(algorithm => algorithm.usesSharedSecret == algorithm.usesPublicKey),
+      Set.empty[JweAlgorithm]
+    )
+    val asymmetric = encryption.filter(_.usesPublicKey).map(algorithm => algorithm: String)
     assert(asymmetric.forall(name => List("RSA", "ECDH", "HPKE").exists(name.startsWith)), asymmetric)
   }
 }

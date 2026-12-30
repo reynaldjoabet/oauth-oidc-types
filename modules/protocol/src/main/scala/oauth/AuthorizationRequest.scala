@@ -57,7 +57,11 @@ final case class AuthorizationRequest(
 
 object AuthorizationRequest {
   given FormCodec[AuthorizationRequest] = FormCodec.derived[AuthorizationRequest].checked { parameters =>
-    val indirect = parameters.contains(ParameterName.Request) || parameters.contains(ParameterName.RequestUri)
-    Either.cond(!indirect, (), "Should be read as an IndirectAuthorizationRequest: it has a request or request_uri")
+    val hasRequestOrUri = parameters.contains(ParameterName.Request) || parameters.contains(ParameterName.RequestUri)
+    Either.cond(
+      !hasRequestOrUri,
+      (),
+      "Should be read as an IndirectAuthorizationRequest: it has a request or request_uri"
+    )
   }
 }

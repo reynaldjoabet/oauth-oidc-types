@@ -44,7 +44,11 @@ final case class BackchannelAuthenticationRequest(
 object BackchannelAuthenticationRequest {
   given FormCodec[BackchannelAuthenticationRequest] =
     FormCodec.derived[BackchannelAuthenticationRequest].checked { parameters =>
-      val signed = parameters.contains(ParameterName.Request)
-      Either.cond(!signed, (), "Should be read as a SignedBackchannelAuthenticationRequest: it has a request")
+      val hasRequestParameter = parameters.contains(ParameterName.Request)
+      Either.cond(
+        !hasRequestParameter,
+        (),
+        "Should be read as a SignedBackchannelAuthenticationRequest: it has a request"
+      )
     }
 }

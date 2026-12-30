@@ -15,8 +15,8 @@ class ChallengeSuite extends TypeSuite {
   }
 
   private def refuses(header: String, message: String)(using munit.Location): Unit = {
-    val found = read(header)
-    assert(found.left.exists(_.contains(message)), found)
+    val parseResult = read(header)
+    assert(parseResult.left.exists(_.contains(message)), parseResult)
   }
 
   private val es256AndPS256 = NonEmptyList.either(List(JwsAlgorithm.ES256, JwsAlgorithm.PS256)).toOption
@@ -85,12 +85,12 @@ class ChallengeSuite extends TypeSuite {
       ErrorCode.InsufficientUserAuthentication,
       ErrorDescription("More recent authentication is required")
     )
-    val start = """Bearer error="insufficient_user_authentication",
+    val challengePrefix = """Bearer error="insufficient_user_authentication",
                   | error_description="More recent authentication is required"""".stripMargin.replace("\n", "")
-    keeps(s"""$start, max_age="5"""")(Challenge.Bearer(needed.copy(maxAge = Some(Seconds(5)))))
-    keeps(s"""$start, max_age=5""")(Challenge.Bearer(needed.copy(maxAge = Some(Seconds(5)))))
+    keeps(s"""$challengePrefix, max_age="5"""")(Challenge.Bearer(needed.copy(maxAge = Some(Seconds(5)))))
+    keeps(s"""$challengePrefix, max_age=5""")(Challenge.Bearer(needed.copy(maxAge = Some(Seconds(5)))))
     // The order says which one is preferred
-    keeps(s"""$start, acr_values="phrh myACR"""")(
+    keeps(s"""$challengePrefix, acr_values="phrh myACR"""")(
       Challenge.Bearer(needed.copy(acrValues = NonEmptyList.either(List(Acr("phrh"), Acr("myACR"))).toOption))
     )
     keeps("""Bearer resource_metadata="https://resource.example.com/.well-known/oauth-protected-resource"""")(

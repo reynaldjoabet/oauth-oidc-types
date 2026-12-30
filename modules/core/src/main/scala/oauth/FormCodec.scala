@@ -60,22 +60,22 @@ object FormCodec {
       build: List[Any] => A,
       renamed: Map[String, String]
   ): FormCodec[A] = {
-    val named   = labels.map(label => renamed.getOrElse(label, snakeCase(label))).zip(fields)
-    val names   = named.flatMap((name, field) => field.names(name))
-    val twice   = names.diff(names.distinct).distinct
-    val unknown = renamed.keySet -- labels
-    require(twice.isEmpty, s"More than one field is sent as ${twice.mkString(", ")}")
+    val namedFields    = labels.map(label => renamed.getOrElse(label, snakeCase(label))).zip(fields)
+    val parameterNames = namedFields.flatMap((name, field) => field.names(name))
+    val duplicateNames = parameterNames.diff(parameterNames.distinct).distinct
+    val unknown        = renamed.keySet -- labels
+    require(duplicateNames.isEmpty, s"More than one field is sent as ${duplicateNames.mkString(", ")}")
     require(unknown.isEmpty, s"Renamed, but not a field: ${unknown.mkString(", ")}")
 
-    FormCodec(names.toSet) { parameters =>
-      named
+    FormCodec(parameterNames.toSet) { parameters =>
+      namedFields
         .foldRight[Either[String, List[Any]]](Right(Nil)) { case ((name, field), values) =>
           for { value <- field.read(name, parameters); rest <- values } yield value :: rest
         }
         .map(build)
     } { document =>
       val values = document.asInstanceOf[Product].productIterator.toList
-      FormParameters(named.zip(values).flatMap { case ((name, field), value) => field.write(name, value) }*)
+      FormParameters(namedFields.zip(values).flatMap { case ((name, field), value) => field.write(name, value) }*)
     }
   }
 

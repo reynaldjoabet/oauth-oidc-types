@@ -36,8 +36,11 @@ class FormsSuite extends TypeSuite {
   }
 
   test("FormDocument: an error does not repeat the value") {
-    val found = FormDocument.read[IntrospectionRequest]("token=secr%C3%A9t&token_type_hint=x")
-    assert(found.left.exists(message => message.startsWith("token: ") && !message.contains("secr")), found)
+    val decodeResult = FormDocument.read[IntrospectionRequest]("token=secr%C3%A9t&token_type_hint=x")
+    assert(
+      decodeResult.left.exists(message => message.startsWith("token: ") && !message.contains("secr")),
+      decodeResult
+    )
   }
 
   test("ClientAuthentication: the examples of RFC 6749 section 2.3.1 and RFC 7521 section 4.2") {

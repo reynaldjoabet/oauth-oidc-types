@@ -92,15 +92,15 @@ object WwwAuthenticate {
               case Right((after, more)) => challenges(after, more)
             }
           case Right(scheme) =>
-            val added = Raw(scheme, Nil, None) :: found
-            if (isEndOfItem(next)) challenges(next, added)
+            val challengesWithScheme = Raw(scheme, Nil, None) :: found
+            if (isEndOfItem(next)) challenges(next, challengesWithScheme)
             else if (next == end) Left(s"$scheme: Should be followed by a space")
             else {
               val endOfToken68 = skip(skip(next, isToken68Char), _ == '=')
               if (endOfToken68 > next && !at(next, '=') && isEndOfItem(skip(endOfToken68, isSpace)))
                 challenges(endOfToken68, Raw(scheme, Nil, Some(text.substring(next, endOfToken68))) :: found)
               else
-                parameter(next, added) match {
+                parameter(next, challengesWithScheme) match {
                   case Left(message)        => Left(message)
                   case Right((after, more)) => challenges(after, more)
                 }
@@ -111,13 +111,13 @@ object WwwAuthenticate {
 
     /** Adds the parameter that starts here to the last challenge. */
     private def parameter(start: Int, found: List[Raw]): Either[String, (Int, List[Raw])] = {
-      val endOfName = skip(start, isTokenChar)
-      val name      = text.substring(start, endOfName).toLowerCase(java.util.Locale.ROOT)
-      val equal     = skip(endOfName, isSpace)
-      if (name.isEmpty || !at(equal, '=')) Left("Should have parameters of the form name=value")
+      val endOfName   = skip(start, isTokenChar)
+      val name        = text.substring(start, endOfName).toLowerCase(java.util.Locale.ROOT)
+      val equalsIndex = skip(endOfName, isSpace)
+      if (name.isEmpty || !at(equalsIndex, '=')) Left("Should have parameters of the form name=value")
       else
         for {
-          read <- value(name, skip(equal + 1, isSpace))
+          read <- value(name, skip(equalsIndex + 1, isSpace))
           (text, after) = read
           _ <- Either.cond(isEndOfItem(skip(after, isSpace)), (), s"$name: Should be followed by a comma")
         } yield (

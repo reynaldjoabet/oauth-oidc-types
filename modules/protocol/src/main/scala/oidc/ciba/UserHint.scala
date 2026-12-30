@@ -24,9 +24,9 @@ object UserHint {
   private val byLoginHintToken: FormCodec[ByLoginHintToken] = FormCodec.derived
 
   given FormCodec[UserHint] = {
-    val all: List[FormCodec[? <: UserHint]] = List(byLoginHint, byIdToken, byLoginHintToken)
-    FormCodec[UserHint](all.flatMap(_.names).toSet) { parameters =>
-      all.filter(_.names.exists(parameters.contains)) match {
+    val hintCodecs: List[FormCodec[? <: UserHint]] = List(byLoginHint, byIdToken, byLoginHintToken)
+    FormCodec[UserHint](hintCodecs.flatMap(_.names).toSet) { parameters =>
+      hintCodecs.filter(_.names.exists(parameters.contains)) match {
         case only :: Nil => only.read(parameters)
         case _           => Left("Should have exactly one of login_hint, id_token_hint and login_hint_token")
       }

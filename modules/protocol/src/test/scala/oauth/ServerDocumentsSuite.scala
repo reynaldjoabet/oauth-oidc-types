@@ -36,14 +36,14 @@ class ServerDocumentsSuite extends TypeSuite {
   }
 
   test("a refused document is not quoted, and a read one hides its tokens") {
-    val bad = JsonDocument.read[TokenResponse]("""{"access_token":"s3cr3t\n","token_type":"bearer"}""")
-    assert(bad.isLeft && !bad.toString.contains("s3cr3t"), bad)
-    val good =
+    val invalidTokenResponse = JsonDocument.read[TokenResponse]("""{"access_token":"s3cr3t\n","token_type":"bearer"}""")
+    assert(invalidTokenResponse.isLeft && !invalidTokenResponse.toString.contains("s3cr3t"), invalidTokenResponse)
+    val validTokenResponse =
       JsonDocument.read[TokenResponse](
         """{"access_token":"s3cr3t","token_type":"bearer","refresh_token":"s3cr3t","pct":"s3cr3t"}"""
       )
-    assert(good.isRight && !good.toString.contains("s3cr3t"), good)
-    assert(!munitPrint(good).contains("s3cr3t"))
+    assert(validTokenResponse.isRight && !validTokenResponse.toString.contains("s3cr3t"), validTokenResponse)
+    assert(!munitPrint(validTokenResponse).contains("s3cr3t"))
   }
 
   test("device login and pushed requests, with the examples of their RFCs") {

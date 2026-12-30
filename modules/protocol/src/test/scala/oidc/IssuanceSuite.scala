@@ -15,12 +15,13 @@ class IssuanceSuite extends TypeSuite {
   }
 
   test("CredentialOffer: the examples of section 4.1") {
-    val start = """"credential_issuer": "https://credential-issuer.example.com", "credential_configuration_ids": """
+    val offerPrefix =
+      """"credential_issuer": "https://credential-issuer.example.com", "credential_configuration_ids": """
     val code  = """"pre-authorized_code": "oaKazRN8I0IbtZ0C7JuMn5""""
     val grant = "urn:ietf:params:oauth:grant-type:pre-authorized_code"
     keepsEverything[CredentialOffer](
       s"""|{
-          |  $start ["UniversityDegreeCredential", "org.iso.18013.5.1.mDL"],
+          |  $offerPrefix ["UniversityDegreeCredential", "org.iso.18013.5.1.mDL"],
           |  "grants": {
           |    "authorization_code": {
           |      "issuer_state": "eyJhbGciOiJSU0Et...FYUaBy",
@@ -35,12 +36,12 @@ class IssuanceSuite extends TypeSuite {
           |}""".stripMargin
     )
     // An empty tx_code still means that a code is needed, so it must not get lost
-    val empty = s"""{$start ["a"], "grants": {"$grant": {$code, "tx_code": {}}}}"""
+    val empty = s"""{$offerPrefix ["a"], "grants": {"$grant": {$code, "tx_code": {}}}}"""
     keepsEverything[CredentialOffer](empty)
     val txCode = JsonDocument.read[CredentialOffer](empty).map(_.grants.flatMap(_.preAuthorizedCode).flatMap(_.txCode))
     assertEquals(txCode, Right(Some(TransactionCode())))
-    refuses[CredentialOffer](s"""{$start []}""", "at least one item")
-    refuses[CredentialOffer](s"""{$start ["a"], "grants": {"$grant": {}}}""", "pre-authorized_code")
+    refuses[CredentialOffer](s"""{$offerPrefix []}""", "at least one item")
+    refuses[CredentialOffer](s"""{$offerPrefix ["a"], "grants": {"$grant": {}}}""", "pre-authorized_code")
   }
 
   test("Oid4vcAuthorizationDetail: an entry of authorization_details, in the request and in the token response") {

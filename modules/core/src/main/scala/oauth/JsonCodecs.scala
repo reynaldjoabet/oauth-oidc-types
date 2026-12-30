@@ -61,22 +61,24 @@ object JsonCodecs {
   }
 
   /** One value, or a list of them. A single one is written without the list. */
-  def oneOrMore[A: JsonValueCodec as one]: JsonValueCodec[NonEmptyList[A]] = new JsonValueCodec[NonEmptyList[A]] {
-    private val several: JsonValueCodec[NonEmptyList[A]] = nonEmptyList[A]
+  def oneOrMore[A: JsonValueCodec as elementCodec]: JsonValueCodec[NonEmptyList[A]] =
+    new JsonValueCodec[NonEmptyList[A]] {
+      private val listCodec: JsonValueCodec[NonEmptyList[A]] = nonEmptyList[A]
 
-    def nullValue: NonEmptyList[A] = several.nullValue
+      def nullValue: NonEmptyList[A] = listCodec.nullValue
 
-    def decodeValue(in: JsonReader, default: NonEmptyList[A]): NonEmptyList[A] = {
-      val isList = in.isNextToken('[')
-      in.rollbackToken()
-      if (isList) several.decodeValue(in, several.nullValue) else NonEmptyList(one.decodeValue(in, one.nullValue))
+      def decodeValue(in: JsonReader, default: NonEmptyList[A]): NonEmptyList[A] = {
+        val isList = in.isNextToken('[')
+        in.rollbackToken()
+        if (isList) listCodec.decodeValue(in, listCodec.nullValue)
+        else NonEmptyList(elementCodec.decodeValue(in, elementCodec.nullValue))
+      }
+
+      def encodeValue(value: NonEmptyList[A], out: JsonWriter): Unit = value match {
+        case only :: Nil => elementCodec.encodeValue(only, out)
+        case _           => listCodec.encodeValue(value, out)
+      }
     }
-
-    def encodeValue(value: NonEmptyList[A], out: JsonWriter): Unit = value match {
-      case only :: Nil => one.encodeValue(only, out)
-      case _           => several.encodeValue(value, out)
-    }
-  }
 
   /** `NumericDate` (RFC 7519 section 2): seconds since 1970. It may have a fraction when read; whole seconds are
     * written.
@@ -85,11 +87,11 @@ object JsonCodecs {
     def nullValue: Instant = null.asInstanceOf[Instant]
 
     def decodeValue(in: JsonReader, default: Instant): Instant = {
-      val seconds = in.readDouble()
-      if (seconds.abs > 253402300799d) in.decodeError("Should be a time before the year 10000")
+      val epochSeconds = in.readDouble()
+      if (epochSeconds.abs > 253402300799d) in.decodeError("Should be a time before the year 10000")
       else {
-        val whole = seconds.floor
-        Instant.ofEpochSecond(whole.toLong, ((seconds - whole) * 1e9).toLong)
+        val wholeSeconds = epochSeconds.floor
+        Instant.ofEpochSecond(wholeSeconds.toLong, ((epochSeconds - wholeSeconds) * 1e9).toLong)
       }
     }
 
@@ -105,16 +107,18 @@ object JsonCodecs {
     def nullValue: C = null.asInstanceOf[C]
 
     def decodeValue(in: JsonReader, default: C): C = {
-      val json = in.readRawValAsBytes()
-      val both =
-        for { a <- JsonDocument.readNested[A](json); b <- JsonDocument.readNested[B](json) } yield join(a, b)
-      both.fold(message => in.decodeError(message), identity)
+      val json         = in.readRawValAsBytes()
+      val mergedResult =
+        for {
+          firstValue <- JsonDocument.readNested[A](json); secondValue <- JsonDocument.readNested[B](json)
+        } yield join(firstValue, secondValue)
+      mergedResult.fold(message => in.decodeError(message), identity)
     }
 
     def encodeValue(value: C, out: JsonWriter): Unit = {
-      val (a, b)  = split(value)
-      val members =
-        List(writeToArrayReentrant(a), writeToArrayReentrant(b))
+      val (firstValue, secondValue) = split(value)
+      val members                   =
+        List(writeToArrayReentrant(firstValue), writeToArrayReentrant(secondValue))
           .map(json => json.slice(1, json.length - 1))
           .filter(_.nonEmpty)
       out.writeRawVal(

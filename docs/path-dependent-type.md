@@ -583,8 +583,8 @@ mistakes are still refused. In the examples here, in [banking](path-dependent-ty
 val known            = Port
 val unknown: Setting = Port
 
-val a: Int = known.read("1")
-val b: Int = unknown.read("1") // does not compile: Found: unknown.Value, Required: Int
+val knownResult: Int = known.read("1")
+val unknownResult: Int = unknown.read("1") // does not compile: Found: unknown.Value, Required: Int
 ```
 
 Leave the type out, or say what `Value` is:
@@ -592,7 +592,7 @@ Leave the type out, or say what `Value` is:
 ```scala
 val precise: Setting { type Value = Int } = Port
 
-val c: Int = precise.read("1")
+val preciseResult: Int = precise.read("1")
 ```
 
 **Two values are two paths, even if they are equal.** The compiler compares the names, not what is in them:

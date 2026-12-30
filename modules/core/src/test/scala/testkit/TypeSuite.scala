@@ -12,8 +12,8 @@ abstract class TypeSuite extends FunSuite {
   protected def rule(name: String, checks: Check*)(accepted: String*)(refused: String*): Unit =
     test(s"$name: accepts what its rule allows and refuses the rest") {
       checks.foreach { check =>
-        accepted.foreach(v => assert(check(v).isRight, s"refused: ${v.take(200)}"))
-        refused.foreach(v => assert(check(v).isLeft, s"accepted: ${v.take(200)}"))
+        accepted.foreach(input => assert(check(input).isRight, s"refused: ${input.take(200)}"))
+        refused.foreach(input => assert(check(input).isLeft, s"accepted: ${input.take(200)}"))
       }
     }
 
@@ -33,8 +33,8 @@ abstract class TypeSuite extends FunSuite {
       def decodeValue(in: JsonReader, default: String): String = in.nextToken() match {
         case '{' =>
           in.rollbackToken()
-          val found = objects.decodeValue(in, Map.empty).toList.sorted
-          found.map((name, value) => s"\"$name\":$value").mkString("{", ",", "}")
+          val sortedMembers = objects.decodeValue(in, Map.empty).toList.sorted
+          sortedMembers.map((name, value) => s"\"$name\":$value").mkString("{", ",", "}")
         case '[' =>
           in.rollbackToken()
           lists.decodeValue(in, Nil).mkString("[", ",", "]")
@@ -60,24 +60,24 @@ abstract class TypeSuite extends FunSuite {
 
   protected def refuses[A: JsonValueCodec](json: String, message: String): Unit =
     JsonDocument.read[A](json) match {
-      case Left(found) => assert(found.contains(message), found)
-      case Right(_)    => fail(s"accepted: $json")
+      case Left(errorMessage) => assert(errorMessage.contains(message), errorMessage)
+      case Right(_)           => fail(s"accepted: $json")
     }
 
   /** Reads a form and writes it again: no parameter may be lost or changed. Their order does not matter. */
   protected def keepsForm[A: FormCodec](form: String)(using munit.Location): Unit = {
-    val sent = parameters(form)
-    FormDocument.read[A](sent) match {
+    val originalParameters = parameters(form)
+    FormDocument.read[A](originalParameters) match {
       case Left(message)   => fail(message)
       case Right(document) =>
-        assertEquals(parameters(FormDocument.write(document)).entries.sorted, sent.entries.sorted)
+        assertEquals(parameters(FormDocument.write(document)).entries.sorted, originalParameters.entries.sorted)
     }
   }
 
   protected def refusesForm[A: FormCodec](form: String, message: String)(using munit.Location): Unit =
     FormDocument.read[A](parameters(form)) match {
-      case Left(found) => assert(found.contains(message), found)
-      case Right(_)    => fail(s"accepted: $form")
+      case Left(errorMessage) => assert(errorMessage.contains(message), errorMessage)
+      case Right(_)           => fail(s"accepted: $form")
     }
 
   /** Line breaks are only there for reading. */

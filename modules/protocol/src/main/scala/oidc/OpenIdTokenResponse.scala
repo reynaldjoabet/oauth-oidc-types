@@ -14,7 +14,7 @@ object OpenIdTokenResponse {
   private given JsonValueCodec[IdTokenOnly] = JsonCodecMaker.make(JsonCodecs.config)
 
   given JsonValueCodec[OpenIdTokenResponse] =
-    JsonCodecs.merged[TokenResponse, IdTokenOnly, OpenIdTokenResponse]((response, added) =>
-      OpenIdTokenResponse(response, added.idToken)
+    JsonCodecs.merged[TokenResponse, IdTokenOnly, OpenIdTokenResponse]((response, idTokenFields) =>
+      OpenIdTokenResponse(response, idTokenFields.idToken)
     )(response => (response.oauthResponse, IdTokenOnly(response.idToken)))
 }

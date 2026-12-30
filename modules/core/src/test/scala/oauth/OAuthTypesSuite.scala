@@ -84,8 +84,8 @@ class OAuthTypesSuite extends TypeSuite {
   }
 
   test("types with the same rule cannot be mixed up") {
-    assert(compileErrors("val s: State = ClientId(\"a\")").nonEmpty)
-    assert(compileErrors("val c: ClientId = \"a\"").nonEmpty)
+    assert(compileErrors("val state: State = ClientId(\"a\")").nonEmpty)
+    assert(compileErrors("val clientId: ClientId = \"a\"").nonEmpty)
   }
 
   test("credentials do not print their value") {

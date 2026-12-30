@@ -157,13 +157,13 @@ class OAuthRequestsSuite extends TypeSuite {
   }
 
   test("the example of the README") {
-    val answer = read("grant_type=authorization_code") match {
+    val errorMessage = read("grant_type=authorization_code") match {
       case Right(TokenRequest.AuthorizationCode(_, _, _, _, _)) => "code"
       case Right(TokenRequest.Other(grantType, _))              => grantType
       case Right(_)                                             => "another"
       case Left(message)                                        => message
     }
-    assertEquals(answer, "code: Is missing")
+    assertEquals(errorMessage, "code: Is missing")
     assertEquals(
       FormDocument.write(TokenRequest.ClientCredentials(), ClientAuthentication.ClientIdOnly(ClientId("s6BhdRkqt3"))),
       "grant_type=client_credentials&client_id=s6BhdRkqt3"

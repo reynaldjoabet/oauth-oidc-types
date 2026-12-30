@@ -37,10 +37,11 @@ object CredentialRequest {
     }
     credential.map(CredentialRequest(_, found.proofs, found.credentialResponseEncryption))
   } { request =>
-    val others = Members(proofs = request.proofs, credentialResponseEncryption = request.credentialResponseEncryption)
+    val commonMembers =
+      Members(proofs = request.proofs, credentialResponseEncryption = request.credentialResponseEncryption)
     request.credential match {
-      case RequestedCredential.Identifier(id)    => others.copy(credentialIdentifier = Some(id))
-      case RequestedCredential.Configuration(id) => others.copy(credentialConfigurationId = Some(id))
+      case RequestedCredential.Identifier(id)    => commonMembers.copy(credentialIdentifier = Some(id))
+      case RequestedCredential.Configuration(id) => commonMembers.copy(credentialConfigurationId = Some(id))
     }
   }
 }

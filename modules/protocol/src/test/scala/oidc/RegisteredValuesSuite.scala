@@ -22,9 +22,9 @@ class RegisteredValuesSuite extends FunSuite {
 
   private def registered(name: String, companions: AnyRef*)(values: Set[String])(notRegistered: String*): Unit =
     test(s"$name has every registered value") {
-      val found = constants(companions*)
-      assertEquals(values -- found, Set.empty[String], "missing")
-      assertEquals(found -- values, notRegistered.toSet, "not registered")
+      val declaredConstants = constants(companions*)
+      assertEquals(values -- declaredConstants, Set.empty[String], "missing")
+      assertEquals(declaredConstants -- values, notRegistered.toSet, "not registered")
     }
 
   registered("ErrorCode", ErrorCode, OidcErrorCode)(RegisteredValues.ErrorCodes)(
@@ -124,7 +124,7 @@ class RegisteredValuesSuite extends FunSuite {
 
   test("ResponseType has every registered value") {
     import ResponseType.*
-    val all = Set(
+    val expectedResponseTypes = Set(
       Code,
       Token,
       IdToken,
@@ -136,6 +136,6 @@ class RegisteredValuesSuite extends FunSuite {
       VpToken,
       VpTokenIdToken
     )
-    assertEquals(all, RegisteredValues.ResponseTypes.flatMap(ResponseType.either(_).toOption))
+    assertEquals(expectedResponseTypes, RegisteredValues.ResponseTypes.flatMap(ResponseType.either(_).toOption))
   }
 }
