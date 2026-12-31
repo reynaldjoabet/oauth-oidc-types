@@ -17,11 +17,8 @@ object CompiledMatch {
   private val patterns: ConcurrentHashMap[String, Pattern] = ConcurrentHashMap()
 
   /** Called by the code that the check of a value becomes. To check a text yourself, use the type that has the rule. */
-  def matches(value: String, regex: String): Boolean = {
-    val cached  = patterns.get(regex)
-    val pattern = if (cached ne null) cached else patterns.computeIfAbsent(regex, Pattern.compile)
-    pattern.matcher(value).matches
-  }
+  def matches(value: String, regex: String): Boolean =
+    patterns.computeIfAbsent(regex, Pattern.compile).matcher(value).matches
 
   inline given [V <: String] => Constraint[String, CompiledMatch[V]] {
 

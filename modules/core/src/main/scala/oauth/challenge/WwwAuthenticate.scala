@@ -17,7 +17,7 @@ object WwwAuthenticate {
   def read(header: String): Either[String, List[Challenge]] =
     for {
       raw        <- Parser(header).challenges(0, Nil)
-      challenges <- all(raw)(challenge)
+      challenges <- traverseEither(raw)(challenge)
     } yield challenges
 
   /** The value of a header with this challenge. For several challenges, send one header for each: some clients cannot
@@ -37,11 +37,10 @@ object WwwAuthenticate {
   }
 
   private def render(scheme: AuthScheme, parameters: List[(String, String)]): Either[String, String] = {
-    val lowerNames = parameters.map((name, _) => name.toLowerCase(Locale.ROOT))
-    lowerNames.diff(lowerNames.distinct).headOption match {
+    duplicateName(parameters) match {
       case Some(duplicate) => Left(s"$duplicate: Should not be there more than once")
       case None            =>
-        all(parameters) { (name, value) =>
+        traverseEither(parameters) { (name, value) =>
           if (!name.forall(isTokenChar) || name.isEmpty) Left("The name of a parameter should be a token")
           else if (!value.forall(char => char >= ' ' && char <= '~')) Left(s"$name: Should be printable ASCII")
           else Right(s"$name=\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
@@ -49,28 +48,19 @@ object WwwAuthenticate {
     }
   }
 
-  private def all[A, B](items: List[A])(f: A => Either[String, B]): Either[String, List[B]] = {
-    @tailrec
-    def loop(remaining: List[A], done: List[B]): Either[String, List[B]] = remaining match {
-      case Nil          => Right(done.reverse)
-      case head :: tail =>
-        f(head) match {
-          case Right(value)  => loop(tail, value :: done)
-          case Left(message) => Left(message)
-        }
-    }
-    loop(items, Nil)
+  private def duplicateName(parameters: List[(String, String)]): Option[String] = {
+    val seen = scala.collection.mutable.HashSet.empty[String]
+    parameters.iterator.map((name, _) => name.toLowerCase(Locale.ROOT)).find(name => !seen.add(name))
   }
 
   /** A challenge whose values are not checked yet. The parameters are in reverse order, with names in lower case. */
   final private case class Raw(scheme: AuthScheme, parameters: List[(String, String)], token68: Option[String])
 
   private def challenge(raw: Raw): Either[String, Challenge] = {
-    val names                                                      = raw.parameters.map((name, _) => name)
     def as[A <: Challenge](codec: FormCodec[A]): Either[String, A] =
       if (raw.token68.isDefined) Left(s"${raw.scheme}: Should have parameters")
       else codec.read(FormParameters(raw.parameters.reverse*))
-    names.diff(names.distinct).headOption match {
+    duplicateName(raw.parameters) match {
       case Some(name)                                   => Left(s"$name: Should not be there more than once")
       case None if raw.scheme.sameAs(AuthScheme.Bearer) => as(Challenge.bearer)
       case None if raw.scheme.sameAs(AuthScheme.DPoP)   => as(Challenge.dpop)

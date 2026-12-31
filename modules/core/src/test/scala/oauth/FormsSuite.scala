@@ -14,6 +14,16 @@ class FormsSuite extends TypeSuite {
     assert(FormParameters.either("a=%").isLeft && FormParameters.either("a=%zz").isLeft)
   }
 
+  test("FormParameters.and keeps order and skips only pairs already in the first form") {
+    val first = FormParameters("a" -> "1")
+    assertEquals(FormParameters().and(first), first)
+    assertEquals(first.and(FormParameters()), first)
+    assertEquals(first.and(first), first)
+    assertEquals(first.and(FormParameters("a" -> "2")).render, "a=1&a=2")
+    val more = FormParameters("b" -> "2", "a" -> "1", "b" -> "2", "a" -> "3")
+    assertEquals(first.and(more).render, "a=1&b=2&b=2&a=3")
+  }
+
   test("FormParameters: prints the names and not the values") {
     assertEquals(FormParameters("password" -> "hunter2", "x" -> "1").toString, "FormParameters(password, x)")
   }

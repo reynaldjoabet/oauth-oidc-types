@@ -31,8 +31,13 @@ final class FormParameters private (val entries: List[(String, String)]) {
 
   /** These and the others. What is in both with the same value, such as a `client_id`, is there once. */
   def and(others: FormParameters): FormParameters = {
-    val existing = entries.toSet
-    new FormParameters(entries ++ others.entries.filterNot(existing.contains))
+    if (entries.isEmpty) others
+    else
+      others.entries match {
+        case Nil         => this
+        case only :: Nil => if (entries.contains(only)) this else new FormParameters(entries :+ only)
+        case more        => new FormParameters(entries ++ more.filterNot(entries.toSet))
+      }
   }
 
   /** The text for the body of a POST, or for the query or fragment of a URL. */

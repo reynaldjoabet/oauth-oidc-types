@@ -132,27 +132,11 @@ object JsonCodecs {
       val firstJson                 = writeToArrayReentrant(firstValue)
       val secondJson                = writeToArrayReentrant(secondValue)
       require(isJsonObject(firstJson) && isJsonObject(secondJson), "Should be a JSON object")
-      val firstLength  = firstJson.length - 2
-      val secondLength = secondJson.length - 2
-      val bothNonEmpty = firstLength > 0 && secondLength > 0
-      val mergedBytes  = new Array[Byte](2 + firstLength + secondLength + (if (bothNonEmpty) 1 else 0))
-      var offset       = 0
-      mergedBytes(offset) = OpenBrace
-      offset += 1
-      if (firstLength > 0) {
-        System.arraycopy(firstJson, 1, mergedBytes, offset, firstLength)
-        offset += firstLength
-      }
-      if (bothNonEmpty) {
-        mergedBytes(offset) = Comma
-        offset += 1
-      }
-      if (secondLength > 0) {
-        System.arraycopy(secondJson, 1, mergedBytes, offset, secondLength)
-        offset += secondLength
-      }
-      mergedBytes(offset) = CloseBrace
-      out.writeRawVal(mergedBytes)
+      val merged =
+        if (firstJson.length == 2) secondJson
+        else if (secondJson.length == 2) firstJson
+        else (firstJson.dropRight(1) :+ Comma) ++ secondJson.drop(1)
+      out.writeRawVal(merged)
     }
   }
 }
