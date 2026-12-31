@@ -87,6 +87,8 @@ class OAuthValuesSuite extends TypeSuite {
       "code id_token token"
     )
     assertEquals(Scope.fromSet(Set.empty), None)
+    assertEquals(ResponseType.fromSet(Set.empty), None)
+    assertEquals(ResponseType.fromSet(Set(ResponseName.Code)), Some(ResponseType.Code))
   }
 
   test("token types are compared without upper and lower case") {

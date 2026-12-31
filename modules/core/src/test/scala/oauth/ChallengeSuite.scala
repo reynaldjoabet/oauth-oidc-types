@@ -156,6 +156,7 @@ class ChallengeSuite extends TypeSuite {
     refuses("Bearer error=\"a\nb\"", "error: Should not have control characters")
     refuses("Bearer/1", "Bearer: Should be followed by a space")
     refuses("\"Bearer\"", "Should have the name of a scheme")
+    refuses("Negotiate oYG=, realm=\"apps\"", "Negotiate: Should have parameters or a token68, and not both")
   }
 
   test("a parameter that is there twice or has a wrong value is refused, without repeating the value") {
@@ -183,7 +184,11 @@ class ChallengeSuite extends TypeSuite {
       Challenge.Other(scheme, Map("a\r\nb" -> "c"))                              -> "should be a token",
       Challenge.Other(scheme, Map("" -> "c"))                                    -> "should be a token",
       Challenge.Other(scheme, token68 = Some("a\r\nb"))                          -> "Should be letters",
-      Challenge.Other(scheme, parameters = Map("a" -> "b"), token68 = Some("c")) -> "not both"
+      Challenge.Other(scheme, parameters = Map("a" -> "b"), token68 = Some("c")) -> "not both",
+      Challenge.Other(
+        scheme,
+        parameters = Map("Realm" -> "a", "realm" -> "b")
+      ) -> "realm: Should not be there more than once"
     ).foreach { (challenge, message) =>
       val written = WwwAuthenticate.write(challenge)
       assert(written.left.exists(_.contains(message)), written)

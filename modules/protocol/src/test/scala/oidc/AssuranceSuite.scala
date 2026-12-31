@@ -144,6 +144,8 @@ class AssuranceSuite extends TypeSuite {
     refuses[Attachment]("""{"content_type": "image/png"}""", "either")
     refuses[Attachment]("""{"url": "https://example.com/a"}""", "either")
     refuses[Attachment](s"""{"content_type": "image/png", "content": "YWJj", $digest}""", "either")
+    refuses[Attachment]("""{"content_type": "image/png", "content": "YWJj", "access_token": "tok"}""", "either")
+    refuses[Attachment]("""{"content_type": "image/png", "content": "YWJj", "exp": 1676552189}""", "either")
     refuses[Attachment](s"""{"url": "http://example.com/a", $digest}""", "https URL")
     // The example of section 4.2 has an access token of null
     val external = s"""{"url": "https://example.com/a", $digest, "access_token": null, "exp": 1676552189}"""

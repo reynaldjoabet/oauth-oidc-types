@@ -12,7 +12,8 @@ import oauth.*
 final case class PushErrorCallback(
     authReqId: AuthenticationRequestId,
     error: ErrorCode,
-    errorDescription: Option[ErrorDescription] = None
+    errorDescription: Option[ErrorDescription] = None,
+    errorUri: Option[ErrorUri] = None
 ) derives CanEqual
 
 object PushErrorCallback {

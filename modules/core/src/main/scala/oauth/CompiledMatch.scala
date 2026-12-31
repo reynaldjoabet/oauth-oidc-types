@@ -2,8 +2,8 @@ package oauth
 
 import io.github.iltotore.iron.Constraint
 import io.github.iltotore.iron.constraint.string.Match
+import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
-import scala.collection.concurrent.TrieMap
 import scala.compiletime.constValue
 
 /** The whole text matches the regular expression `V`. The same rule as iron's `Match`, but the expression is compiled
@@ -14,11 +14,14 @@ final class CompiledMatch[V <: String]
 
 object CompiledMatch {
   // Never grows without limit: the keys are the expressions written in types, not values that somebody sends.
-  private val patterns: TrieMap[String, Pattern] = TrieMap.empty
+  private val patterns: ConcurrentHashMap[String, Pattern] = ConcurrentHashMap()
 
   /** Called by the code that the check of a value becomes. To check a text yourself, use the type that has the rule. */
-  def matches(value: String, regex: String): Boolean =
-    patterns.getOrElseUpdate(regex, Pattern.compile(regex)).matcher(value).matches
+  def matches(value: String, regex: String): Boolean = {
+    val cached  = patterns.get(regex)
+    val pattern = if (cached ne null) cached else patterns.computeIfAbsent(regex, Pattern.compile)
+    pattern.matcher(value).matches
+  }
 
   inline given [V <: String] => Constraint[String, CompiledMatch[V]] {
 

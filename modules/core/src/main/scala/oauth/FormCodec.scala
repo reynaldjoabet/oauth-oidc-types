@@ -1,7 +1,7 @@
 package oauth
 
 import java.util.Locale
-import scala.annotation.implicitNotFound
+import scala.annotation.{implicitNotFound, tailrec}
 import scala.compiletime.{constValueTuple, summonAll}
 import scala.deriving.Mirror
 
@@ -68,15 +68,24 @@ object FormCodec {
     require(unknown.isEmpty, s"Renamed, but not a field: ${unknown.mkString(", ")}")
 
     FormCodec(parameterNames.toSet) { parameters =>
-      namedFields
-        .foldRight[Either[String, List[Any]]](Right(Nil)) { case ((name, field), values) =>
-          for { value <- field.read(name, parameters); rest <- values } yield value :: rest
-        }
-        .map(build)
+      traverse(namedFields) { case (name, field) => field.read(name, parameters) }.map(build)
     } { document =>
       val values = document.asInstanceOf[Product].productIterator.toList
       FormParameters(namedFields.zip(values).flatMap { case ((name, field), value) => field.write(name, value) }*)
     }
+  }
+
+  private[oauth] def traverse[A, B](items: List[A])(f: A => Either[String, B]): Either[String, List[B]] = {
+    @tailrec
+    def loop(remaining: List[A], done: List[B]): Either[String, List[B]] = remaining match {
+      case Nil          => Right(done.reverse)
+      case head :: tail =>
+        f(head) match {
+          case Right(value)  => loop(tail, value :: done)
+          case Left(message) => Left(message)
+        }
+    }
+    loop(items, Nil)
   }
 
   /** The names that jsoniter gives the members of a JSON document (`enforce_snake_case`), so that a field is called the
@@ -120,11 +129,9 @@ object FormField {
     )
 
   given repeated: [A: FormValue as value] => FormField[List[A]] =
-    FormField((name, parameters) =>
-      parameters.values(name).foldRight[Either[String, List[A]]](Right(Nil)) { (text, items) =>
-        for { item <- parse(name, text); rest <- items } yield item :: rest
-      }
-    )((name, sent) => sent.map(item => name -> value.render(item)))
+    FormField((name, parameters) => FormCodec.traverse(parameters.values(name))(parse(name, _)))((name, sent) =>
+      sent.map(item => name -> value.render(item))
+    )
 
   given group: [A: FormCodec as codec] => FormField[A] = new FormField[A] {
     def names(name: String): Set[String]                                  = codec.names

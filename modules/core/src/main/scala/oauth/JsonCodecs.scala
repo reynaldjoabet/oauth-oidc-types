@@ -2,6 +2,7 @@ package oauth
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
+import java.math.RoundingMode
 import java.time.Instant
 
 /** What the JSON documents of `oauth` and `oidc` are read and written with. For adding documents of your own; to read
@@ -80,6 +81,14 @@ object JsonCodecs {
       }
     }
 
+  private val maxEpochSeconds: BigDecimal = BigDecimal(253402300799L)
+  private val OpenBrace: Byte             = '{'.toByte
+  private val CloseBrace: Byte            = '}'.toByte
+  private val Comma: Byte                 = ','.toByte
+
+  private def isJsonObject(json: Array[Byte]): Boolean =
+    json.length >= 2 && json(0) == OpenBrace && json(json.length - 1) == CloseBrace
+
   /** `NumericDate` (RFC 7519 section 2): seconds since 1970. It may have a fraction when read; whole seconds are
     * written.
     */
@@ -87,11 +96,14 @@ object JsonCodecs {
     def nullValue: Instant = null.asInstanceOf[Instant]
 
     def decodeValue(in: JsonReader, default: Instant): Instant = {
-      val epochSeconds = in.readDouble()
-      if (epochSeconds.abs > 253402300799d) in.decodeError("Should be a time before the year 10000")
+      val epochSeconds = in.readBigDecimal(null)
+      if (epochSeconds eq null) in.decodeError("expected a number, not null")
+      else if (epochSeconds.abs > maxEpochSeconds) in.decodeError("Should be a time before the year 10000")
       else {
-        val wholeSeconds = epochSeconds.floor
-        Instant.ofEpochSecond(wholeSeconds.toLong, ((epochSeconds - wholeSeconds) * 1e9).toLong)
+        val exact        = epochSeconds.bigDecimal
+        val wholeSeconds = exact.setScale(0, RoundingMode.FLOOR)
+        val nanos = exact.subtract(wholeSeconds).movePointRight(9).setScale(0, RoundingMode.FLOOR).longValueExact()
+        Instant.ofEpochSecond(wholeSeconds.longValueExact(), nanos)
       }
     }
 
@@ -117,13 +129,30 @@ object JsonCodecs {
 
     def encodeValue(value: C, out: JsonWriter): Unit = {
       val (firstValue, secondValue) = split(value)
-      val members                   =
-        List(writeToArrayReentrant(firstValue), writeToArrayReentrant(secondValue))
-          .map(json => json.slice(1, json.length - 1))
-          .filter(_.nonEmpty)
-      out.writeRawVal(
-        "{".getBytes ++ members.reduceOption(_ ++ ",".getBytes ++ _).getOrElse(Array.empty[Byte]) ++ "}".getBytes
-      )
+      val firstJson                 = writeToArrayReentrant(firstValue)
+      val secondJson                = writeToArrayReentrant(secondValue)
+      require(isJsonObject(firstJson) && isJsonObject(secondJson), "Should be a JSON object")
+      val firstLength  = firstJson.length - 2
+      val secondLength = secondJson.length - 2
+      val bothNonEmpty = firstLength > 0 && secondLength > 0
+      val mergedBytes  = new Array[Byte](2 + firstLength + secondLength + (if (bothNonEmpty) 1 else 0))
+      var offset       = 0
+      mergedBytes(offset) = OpenBrace
+      offset += 1
+      if (firstLength > 0) {
+        System.arraycopy(firstJson, 1, mergedBytes, offset, firstLength)
+        offset += firstLength
+      }
+      if (bothNonEmpty) {
+        mergedBytes(offset) = Comma
+        offset += 1
+      }
+      if (secondLength > 0) {
+        System.arraycopy(secondJson, 1, mergedBytes, offset, secondLength)
+        offset += secondLength
+      }
+      mergedBytes(offset) = CloseBrace
+      out.writeRawVal(mergedBytes)
     }
   }
 }

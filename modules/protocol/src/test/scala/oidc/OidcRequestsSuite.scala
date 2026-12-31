@@ -113,7 +113,7 @@ class OidcRequestsSuite extends TypeSuite {
          | "id_token": "eyJ.eyJ.sig"}""".stripMargin
     )
     keepsEverything[PushErrorCallback](
-      s"""{"error": "expired_token", "error_description": "Too late", $authRequestIdMember}"""
+      s"""{"error": "expired_token", "error_description": "Too late", "error_uri": "https://as.example/errors", $authRequestIdMember}"""
     )
     refuses[PushCallback](s"""{$authRequestIdMember, "access_token": "a", "token_type": "Bearer"}""", "id_token")
   }

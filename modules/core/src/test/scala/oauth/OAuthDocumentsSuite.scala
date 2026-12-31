@@ -55,6 +55,8 @@ class OAuthDocumentsSuite extends TypeSuite {
     assertEquals(aud("[\"a\"]"), aud("\"a\""))
     assertEquals(aud(" [\"b\",\"a\"]").map(JsonDocument.write), Right("""["a","b"]"""))
     assertEquals(aud("[\"a\"]").map(JsonDocument.write), Right("\"a\""))
+    assertEquals(Audience.fromSet(Set.empty), None)
+    assertEquals(Audience.fromSet(Set(AudienceMember("a"))), Some(Audience(AudienceMember("a"))))
     List("[]", "\"\"", "[\"a\",\"\"]", "1", "null", "{}").foreach(json => assert(aud(json).isLeft, json))
   }
 
@@ -62,10 +64,12 @@ class OAuthDocumentsSuite extends TypeSuite {
     import JsonCodecs.given
     def time(json: String) = JsonDocument.read[Instant](json)
     assertEquals(time("1700000000"), Right(Instant.ofEpochSecond(1700000000)))
+    assertEquals(time("1700000000.1"), Right(Instant.ofEpochSecond(1700000000L, 100_000_000L)))
+    assertEquals(time("1700000000.123456789"), Right(Instant.ofEpochSecond(1700000000L, 123_456_789L)))
     assertEquals(time("1.5"), Right(Instant.ofEpochMilli(1500)))
     assertEquals(time("-1.5"), Right(Instant.ofEpochMilli(-1500)))
     assertEquals(JsonDocument.write(Instant.ofEpochMilli(1500)), "1")
-    List("1e300", "\"1\"", "null", "-1e18").foreach(json => assert(time(json).isLeft, json))
+    List("1e300", "1e1000000", "\"1\"", "null", "-1e18").foreach(json => assert(time(json).isLeft, json))
   }
 
   test("claims of access tokens, assertions and DPoP proofs") {
@@ -118,6 +122,7 @@ class OAuthDocumentsSuite extends TypeSuite {
   test("JsonObject keeps an object, and only an object") {
     assertEquals(JsonObject.either(""" {"a": [1, {"b":null}]} """).map(_.json), Right("""{"a": [1, {"b":null}]}"""))
     List("[]", "1", "\"a\"", "null", "", "{\"a\"").foreach(json => assert(JsonObject.either(json).isLeft, json))
+    intercept[IllegalArgumentException](JsonObject.of(JsonValue("not an object")))
   }
 
   private def nestedActors(count: Int): String = "{\"act\":" * (count - 1) + "{}" + "}" * (count - 1)

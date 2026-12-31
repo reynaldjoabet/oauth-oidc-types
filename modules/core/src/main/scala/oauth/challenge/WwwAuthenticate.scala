@@ -1,6 +1,7 @@
 package oauth.challenge
 
 import io.github.iltotore.iron.*
+import java.util.Locale
 import oauth.*
 import scala.annotation.tailrec
 
@@ -16,7 +17,7 @@ object WwwAuthenticate {
   def read(header: String): Either[String, List[Challenge]] =
     for {
       raw        <- Parser(header).challenges(0, Nil)
-      challenges <- all(raw.map(challenge))
+      challenges <- all(raw)(challenge)
     } yield challenges
 
   /** The value of a header with this challenge. For several challenges, send one header for each: some clients cannot
@@ -35,17 +36,31 @@ object WwwAuthenticate {
     case Challenge.Other(_, _, Some(_)) => Left("Should have parameters or a token68, and not both")
   }
 
-  private def render(scheme: AuthScheme, parameters: List[(String, String)]): Either[String, String] =
-    all(parameters.map { (name, value) =>
-      if (!name.forall(isTokenChar) || name.isEmpty) Left("The name of a parameter should be a token")
-      else if (!value.forall(char => char >= ' ' && char <= '~')) Left(s"$name: Should be printable ASCII")
-      else Right(s"$name=\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
-    }).map(texts => if (texts.isEmpty) scheme else texts.mkString(s"$scheme ", ", ", ""))
-
-  private def all[A](results: List[Either[String, A]]): Either[String, List[A]] =
-    results.foldRight[Either[String, List[A]]](Right(Nil)) { (result, rest) =>
-      for { value <- result; values <- rest } yield value :: values
+  private def render(scheme: AuthScheme, parameters: List[(String, String)]): Either[String, String] = {
+    val lowerNames = parameters.map((name, _) => name.toLowerCase(Locale.ROOT))
+    lowerNames.diff(lowerNames.distinct).headOption match {
+      case Some(duplicate) => Left(s"$duplicate: Should not be there more than once")
+      case None            =>
+        all(parameters) { (name, value) =>
+          if (!name.forall(isTokenChar) || name.isEmpty) Left("The name of a parameter should be a token")
+          else if (!value.forall(char => char >= ' ' && char <= '~')) Left(s"$name: Should be printable ASCII")
+          else Right(s"$name=\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        }.map(texts => if (texts.isEmpty) scheme else texts.mkString(s"$scheme ", ", ", ""))
     }
+  }
+
+  private def all[A, B](items: List[A])(f: A => Either[String, B]): Either[String, List[B]] = {
+    @tailrec
+    def loop(remaining: List[A], done: List[B]): Either[String, List[B]] = remaining match {
+      case Nil          => Right(done.reverse)
+      case head :: tail =>
+        f(head) match {
+          case Right(value)  => loop(tail, value :: done)
+          case Left(message) => Left(message)
+        }
+    }
+    loop(items, Nil)
+  }
 
   /** A challenge whose values are not checked yet. The parameters are in reverse order, with names in lower case. */
   final private case class Raw(scheme: AuthScheme, parameters: List[(String, String)], token68: Option[String])
@@ -86,7 +101,9 @@ object WwwAuthenticate {
         AuthScheme.either(text.substring(start, end)) match {
           case Left(_)                                    => Left("Should have the name of a scheme or parameter")
           case Right(_) if at(next, '=') && found.isEmpty => Left("Should start with a scheme")
-          case Right(_) if at(next, '=')                  =>
+          case Right(_) if at(next, '=') && found.head.token68.isDefined =>
+            Left(s"${found.head.scheme}: Should have parameters or a token68, and not both")
+          case Right(_) if at(next, '=') =>
             parameter(start, found) match {
               case Left(message)        => Left(message)
               case Right((after, more)) => challenges(after, more)
@@ -112,7 +129,7 @@ object WwwAuthenticate {
     /** Adds the parameter that starts here to the last challenge. */
     private def parameter(start: Int, found: List[Raw]): Either[String, (Int, List[Raw])] = {
       val endOfName   = skip(start, isTokenChar)
-      val name        = text.substring(start, endOfName).toLowerCase(java.util.Locale.ROOT)
+      val name        = text.substring(start, endOfName).toLowerCase(Locale.ROOT)
       val equalsIndex = skip(endOfName, isSpace)
       if (name.isEmpty || !at(equalsIndex, '=')) Left("Should have parameters of the form name=value")
       else

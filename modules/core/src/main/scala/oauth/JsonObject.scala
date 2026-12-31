@@ -11,9 +11,14 @@ object JsonObject {
 
   def either(json: String): Either[String, JsonObject] = JsonDocument.read[JsonObject](json)
 
-  /** The JSON of a document that is written as an object. For one that is not, such as a list, use [[JsonValue.of]]. */
-  def of[A: JsonValueCodec](document: A): JsonObject =
-    JsonObject(String(writeToArrayReentrant(document), UTF_8))
+  /** The JSON of a document that is written as an object. Throws an `IllegalArgumentException` if the codec does not
+    * write an object; for values such as a list, use [[JsonValue.of]].
+    */
+  def of[A: JsonValueCodec](document: A): JsonObject = {
+    val json = String(writeToArrayReentrant(document), UTF_8)
+    require(json.startsWith("{") && json.endsWith("}"), "Should be a JSON object")
+    JsonObject(json)
+  }
 
   given JsonValueCodec[JsonObject] = new JsonValueCodec[JsonObject] {
     def nullValue: JsonObject = null.asInstanceOf[JsonObject]

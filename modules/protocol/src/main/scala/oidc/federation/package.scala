@@ -6,6 +6,7 @@ import io.github.iltotore.iron.*
 import io.github.iltotore.iron.constraint.all.*
 import io.github.iltotore.iron.jsoniter.given
 import java.nio.charset.StandardCharsets.UTF_8
+import java.util.Locale
 import oauth.*
 
 // OpenID Federation 1.0.
@@ -151,7 +152,7 @@ object DomainConstraint extends RefinedSubtype[String, DomainConstraintText] {
       */
     def allows(host: String): Boolean =
       if (constraint.startsWith("."))
-        host.length > constraint.length && host.toLowerCase.endsWith(constraint.toLowerCase)
+        host.length > constraint.length && host.toLowerCase(Locale.ROOT).endsWith(constraint.toLowerCase(Locale.ROOT))
       else host.equalsIgnoreCase(constraint)
   }
 }
@@ -162,7 +163,14 @@ object DomainConstraint extends RefinedSubtype[String, DomainConstraintText] {
 final case class NamingConstraints(
     permitted: Option[List[DomainConstraint]] = None,
     excluded: Option[List[DomainConstraint]] = None
-) derives CanEqual
+) derives CanEqual {
+
+  /** Whether this host is allowed (section 6.2.2). `excluded` wins over `permitted`, and without `permitted` every
+    * other host is allowed.
+    */
+  def allows(host: String): Boolean =
+    !excluded.exists(_.exists(_.allows(host))) && permitted.forall(_.exists(_.allows(host)))
+}
 
 object NamingConstraints {
   given JsonValueCodec[NamingConstraints] = JsonCodecMaker.make(JsonCodecs.config)

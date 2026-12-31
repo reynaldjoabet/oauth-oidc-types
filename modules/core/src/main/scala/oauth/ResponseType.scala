@@ -39,6 +39,9 @@ final case class ResponseType private (names: Set[ResponseName]) derives CanEqua
 object ResponseType {
   def apply(first: ResponseName, others: ResponseName*): ResponseType = new ResponseType(others.toSet + first)
 
+  /** None for the empty set, which is not a response type. */
+  def fromSet(names: Set[ResponseName]): Option[ResponseType] = Option.when(names.nonEmpty)(new ResponseType(names))
+
   private val returnsToken: Set[ResponseName] = Set(ResponseName.Token, ResponseName.IdToken, ResponseName.VpToken)
   private val known: Set[ResponseName]        = returnsToken + ResponseName.Code + ResponseName.NoResponse
 

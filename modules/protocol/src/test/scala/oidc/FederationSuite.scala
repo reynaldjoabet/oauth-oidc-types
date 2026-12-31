@@ -30,6 +30,21 @@ class FederationSuite extends TypeSuite {
     assert(host.allows("Host.example.com") && !host.allows("my.host.example.com"))
   }
 
+  test("NamingConstraints: excluded wins over permitted, and missing permitted allows the rest (section 6.2.2)") {
+    val constraints = NamingConstraints(
+      permitted = Some(List(DomainConstraint(".example.com"))),
+      excluded = Some(List(DomainConstraint("east.example.com")))
+    )
+    assert(constraints.allows("west.example.com"))
+    assert(!constraints.allows("east.example.com"))
+    assert(!constraints.allows("example.com"))
+    assert(!constraints.allows("other.org"))
+    assert(NamingConstraints().allows("any.example"))
+    assert(!NamingConstraints(permitted = Some(Nil)).allows("any.example"))
+    assert(!NamingConstraints(excluded = Some(List(DomainConstraint(".evil.example")))).allows("a.evil.example"))
+    assert(NamingConstraints(excluded = Some(List(DomainConstraint(".evil.example")))).allows("good.example"))
+  }
+
   // Figure 2, without its `jti`, which `crit` says is not one of the claims of the specification
   private val statement =
     """|{

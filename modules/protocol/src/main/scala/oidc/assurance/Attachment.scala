@@ -53,11 +53,11 @@ object Attachment {
   private given JsonValueCodec[Members] = JsonCodecMaker.make(JsonCodecs.config)
 
   given JsonValueCodec[Attachment] = JsonCodecs.checked[Members, Attachment] { found =>
-    (found.contentType, found.content, found.url, found.digest) match {
-      case (Some(contentType), Some(content), None, None) =>
+    (found.contentType, found.content, found.url, found.digest, found.accessToken, found.exp) match {
+      case (Some(contentType), Some(content), None, None, None, None) =>
         Right(Embedded(contentType, content, found.desc, found.attachmentType))
-      case (None, None, Some(url), Some(digest)) =>
-        Right(External(url, digest, found.desc, found.attachmentType, found.accessToken, found.exp))
+      case (None, None, Some(url), Some(digest), accessToken, exp) =>
+        Right(External(url, digest, found.desc, found.attachmentType, accessToken, exp))
       case _ => Left("Should have either content_type and content, or url and digest")
     }
   } {

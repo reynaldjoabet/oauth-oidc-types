@@ -14,6 +14,9 @@ final case class Audience private (members: Set[AudienceMember]) derives CanEqua
 object Audience {
   def apply(first: AudienceMember, others: AudienceMember*): Audience = new Audience(others.toSet + first)
 
+  /** None for the empty set, which is not an audience. */
+  def fromSet(members: Set[AudienceMember]): Option[Audience] = Option.when(members.nonEmpty)(new Audience(members))
+
   given JsonValueCodec[Audience] = new JsonValueCodec[Audience] {
     private val list: JsonValueCodec[List[AudienceMember]] = JsonCodecMaker.make
 
@@ -33,7 +36,7 @@ object Audience {
     def encodeValue(value: Audience, out: JsonWriter): Unit =
       value.members.toList.sorted[String] match {
         case only :: Nil => out.writeVal(only)
-        case _           => list.encodeValue(value.members.toList.sortBy(member => member: String), out)
+        case sorted      => list.encodeValue(sorted, out)
       }
   }
 }
